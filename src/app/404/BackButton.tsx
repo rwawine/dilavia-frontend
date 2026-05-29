@@ -7,8 +7,8 @@ export default function BackButton() {
   const router = useRouter();
   const s = useNotFoundStrings();
   return (
-    <Button variant="secondary" onClick={() => router.back()}>
+    <Button.Root variant="neutral" mode="lighter" onClick={() => router.back()}>
       {s.backButton}
-    </Button>
+    </Button.Root>
   );
 }

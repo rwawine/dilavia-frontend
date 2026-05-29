@@ -105,9 +105,9 @@ export const CartItemRow = ({
       </div>
       <div className={styles.cartProductCounter}>
         <div className={styles.cartCounterBox}>
-          <Button
-            variant="ghost"
-            size="sm"
+          <Button.Root
+            variant="neutral"
+            mode="ghost"
             onClick={() =>
               onQuantityChange(
                 item.product.id,
@@ -121,13 +121,13 @@ export const CartItemRow = ({
             className={styles.counterBtn}
           >
             −
-          </Button>
+          </Button.Root>
           <span className={styles.counterValue}>
             <NumberFlow value={item.quantity} locales="ru-RU" respectMotionPreference={false} />
           </span>
-          <Button
-            variant="ghost"
-            size="sm"
+          <Button.Root
+            variant="neutral"
+            mode="ghost"
             onClick={() =>
               onQuantityChange(
                 item.product.id,
@@ -141,10 +141,11 @@ export const CartItemRow = ({
             className={styles.counterBtn}
           >
             +
-          </Button>
+          </Button.Root>
         </div>
-        <Button
-          variant="ghost"
+        <Button.Root
+          variant="neutral"
+          mode="ghost"
           onClick={() =>
             onRemove(
               item.product.id,
@@ -157,7 +158,7 @@ export const CartItemRow = ({
           style={{ marginTop: "14px" }}
         >
           Удалить <span className={styles.cartRemoveIcon}>×</span>
-        </Button>
+        </Button.Root>
       </div>
     </div>
   );

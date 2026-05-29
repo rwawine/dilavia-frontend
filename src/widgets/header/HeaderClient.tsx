@@ -40,6 +40,8 @@ interface CategoryCard {
   title: string;
   url: string;
   image: string;
+  /** Подкатегории (из category-page.children), управляются в Strapi. */
+  subcategories?: { title: string; url: string }[];
 }
 
 interface HeaderProps {
@@ -257,25 +259,43 @@ const Header: React.FC<HeaderProps> = ({
                     >
                       <div className={styles.menu_expander__content}>
                         {navMenuItems.map((item, index) => (
-                          <Link
+                          <div
                             key={`nav-item-${index}`}
-                            href={item.url}
                             className={styles.menu_expander__item}
-                            title={`Перейти в раздел ${item.title}`}
                           >
-                            <Image
-                              src={item.image}
-                              alt={item.title}
-                              width={120}
-                              height={120}
-                              className={styles.menu_expander__image}
-                              unoptimized
-                            />
-                            <span>{item.title}</span>
-                            <span className={styles.menu_expander__button}>
-                              {h.megaMenuSelectLabel}
-                            </span>
-                          </Link>
+                            <Link
+                              href={item.url}
+                              className={styles.menu_expander__cardLink}
+                              title={`Перейти в раздел ${item.title}`}
+                            >
+                              <Image
+                                src={item.image}
+                                alt={item.title}
+                                width={120}
+                                height={120}
+                                className={styles.menu_expander__image}
+                                unoptimized
+                              />
+                              <span>{item.title}</span>
+                              <span className={styles.menu_expander__button}>
+                                {h.megaMenuSelectLabel}
+                              </span>
+                            </Link>
+                            {item.subcategories && item.subcategories.length > 0 && (
+                              <ul className={styles.menu_expander__sublist}>
+                                {item.subcategories.map((sub) => (
+                                  <li key={sub.url}>
+                                    <Link
+                                      href={sub.url}
+                                      className={styles.menu_expander__sublink}
+                                    >
+                                      {sub.title}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
                         ))}
                       </div>
                     </div>

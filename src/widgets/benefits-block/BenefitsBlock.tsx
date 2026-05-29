@@ -2,6 +2,7 @@
 
 import React from "react";
 import styles from "./BenefitsBlock.module.css";
+import { Container } from "@/shared/ui/Container";
 import { useBenefitsStrings } from "@/app/providers/UiStringsProvider";
 import type { BenefitIconKey } from "@/services/uiStrings";
 
@@ -54,7 +55,7 @@ export default function BenefitsBlock() {
   if (!items || items.length === 0) return null;
   return (
     <section className={styles.benefits}>
-      <div className="container">
+      <Container>
         <div className={styles.grid}>
           {items.map((item, idx) => (
             <div key={idx} className={styles.item}>
@@ -66,7 +67,7 @@ export default function BenefitsBlock() {
             </div>
           ))}
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

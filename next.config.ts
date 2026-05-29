@@ -6,7 +6,14 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 });
 
 const nextConfig: NextConfig = {
-  generateBuildId: async () => 'build-v3', // Consider dynamic ID in future
+  // Build ID из git SHA (или хеша билда по умолчанию при null). Статичный
+  // 'build-v3' приводил к коллизии URL чанков/precache между деплоями
+  // (риск отдачи устаревших ассетов и stale service worker).
+  generateBuildId: async () =>
+    process.env.GIT_SHA ||
+    process.env.VERCEL_GIT_COMMIT_SHA ||
+    process.env.SOURCE_COMMIT ||
+    null,
   compress: true,
   poweredByHeader: false, // Security and slight byte saving
   reactStrictMode: true,
@@ -20,10 +27,21 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
+        // Cloudinary (провайдер загрузки Strapi). Не привязываемся к конкретному
+        // cloud_name в pathname — иначе при смене CLOUDINARY_NAME все картинки
+        // отдают next/image 400. Достаточно ограничить хостом.
         protocol: 'https',
         hostname: 'res.cloudinary.com',
         port: '',
-        pathname: '/dgy7vgpri/image/upload/**',
+        pathname: '/**',
+      },
+      {
+        // Домен Strapi-админки: на случай медиа, отданных не через Cloudinary
+        // (локальный upload, favicon и т.п.).
+        protocol: 'https',
+        hostname: 'admin.dilavia.by',
+        port: '',
+        pathname: '/**',
       },
       {
         protocol: 'https',
@@ -42,6 +60,11 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     minimumCacheTTL: 60 * 60 * 24 * 30, // 30 days
+    // SVG разрешён ОСОЗНАННО: CMS-логотипы/иконки оплаты могут быть .svg.
+    // XSS-риск нейтрализован строгим image-CSP ниже (script-src 'none'; sandbox)
+    // — это рекомендованный Next.js безопасный паттерн для SVG из доверенного
+    // источника (Cloudinary/собственный Strapi). Не отключаем, чтобы не сломать
+    // SVG-медиа из админки.
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
@@ -62,6 +85,21 @@ const nextConfig: NextConfig = {
 
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error'] } : false,
+  },
+
+  // Канонизация хоста: www → апекс (https://dilavia.by) одним 301-редиректом.
+  // Apex — единственный канонический хост (совпадает с canonical/hreflang/OG).
+  // http→https закрывает nginx; этот редирект гарантирует отсутствие www-дублей
+  // независимо от инфраструктуры. trailingSlash оставляем дефолтным (без слеша).
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.dilavia.by' }],
+        destination: 'https://dilavia.by/:path*',
+        permanent: true,
+      },
+    ];
   },
 
   async headers() {

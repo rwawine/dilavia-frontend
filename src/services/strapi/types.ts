@@ -9,9 +9,7 @@ export interface SeoComponent {
   keywords?: string[] | null;
   canonicalURL?: string | null;
   metaRobots?: string | null;
-  metaViewport?: string | null;
   preventIndexing?: boolean | null;
-  structuredData?: unknown;
   metaSocial?: Array<{
     socialNetwork: "Facebook" | "Twitter" | "LinkedIn" | "Instagram" | "Telegram" | "VKontakte";
     title: string;
@@ -63,6 +61,8 @@ export interface SocialLinkComponent {
     | "X";
   url: string;
   label?: string;
+  enabled?: boolean;
+  order?: number;
 }
 
 export interface LinkComponent {
@@ -138,13 +138,8 @@ export interface MenuItem {
   openInNewTab?: boolean;
   highlight?: boolean;
   icon?: string;
-  children?: Array<{
-    label: string;
-    url?: string;
-    page?: { slug: string; pageType?: string } | null;
-    openInNewTab?: boolean;
-    icon?: string;
-  }>;
+  // `children` удалён: подменю в шапке не рендерится (мега-меню каталога
+  // строится из category-page). Компонент layout.submenu-item тоже удалён.
 }
 
 export interface HeaderData {
@@ -251,7 +246,8 @@ export type HomeSection =
       title?: string;
       description?: string;
       titleTag?: "h2" | "h3";
-      categoryCode: string;
+      /** Источник истины — relation на category-page (slug используется для фильтра). */
+      category?: { slug: string; title?: string } | null;
       limit?: number;
       sortBy?: "popularity" | "new" | "price-asc" | "price-desc";
       priority?: boolean;
@@ -289,8 +285,30 @@ export interface CategoryPageRef {
   documentId?: string;
   title?: string;
   slug?: string;
-  categoryCode?: string | null;
-  subcategoryCode?: string | null;
+  /** Заполняется для children (карточки подкатегорий), не для parent. */
+  shortDescription?: string | null;
+  sortOrder?: number;
+  coverImage?: { url?: string } | null;
+}
+
+/** Лёгкая карточка товара для блока «Хиты категории» (scoped populate). */
+export interface FeaturedProductCard {
+  slug: string;
+  name: string;
+  price?: { current?: number | null; old?: number | null } | null;
+  images?: Array<{ url?: string }> | null;
+  /** Только slug категории — для канонического URL без редиректа. */
+  categoryPage?: { slug?: string } | null;
+}
+
+/** Лёгкая карточка категории для блока внутренней перелинковки. */
+export interface RelatedCategoryCard {
+  slug: string;
+  title: string;
+  shortDescription?: string | null;
+  coverImage?: { url?: string } | null;
+  /** parent.slug — чтобы построить корректный URL (root vs вложенная). */
+  parent?: { slug?: string } | null;
 }
 
 export interface CategoryPage {
@@ -301,8 +319,6 @@ export interface CategoryPage {
   h1: string;
   shortDescription?: string | null;
   seoText?: unknown; // blocks (rich text)
-  categoryCode?: string | null;
-  subcategoryCode?: string | null;
   parent?: CategoryPageRef | null;
   children?: CategoryPageRef[] | null;
   faq?: CategoryPageFaq[] | null;
@@ -311,5 +327,8 @@ export interface CategoryPage {
   sortOrder?: number;
   showInMenu?: boolean;
   seo?: SeoComponent | null;
+  /** Только на лендинге категории (scoped populate). */
+  featuredProducts?: FeaturedProductCard[] | null;
+  relatedCategories?: RelatedCategoryCard[] | null;
 }
 

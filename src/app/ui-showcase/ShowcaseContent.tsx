@@ -4,7 +4,6 @@ import { useState } from "react";
 import {
     Button,
     ButtonGroup,
-    Alert,
     Badge,
     Toggle,
     Tooltip,
@@ -15,6 +14,7 @@ import {
     Select,
     Tabs,
 } from "@/shared/ui";
+import * as Alert from "@/shared/ui/Alert";
 import styles from "./page.module.css";
 
 function ToastDemo() {
@@ -22,26 +22,25 @@ function ToastDemo() {
 
     return (
         <div className={styles.demoRow}>
-            <Button size="sm" onClick={() => success("Успешно сохранено!")}>
+            <Button.Root onClick={() => success("Успешно сохранено!")}>
                 Success
-            </Button>
-            <Button
-                size="sm"
-                variant="destructive"
+            </Button.Root>
+            <Button.Root
+                variant="error"
                 onClick={() => error("Произошла ошибка")}
             >
                 Error
-            </Button>
-            <Button
-                size="sm"
-                variant="secondary"
+            </Button.Root>
+            <Button.Root
+                variant="neutral"
+                mode="lighter"
                 onClick={() => warning("Внимание!")}
             >
                 Warning
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => info("Информация")}>
+            </Button.Root>
+            <Button.Root variant="neutral" mode="stroke" onClick={() => info("Информация")}>
                 Info
-            </Button>
+            </Button.Root>
         </div>
     );
 }
@@ -68,29 +67,29 @@ export default function ShowcaseContent() {
                     <div className={styles.subsection}>
                         <h3>Variants</h3>
                         <div className={styles.demoRow}>
-                            <Button variant="primary">Primary</Button>
-                            <Button variant="secondary">Secondary</Button>
-                            <Button variant="outline">Outline</Button>
-                            <Button variant="ghost">Ghost</Button>
-                            <Button variant="destructive">Destructive</Button>
+                            <Button.Root variant="primary">Primary</Button.Root>
+                            <Button.Root variant="neutral" mode="lighter">Secondary</Button.Root>
+                            <Button.Root variant="neutral" mode="stroke">Outline</Button.Root>
+                            <Button.Root variant="neutral" mode="ghost">Ghost</Button.Root>
+                            <Button.Root variant="error">Destructive</Button.Root>
                         </div>
                     </div>
 
                     <div className={styles.subsection}>
                         <h3>Sizes</h3>
                         <div className={styles.demoRow}>
-                            <Button size="sm">Small</Button>
-                            <Button size="md">Medium</Button>
-                            <Button size="lg">Large</Button>
+                            <Button.Root>Small</Button.Root>
+                            <Button.Root>Medium</Button.Root>
+                            <Button.Root>Large</Button.Root>
                         </div>
                     </div>
 
                     <div className={styles.subsection}>
                         <h3>States</h3>
                         <div className={styles.demoRow}>
-                            <Button disabled>Disabled</Button>
-                            <Button loading>Loading</Button>
-                            <Button fullWidth>Full Width</Button>
+                            <Button.Root disabled>Disabled</Button.Root>
+                            <Button.Root>Loading</Button.Root>
+                            <Button.Root className="w-full">Full Width</Button.Root>
                         </div>
                     </div>
                 </section>
@@ -100,9 +99,9 @@ export default function ShowcaseContent() {
                     <h2 className={styles.sectionTitle}>Button Group</h2>
                     <div className={styles.demoRow}>
                         <ButtonGroup>
-                            <Button variant="outline">Left</Button>
-                            <Button variant="outline">Center</Button>
-                            <Button variant="outline">Right</Button>
+                            <Button.Root variant="neutral" mode="stroke">Left</Button.Root>
+                            <Button.Root variant="neutral" mode="stroke">Center</Button.Root>
+                            <Button.Root variant="neutral" mode="stroke">Right</Button.Root>
                         </ButtonGroup>
                     </div>
                 </section>
@@ -111,24 +110,61 @@ export default function ShowcaseContent() {
                 <section className={styles.section}>
                     <h2 className={styles.sectionTitle}>Alert</h2>
                     <div className={styles.demoColumn}>
-                        <Alert variant="default" title="Default">
-                            Это стандартное уведомление
-                        </Alert>
-                        <Alert variant="success" title="Успех">
-                            Операция выполнена успешно
-                        </Alert>
-                        <Alert variant="warning" title="Внимание">
-                            Требуется ваше внимание
-                        </Alert>
-                        <Alert variant="error" title="Ошибка">
-                            Что-то пошло не так
-                        </Alert>
-                        <Alert variant="info" title="Информация">
-                            Полезная информация для пользователя
-                        </Alert>
-                        <Alert variant="success" onClose={() => { }}>
-                            Alert с кнопкой закрытия
-                        </Alert>
+                        <Alert.Root variant="filled" status="information">
+                            <Alert.Icon />
+                            <div className="flex w-full flex-col gap-2.5">
+                                <div className="flex w-full flex-col gap-1">
+                                    <div className="text-label-sm">Default</div>
+                                    <div className="text-paragraph-sm text-text-sub-600">Это стандартное уведомление</div>
+                                </div>
+                            </div>
+                        </Alert.Root>
+                        <Alert.Root variant="filled" status="success">
+                            <Alert.Icon />
+                            <div className="flex w-full flex-col gap-2.5">
+                                <div className="flex w-full flex-col gap-1">
+                                    <div className="text-label-sm">Успех</div>
+                                    <div className="text-paragraph-sm text-text-sub-600">Операция выполнена успешно</div>
+                                </div>
+                            </div>
+                        </Alert.Root>
+                        <Alert.Root variant="filled" status="warning">
+                            <Alert.Icon />
+                            <div className="flex w-full flex-col gap-2.5">
+                                <div className="flex w-full flex-col gap-1">
+                                    <div className="text-label-sm">Внимание</div>
+                                    <div className="text-paragraph-sm text-text-sub-600">Требуется ваше внимание</div>
+                                </div>
+                            </div>
+                        </Alert.Root>
+                        <Alert.Root variant="filled" status="error">
+                            <Alert.Icon />
+                            <div className="flex w-full flex-col gap-2.5">
+                                <div className="flex w-full flex-col gap-1">
+                                    <div className="text-label-sm">Ошибка</div>
+                                    <div className="text-paragraph-sm text-text-sub-600">Что-то пошло не так</div>
+                                </div>
+                            </div>
+                        </Alert.Root>
+                        <Alert.Root variant="filled" status="information">
+                            <Alert.Icon />
+                            <div className="flex w-full flex-col gap-2.5">
+                                <div className="flex w-full flex-col gap-1">
+                                    <div className="text-label-sm">Информация</div>
+                                    <div className="text-paragraph-sm text-text-sub-600">Полезная информация для пользователя</div>
+                                </div>
+                            </div>
+                        </Alert.Root>
+                        <Alert.Root variant="filled" status="success">
+                            <Alert.Icon />
+                            <div className="flex w-full flex-col gap-2.5">
+                                <div className="flex w-full flex-col gap-1">
+                                    <div className="text-label-sm">Закрытие</div>
+                                    <div className="text-paragraph-sm text-text-sub-600">Alert с кнопкой закрытия</div>
+                                </div>
+                            </div>
+                            <Alert.CloseIcon />
+                        </Alert.Root>
                     </div>
                 </section>
 
@@ -151,9 +187,9 @@ export default function ShowcaseContent() {
                     <div className={styles.subsection}>
                         <h3>Sizes</h3>
                         <div className={styles.demoRow}>
-                            <Badge size="sm">Small</Badge>
-                            <Badge size="md">Medium</Badge>
-                            <Badge size="lg">Large</Badge>
+                            <Badge>Small</Badge>
+                            <Badge>Medium</Badge>
+                            <Badge>Large</Badge>
                         </div>
                     </div>
                 </section>
@@ -168,9 +204,9 @@ export default function ShowcaseContent() {
                             label={toggleChecked ? "Включено" : "Выключено"}
                         />
                         <div className={styles.demoRow}>
-                            <Toggle size="sm" checked label="Small" />
-                            <Toggle size="md" checked label="Medium" />
-                            <Toggle size="lg" checked label="Large" />
+                            <Toggle checked label="Small" />
+                            <Toggle checked label="Medium" />
+                            <Toggle checked label="Large" />
                         </div>
                         <Toggle disabled label="Disabled" />
                     </div>
@@ -181,16 +217,16 @@ export default function ShowcaseContent() {
                     <h2 className={styles.sectionTitle}>Tooltip</h2>
                     <div className={styles.demoRow}>
                         <Tooltip content="Подсказка сверху" position="top">
-                            <Button variant="outline">Top</Button>
+                            <Button.Root variant="neutral" mode="stroke">Top</Button.Root>
                         </Tooltip>
                         <Tooltip content="Подсказка снизу" position="bottom">
-                            <Button variant="outline">Bottom</Button>
+                            <Button.Root variant="neutral" mode="stroke">Bottom</Button.Root>
                         </Tooltip>
                         <Tooltip content="Подсказка слева" position="left">
-                            <Button variant="outline">Left</Button>
+                            <Button.Root variant="neutral" mode="stroke">Left</Button.Root>
                         </Tooltip>
                         <Tooltip content="Подсказка справа" position="right">
-                            <Button variant="outline">Right</Button>
+                            <Button.Root variant="neutral" mode="stroke">Right</Button.Root>
                         </Tooltip>
                     </div>
                 </section>
@@ -199,7 +235,7 @@ export default function ShowcaseContent() {
                 <section className={styles.section}>
                     <h2 className={styles.sectionTitle}>Alert Dialog</h2>
                     <div className={styles.demoRow}>
-                        <Button onClick={() => setDialogOpen(true)}>Open Dialog</Button>
+                        <Button.Root onClick={() => setDialogOpen(true)}>Open Dialog</Button.Root>
                     </div>
                     <AlertDialog
                         open={dialogOpen}
@@ -223,27 +259,54 @@ export default function ShowcaseContent() {
                 <section className={styles.section}>
                     <h2 className={styles.sectionTitle}>Input</h2>
                     <div className={styles.demoColumn}>
-                        <Input
-                            id="demo-input"
-                            label="Email"
-                            placeholder="example@mail.com"
-                            value={inputValue}
-                            onChange={setInputValue}
-                        />
-                        <Input
-                            id="demo-input-error"
-                            label="С ошибкой"
-                            value=""
-                            onChange={() => { }}
-                            error="Это поле обязательно"
-                        />
-                        <Input
-                            id="demo-input-disabled"
-                            label="Disabled"
-                            value="Недоступно"
-                            onChange={() => { }}
-                            disabled
-                        />
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor="demo-input" className="text-label-sm text-text-strong-950">
+                                Email
+                            </label>
+                            <Input.Root>
+                                <Input.Wrapper>
+                                    <Input.Input
+                                        id="demo-input"
+                                        placeholder="example@mail.com"
+                                        value={inputValue}
+                                        onChange={(e) => setInputValue(e.target.value)}
+                                    />
+                                </Input.Wrapper>
+                            </Input.Root>
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor="demo-input-error" className="text-label-sm text-text-strong-950">
+                                С ошибкой
+                            </label>
+                            <Input.Root hasError>
+                                <Input.Wrapper>
+                                    <Input.Input
+                                        id="demo-input-error"
+                                        value=""
+                                        onChange={() => { }}
+                                        aria-invalid
+                                    />
+                                </Input.Wrapper>
+                            </Input.Root>
+                            <span role="alert" className="text-paragraph-xs text-error-base">
+                                Это поле обязательно
+                            </span>
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor="demo-input-disabled" className="text-label-sm text-text-strong-950">
+                                Disabled
+                            </label>
+                            <Input.Root>
+                                <Input.Wrapper>
+                                    <Input.Input
+                                        id="demo-input-disabled"
+                                        value="Недоступно"
+                                        onChange={() => { }}
+                                        disabled
+                                    />
+                                </Input.Wrapper>
+                            </Input.Root>
+                        </div>
                     </div>
                 </section>
 

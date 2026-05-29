@@ -4,6 +4,9 @@ import { ReactNode } from "react";
 import { Toaster } from "sonner";
 import NextTopLoader from "nextjs-toploader";
 
+import { NotificationProvider } from "./NotificationProvider";
+import { ContactClickTracker } from "@/widgets/analytics/ContactClickTracker";
+
 interface ClientProvidersProps {
   children: ReactNode;
 }
@@ -11,6 +14,7 @@ interface ClientProvidersProps {
 export function ClientProviders({ children }: ClientProvidersProps) {
   return (
     <>
+      <ContactClickTracker />
       <NextTopLoader
         color="#005fcc"
         initialPosition={0.08}
@@ -23,6 +27,7 @@ export function ClientProviders({ children }: ClientProvidersProps) {
         shadow="0 0 10px #005fcc,0 0 5px #005fcc"
       />
       {children}
+      <NotificationProvider />
       <Toaster position="top-center" richColors />
     </>
   );

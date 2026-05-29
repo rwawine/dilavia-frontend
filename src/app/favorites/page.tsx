@@ -15,8 +15,13 @@ export default function FavoritesPage() {
   const { items, clearFavorites } = useFavoritesStore();
   const [showClearFavoritesDialog, setShowClearFavoritesDialog] =
     React.useState(false);
+  const [mounted, setMounted] = React.useState(false);
 
-  const totalItemsCount = items.length;
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const totalItemsCount = mounted ? items.length : 0;
 
   const confirmClearFavorites = () => {
     clearFavorites();
@@ -44,9 +49,9 @@ export default function FavoritesPage() {
         <div className={styles.emptyFavoritesModern}>
           <h1 className={styles.emptyFavoritesTitle}>{s.emptyTitle}</h1>
           <p className={styles.emptyFavoritesSubtitle}>{s.emptySubtitle}</p>
-          <Button asChild variant="primary">
+          <Button.Root asChild variant="primary" mode="filled">
             <Link href="/catalog">{s.emptyCatalogButton}</Link>
-          </Button>
+          </Button.Root>
         </div>
       </div>
     );
@@ -65,13 +70,13 @@ export default function FavoritesPage() {
         <div className={styles.favoritesCount}>
           {totalItemsCount} {pluralizeCount(totalItemsCount)}
         </div>
-        <Button
-          variant="destructive"
+        <Button.Root
+          variant="error"
           onClick={() => setShowClearFavoritesDialog(true)}
           aria-label={s.clearAriaLabel}
         >
           {s.clearButton}
-        </Button>
+        </Button.Root>
       </div>
 
       <div className={styles.favoritesGrid}>

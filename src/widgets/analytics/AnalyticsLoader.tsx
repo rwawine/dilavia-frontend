@@ -18,18 +18,28 @@
 import Script from "next/script";
 import type { AnalyticsComponent } from "@/services/strapi/types";
 
+/**
+ * Жёсткая нормализация ID трекера перед вставкой в инлайн-скрипт.
+ * Разрешены только символы реальных идентификаторов (GTM-XXXX, AW-123, G-ABC,
+ * 12345678). Любой посторонний символ выбрасывается — защита от инъекции в
+ * генерируемый JS, даже если в CMS попал «грязный» ID.
+ */
+function sanitizeId(id?: string | null): string {
+  return (id ?? "").replace(/[^A-Za-z0-9_-]/g, "");
+}
+
 export function AnalyticsLoader({ analytics }: { analytics?: AnalyticsComponent | null }) {
   if (!analytics) return null;
 
-  const {
-    gtmId,
-    googleAdsId,
-    ga4Id,
-    yandexMetrikaId,
-    facebookPixelId,
-    clickChatId,
-    respectDoNotTrack,
-  } = analytics;
+  const gtmId = sanitizeId(analytics.gtmId);
+  const googleAdsId = sanitizeId(analytics.googleAdsId);
+  const ga4Id = sanitizeId(analytics.ga4Id);
+  const yandexMetrikaId = sanitizeId(analytics.yandexMetrikaId);
+  const facebookPixelId = sanitizeId(analytics.facebookPixelId);
+  // clickChatId уходит в src React-компонента (атрибут экранируется React) —
+  // но нормализуем и его для единообразия.
+  const clickChatId = sanitizeId(analytics.clickChatId);
+  const respectDoNotTrack = analytics.respectDoNotTrack;
 
   // Если совсем нет ни одного ID — не рендерим загрузчик.
   const hasAny =

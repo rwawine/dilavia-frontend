@@ -2,7 +2,6 @@
 .container {
   margin: 0 auto;
   max-width: var(--container-max-width);
-  margin-top: var(--header-height);
   color: var(--divan-text-primary);
 }
 

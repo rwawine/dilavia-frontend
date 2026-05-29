@@ -62,12 +62,12 @@ export default function ModalWindow({
               <p className={styles.text}>{content.content}</p>
             )}
             {content.buttonText && (
-              <Button
+              <Button.Root
                 className={styles.button}
                 onClick={content.onButtonClick || onClose}
               >
                 {content.buttonText}
-              </Button>
+              </Button.Root>
             )}
           </div>
         );
@@ -107,12 +107,12 @@ export default function ModalWindow({
                 <p className={styles.text}>{content.content}</p>
               )}
               {content.buttonText && (
-                <Button
+                <Button.Root
                   className={styles.button}
                   onClick={content.onButtonClick || onClose}
                 >
                   {content.buttonText}
-                </Button>
+                </Button.Root>
               )}
             </div>
           </div>
@@ -141,11 +141,11 @@ export default function ModalWindow({
             exit={{ opacity: 0, scale: 0.8, y: 50 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
           >
-            <Button
+            <Button.Root
               className={styles.closeButton}
               onClick={onClose}
-              variant="ghost"
-              size="sm"
+              variant="neutral"
+              mode="ghost"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                 <path
@@ -156,7 +156,7 @@ export default function ModalWindow({
                   strokeLinejoin="round"
                 />
               </svg>
-            </Button>
+            </Button.Root>
             {renderContent()}
           </motion.div>
         </motion.div>
@@ -342,28 +342,56 @@ function ContactForm({
         </div>
       )}
 
-      <Input
-        id="modal-name"
-        label="Ваше имя"
-        value={name}
-        onChange={(value) => handleFieldChange("name", value)}
-        onBlur={() => handleBlur("name", name)}
-        error={errors.name || undefined}
-        disabled={isSubmitting}
-        required
-      />
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="modal-name" className="text-label-sm text-text-strong-950">
+          Ваше имя <span aria-hidden="true">*</span>
+        </label>
+        <Input.Root hasError={!!errors.name}>
+          <Input.Wrapper>
+            <Input.Input
+              id="modal-name"
+              name="modal-name"
+              value={name}
+              onChange={(e) => handleFieldChange("name", e.target.value)}
+              onBlur={() => handleBlur("name", name)}
+              disabled={isSubmitting}
+              required
+              aria-invalid={!!errors.name}
+            />
+          </Input.Wrapper>
+        </Input.Root>
+        {errors.name && (
+          <span role="alert" className="text-paragraph-xs text-error-base">
+            {errors.name}
+          </span>
+        )}
+      </div>
 
-      <Input
-        id="modal-phone"
-        label="Ваш телефон"
-        type="tel"
-        value={phone}
-        onChange={(value) => handleFieldChange("phone", value)}
-        onBlur={() => handleBlur("phone", phone)}
-        error={errors.phone || undefined}
-        disabled={isSubmitting}
-        required
-      />
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="modal-phone" className="text-label-sm text-text-strong-950">
+          Ваш телефон <span aria-hidden="true">*</span>
+        </label>
+        <Input.Root hasError={!!errors.phone}>
+          <Input.Wrapper>
+            <Input.Input
+              id="modal-phone"
+              name="modal-phone"
+              type="tel"
+              value={phone}
+              onChange={(e) => handleFieldChange("phone", e.target.value)}
+              onBlur={() => handleBlur("phone", phone)}
+              disabled={isSubmitting}
+              required
+              aria-invalid={!!errors.phone}
+            />
+          </Input.Wrapper>
+        </Input.Root>
+        {errors.phone && (
+          <span role="alert" className="text-paragraph-xs text-error-base">
+            {errors.phone}
+          </span>
+        )}
+      </div>
 
       <div className={styles.formGroup}>
         <Textarea
@@ -396,16 +424,13 @@ function ContactForm({
         />
       </div>
 
-      <Button
+      <Button.Root
         type="submit"
-        className={styles.button}
+        className={`${styles.button} w-full`}
         disabled={!isPrivacyAccepted || isSubmitting}
-        loading={isSubmitting}
-        size="lg"
-        fullWidth
       >
         {isSubmitting ? "Отправка..." : "Отправить"}
-      </Button>
+      </Button.Root>
     </form>
   );
 }

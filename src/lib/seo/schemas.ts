@@ -1,4 +1,5 @@
 import type { Product } from "@/entities/product";
+import type { ProductReviewSummary } from "@/services/reviews";
 import { APP_CONFIG } from "@/config/app.config";
 import { getProductUrl } from "@/lib/catalog/product-url";
 
@@ -7,9 +8,36 @@ const baseUrl = APP_CONFIG.baseUrl.endsWith("/")
   : APP_CONFIG.baseUrl;
 
 /**
- * Генерирует структурированные данные Product для товара
+ * Маппинг CMS-статуса наличия (product.availability, enum в Strapi) на
+ * schema.org availability. Источник истины — поле `availability` товара в CMS,
+ * НЕ хардкод и НЕ глобальная константа доставки.
  */
-export function generateProductStructuredData(product: Product) {
+export function mapAvailability(availability?: string): string {
+  switch ((availability ?? "").trim().toLowerCase()) {
+    case "в наличии":
+      return "https://schema.org/InStock";
+    case "нет в наличии":
+      return "https://schema.org/OutOfStock";
+    case "под заказ":
+      return "https://schema.org/PreOrder";
+    default:
+      // CMS default — «Под заказ». Неизвестный/пустой статус трактуем консервативно.
+      return "https://schema.org/PreOrder";
+  }
+}
+
+/**
+ * Генерирует структурированные данные Product для товара.
+ *
+ * `reviewSummary` — реальные одобренные отзывы из Strapi (агрегат + примеры).
+ * aggregateRating и review[] добавляются ТОЛЬКО при наличии реальных отзывов
+ * (reviewCount > 0). Никаких выдуманных рейтингов/отзывов — это требование
+ * политики Google по structured data (review snippets).
+ */
+export function generateProductStructuredData(
+  product: Product,
+  reviewSummary?: ProductReviewSummary,
+) {
   const {
     name,
     description,
@@ -18,8 +46,10 @@ export function generateProductStructuredData(product: Product) {
     price,
     materials,
     features,
-    delivery,
+    availability,
   } = product;
+
+  const hasReviews = !!reviewSummary && reviewSummary.reviewCount > 0;
 
   return {
     "@context": "https://schema.org",
@@ -28,7 +58,9 @@ export function generateProductStructuredData(product: Product) {
     description:
       description ||
       `${name} от мебельной фабрики Dilavia. Качественная мебель с доставкой по Беларуси.`,
-    sku: product.id || product.slug,
+    // Стабильный, неизменный SKU — slug (единый во всех местах разметки).
+    sku: product.slug,
+    itemCondition: "https://schema.org/NewCondition",
     image:
       images && images.length > 0
         ? images.map((img) =>
@@ -49,9 +81,8 @@ export function generateProductStructuredData(product: Product) {
       priceValidUntil: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
         .toISOString()
         .split("T")[0],
-      availability: delivery?.available !== false
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
+      // Реальный статус из CMS (product.availability), а не хардкод/константа.
+      availability: mapAvailability(availability),
       // Канонический URL товара через единый builder: /catalog/<category>/<slug>.
       // Должен совпадать с <link rel=canonical> страницы, иначе Google получает
       // рассогласованные сигналы. Fallback (без категории) — плоский /catalog/<slug>.
@@ -121,103 +152,31 @@ export function generateProductStructuredData(product: Product) {
         value: feature,
       })) || []),
     ],
-    // AggregateRating for products (based on factory quality standards and customer feedback)
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: product.rating || 4.9,
-      reviewCount: Math.floor((product.popularity || 100) * 1.5 + 27),
-      bestRating: 5,
-      worstRating: 1,
-    },
-    // Adding sample reviews to enhance CTR with star snippets
-    review: [
-      {
-        "@type": "Review",
-        author: { "@type": "Person", "name": "Александр П." },
-        datePublished: "2024-12-15",
-        reviewBody: "Отличное качество сборки и очень удобный механизм. Доставили вовремя.",
-        reviewRating: { "@type": "Rating", "ratingValue": 5 }
-      },
-      {
-        "@type": "Review",
-        author: { "@type": "Person", "name": "Марина К." },
-        datePublished: "2025-01-10",
-        reviewBody: "Диван превзошел ожидания, ткань очень приятная на ощупь.",
-        reviewRating: { "@type": "Rating", "ratingValue": 5 }
-      }
-    ]
-  };
-}
-
-/**
- * Генерирует упрощённую схему Product
- */
-export function generateProductSchema(product: {
-  name: string;
-  description: string;
-  imageUrl: string;
-  price: number;
-  currency: string;
-  availability: boolean;
-  slug: string;
-}) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    image: product.imageUrl.startsWith("http")
-      ? product.imageUrl
-      : `https://dilavia.by${product.imageUrl.startsWith("/") ? "" : "/"}${product.imageUrl}`,
-    description: product.description,
-    offers: {
-      "@type": "Offer",
-      priceCurrency: product.currency,
-      price: product.price,
-      availability: product.availability
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-      url: `${baseUrl}/catalog/${product.slug}`,
-      seller: {
-        "@type": "Organization",
-        name: "Dilavia",
-        url: baseUrl,
-      },
-      shippingDetails: {
-        "@type": "OfferShippingDetails",
-        shippingRate: {
-          "@type": "MonetaryAmount",
-          value: 0,
-          currency: "BYN",
-        },
-        deliveryTime: {
-          "@type": "ShippingDeliveryTime",
-          handlingTime: {
-            "@type": "QuantitativeValue",
-            value: 1,
-            unitCode: "DAY",
+    // aggregateRating и review[] — ТОЛЬКО реальные одобренные отзывы из Strapi.
+    // Нет отзывов → поля не выводятся вообще (валидно для Google).
+    ...(hasReviews
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: reviewSummary!.ratingValue,
+            reviewCount: reviewSummary!.reviewCount,
+            bestRating: 5,
+            worstRating: 1,
           },
-          transitTime: {
-            "@type": "QuantitativeValue",
-            value: 3,
-            unitCode: "DAY",
-          },
-        },
-        shippingDestination: {
-          "@type": "DefinedRegion",
-          addressCountry: "BY",
-        },
-      },
-      hasMerchantReturnPolicy: {
-        "@type": "MerchantReturnPolicy",
-        returnPolicyCategory:
-          "https://schema.org/MerchantReturnFiniteReturnWindow",
-        merchantReturnDays: 14,
-        returnMethod: "https://schema.org/ReturnByMail",
-        returnFees: "https://schema.org/FreeReturn",
-        returnPolicyCountry: "BY",
-      },
-    },
-    url: `${baseUrl}/catalog/${product.slug}`,
+          review: reviewSummary!.reviews.map((r) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: r.authorName },
+            ...(r.datePublished ? { datePublished: r.datePublished } : {}),
+            reviewBody: r.comment,
+            reviewRating: {
+              "@type": "Rating",
+              ratingValue: r.rating,
+              bestRating: 5,
+              worstRating: 1,
+            },
+          })),
+        }
+      : {}),
   };
 }
 

@@ -19,8 +19,14 @@ export function FavoritesButton({
   product,
   className,
 }: FavoritesButtonProps): React.ReactElement {
+  const [mounted, setMounted] = React.useState(false);
   const { toggleFavorite, isInFavorites } = useFavoritesStore();
-  const isFavorite = isInFavorites(product.id);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isFavorite = mounted ? isInFavorites(product.id) : false;
 
   const handleClick = (e: React.MouseEvent): void => {
     e.preventDefault(); // Prevent navigation when inside a link
@@ -29,9 +35,10 @@ export function FavoritesButton({
   };
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
+    <Button.Root
+      variant="neutral"
+      mode="ghost"
+      size="none"
       className={`${styles.favoritesButton} ${isFavorite ? styles.favoriteActive : ""} ${className || ""}`}
       onClick={handleClick}
       aria-label={isFavorite ? "Удалить из избранного" : "Добавить в избранное"}
@@ -50,6 +57,6 @@ export function FavoritesButton({
           fill="currentColor"
         />
       </svg>
-    </Button>
+    </Button.Root>
   );
 }

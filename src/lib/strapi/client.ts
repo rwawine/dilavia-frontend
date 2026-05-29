@@ -20,6 +20,7 @@
 
 import { logger } from "@/shared/lib/logger";
 import { REVALIDATE } from "@/shared/config/revalidate";
+import { ENV } from "@/config/env";
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_RETRIES = 2;
@@ -76,9 +77,13 @@ export interface StrapiRequestOptions {
 }
 
 export function getStrapiBaseUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_STRAPI_URL || "https://admin.dilavia.by/api"
-  ).replace(/\/+$/, "");
+  // Источник истины — валидированный ENV (config/env.ts), а не сырой process.env.
+  return ENV.NEXT_PUBLIC_STRAPI_URL.replace(/\/+$/, "");
+}
+
+/** Server-only токен Strapi из валидированного ENV (undefined в браузере). */
+function getApiToken(): string | undefined {
+  return ENV.STRAPI_API_TOKEN;
 }
 
 function buildUrl(path: string, params?: Record<string, unknown>): string {
@@ -131,7 +136,7 @@ async function request<T>(
   const url = buildUrl(path, opts.params);
   const timeout = opts.timeout ?? DEFAULT_TIMEOUT_MS;
   const retries = opts.retries ?? DEFAULT_RETRIES;
-  const token = opts.token ?? process.env.STRAPI_API_TOKEN;
+  const token = opts.token ?? getApiToken();
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",

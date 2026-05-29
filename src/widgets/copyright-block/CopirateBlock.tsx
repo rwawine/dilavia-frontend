@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import styles from "./CopirateBlock.module.css";
 import ModalWindow, { ModalContent } from "@/shared/ui/Modal/ModalWindow";
 import { Button } from "@/shared/ui/Button";
+import { Container } from "@/shared/ui/Container";
 import { useDesignersStrings } from "@/app/providers/UiStringsProvider";
 import type { DesignerIconKey } from "@/services/uiStrings";
 
@@ -51,16 +52,16 @@ export default function CopirateBlock() {
 
   return (
     <section className={styles.copirate}>
-      <div className="container">
+      <Container>
         <div className={styles.collaboration}>
           <div className={styles.content}>
             <div>
               <h2 className={styles.title}>{s.title}</h2>
               <p className={styles.description}>{s.description}</p>
             </div>
-            <Button className={styles.btn} onClick={() => setIsModalOpen(true)}>
+            <Button.Root className={styles.btn} onClick={() => setIsModalOpen(true)}>
               {s.ctaButton}
-            </Button>
+            </Button.Root>
           </div>
           <div className={styles.features}>
             {s.features.map((feature, idx) => (
@@ -83,7 +84,7 @@ export default function CopirateBlock() {
             ))}
           </div>
         </div>
-      </div>
+      </Container>
 
       <ModalWindow
         isOpen={isModalOpen}

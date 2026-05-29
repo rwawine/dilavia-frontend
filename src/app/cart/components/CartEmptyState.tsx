@@ -21,9 +21,9 @@ export const CartEmptyState = () => {
       <div className={styles.emptyCartModern}>
         <h1 className={styles.emptyCartTitle}>{s.emptyTitle}</h1>
         <p className={styles.emptyCartSubtitle}>{s.emptySubtitle}</p>
-        <Button asChild variant="primary">
+        <Button.Root asChild variant="primary" mode="filled">
           <Link href="/catalog">{s.emptyCatalogButton}</Link>
-        </Button>
+        </Button.Root>
       </div>
     </div>
   );

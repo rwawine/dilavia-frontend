@@ -5,7 +5,8 @@
  *   - product       → товары (URL строится через category-page.categoryCode → slug)
  *   - blog-post     → статьи блога
  *
- * /catalog не включаем — он 301-редиректит на первую категорию.
+ * /catalog — полноценная хаб-страница каталога (список корневых категорий),
+ *   индексируется и служит точкой входа для internal linking (НЕ редирект).
  */
 import type { MetadataRoute } from "next";
 import { fetchProducts } from "@/entities/product";
@@ -23,9 +24,10 @@ export const fetchCache = "default-cache";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
-  // 1) Статические маршруты (без /catalog — он редиректит).
+  // 1) Статические маршруты. /catalog — индексируемый хаб каталога (включаем).
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${BASE_URL}/`,         lastModified: now, changeFrequency: "weekly",  priority: 1.0 },
+    { url: `${BASE_URL}/catalog`,  lastModified: now, changeFrequency: "weekly",  priority: 0.9 },
     { url: `${BASE_URL}/about`,    lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE_URL}/contacts`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE_URL}/delivery`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
@@ -35,7 +37,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // 2) Категории и подкатегории из CMS.
   let categoryRoutes: MetadataRoute.Sitemap = [];
-  let categoryCodeToSlugPath: Record<string, string> = {};
   try {
     const categoryPages = await fetchCategoryPages();
     categoryRoutes = categoryPages.map((cp) => {
@@ -50,36 +51,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: cp.parent ? 0.8 : 0.9,
       };
     });
-
-    // Карта categoryCode (как у продукта) → путь в каталоге, для URL товаров.
-    for (const cp of categoryPages) {
-      // Используем код корневой категории.
-      const code = cp.parent ? cp.parent.categoryCode : cp.categoryCode;
-      const path = cp.parent?.slug ? cp.parent.slug : cp.slug;
-      if (code && !categoryCodeToSlugPath[code]) {
-        categoryCodeToSlugPath[code] = path;
-      }
-    }
   } catch (error) {
     console.error("[sitemap] category-pages fetch failed:", error);
   }
 
-  // 3) Товары: строим URL через карту code → slug категории.
+  // 3) Товары: product.category.code = slug категории (relation на category-page).
   let productRoutes: MetadataRoute.Sitemap = [];
   try {
     const products = await fetchProducts();
     productRoutes = products
       .filter((p) => !!p.slug && !!p.category?.code)
-      .map((p) => {
-        const categorySlug =
-          categoryCodeToSlugPath[p.category!.code] ?? p.category!.code;
-        return {
-          url: `${BASE_URL}/catalog/${categorySlug}/${p.slug}`,
-          lastModified: now,
-          changeFrequency: "weekly" as const,
-          priority: 0.7,
-        };
-      });
+      .map((p) => ({
+        url: `${BASE_URL}/catalog/${p.category!.code}/${p.slug}`,
+        lastModified: now,
+        changeFrequency: "weekly" as const,
+        priority: 0.7,
+      }));
   } catch (error) {
     console.error("[sitemap] products fetch failed:", error);
   }

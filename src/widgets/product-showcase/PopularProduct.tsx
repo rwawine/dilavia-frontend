@@ -33,10 +33,13 @@ export default function PopularProduct({
   const filteredProducts = products.filter((product) => {
     let byCategory = true;
     if (category) {
+      // category-проп — это SLUG (напр. "divany"); product.category.code = slug,
+      // а name = отображаемое «Диваны». Сравниваем slug со slug, иначе фильтр
+      // отсекал ВСЕ товары (slug !== name) → «Нет популярных товаров».
       if (Array.isArray(category)) {
-        byCategory = category.includes(product.category?.name || "");
+        byCategory = category.includes(product.category?.code || "");
       } else {
-        byCategory = product.category?.name === category;
+        byCategory = product.category?.code === category;
       }
     }
     const byMinPrice =

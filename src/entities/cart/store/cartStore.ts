@@ -4,6 +4,7 @@ import type { CartItem, CartState } from "../model/types";
 import { Product, Dimension, AdditionalOption } from "@/entities/product";
 import { getItemKey, calculateTotal } from "@/hooks/cart/cartUtils";
 import { validatePromocode } from "@/services/promocode";
+import { trackAddToCart, trackPurchase } from "@/lib/analytics/ecommerce";
 
 interface CartActions {
     addToCart: (
@@ -117,6 +118,10 @@ export const useCartStore = create<CartStore>()(
                         totalItems: newItems.reduce((acc, item) => acc + item.quantity, 0),
                     };
                 });
+
+                // GA4 add_to_cart — единая точка для всех кнопок «В корзину»
+                // (карточка + страница товара). Цена варианта приоритетнее базовой.
+                trackAddToCart(product, quantity, dimension?.price);
             },
 
 
@@ -232,7 +237,7 @@ export const useCartStore = create<CartStore>()(
 
             setLoading: (loading) => set({ loading }),
 
-            setOrderSubmitted: (submitted, total = 0, items = [], orderId = "") =>
+            setOrderSubmitted: (submitted, total = 0, items = [], orderId = "") => {
                 set({
                     orderSubmitted: submitted,
                     orderTotal: total,
@@ -240,7 +245,14 @@ export const useCartStore = create<CartStore>()(
                     orderId,
                     // Сброс корзины при успешном заказе
                     ...(submitted ? { items: [], totalPrice: 0, totalItems: 0 } : {})
-                }),
+                });
+
+                // GA4 purchase — единая точка успешного заказа. Эмитим только при
+                // успехе и наличии позиций (submitted=false — это сброс, не покупка).
+                if (submitted && items.length > 0) {
+                    trackPurchase({ orderId, value: total, items });
+                }
+            },
 
             setShowClearCartDialog: (show) => set({ showClearCartDialog: show }),
 

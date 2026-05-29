@@ -20,7 +20,11 @@ export function PageHeader({
 }: PageHeaderProps): React.JSX.Element {
   return (
     <div className={`${styles.container} ${className || ""}`}>
-      {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
+      {breadcrumbs && (
+        <div className={styles.breadcrumbsWrapper}>
+          <Breadcrumbs items={breadcrumbs} className={styles.breadcrumbsList} />
+        </div>
+      )}
       <h1 className={styles.title}>{title}</h1>
       {description && <p className={styles.description}>{description}</p>}
     </div>

@@ -2,6 +2,7 @@
 import React from "react";
 import { Input, Tabs } from "@/shared/ui";
 import styles from "./checkout.module.css";
+import { useDeliveryMethods } from "@/app/providers/CheckoutSettingsProvider";
 
 interface DeliveryFieldsProps {
     delivery: "courier" | "pickup";
@@ -20,15 +21,18 @@ export function DeliveryFields({
     onDeliveryChange,
     onAddressChange,
 }: DeliveryFieldsProps) {
+    // Способы доставки — из CMS (checkout-settings): подписи и описания.
+    // Требование адреса для courier — бизнес-правило, остаётся в коде.
+    const methods = useDeliveryMethods();
+    const tabs = methods.map((m) => ({ id: m.value, label: m.label }));
+    const activeDescription = methods.find((m) => m.value === delivery)?.description;
+
     return (
         <>
             <div className={styles.field}>
                 <label className={styles.labelOutside}>Способ доставки</label>
                 <Tabs
-                    tabs={[
-                        { id: "courier", label: "Курьер" },
-                        { id: "pickup", label: "Самовывоз" },
-                    ]}
+                    tabs={tabs}
                     activeTab={delivery}
                     onTabChange={onDeliveryChange}
                     variant="default"
@@ -38,23 +42,36 @@ export function DeliveryFields({
             </div>
 
             {delivery === "courier" && (
-                <Input
-                    id="address"
-                    label="Адрес"
-                    value={address}
-                    onChange={onAddressChange}
-                    error={error}
-                    disabled={loading}
-                    required
-                    autoComplete="address"
-                />
+                <div className={styles.field}>
+                    <label htmlFor="address" className={styles.labelOutside}>
+                        Адрес <span aria-hidden="true">*</span>
+                    </label>
+                    <Input.Root hasError={!!error}>
+                        <Input.Wrapper>
+                            <Input.Input
+                                id="address"
+                                name="address"
+                                value={address}
+                                onChange={(e) => onAddressChange(e.target.value)}
+                                disabled={loading}
+                                required
+                                autoComplete="address"
+                                aria-invalid={!!error}
+                                aria-describedby={error ? "address-error" : undefined}
+                            />
+                        </Input.Wrapper>
+                    </Input.Root>
+                    {error && (
+                        <span id="address-error" role="alert" className={styles.error}>
+                            {error}
+                        </span>
+                    )}
+                </div>
             )}
 
-            <div className={styles.deliveryDescription}>
-                {delivery === "courier"
-                    ? "Курьер доставляет вам товар, а вы тщательно осматриваете заказ, после чего производите оплату. Курьер предоставит вам товарный и кассовый чек. Доставка за пределы Минска осуществляется транспортными компаниями, подробные условия уточняйте у наших менеджеров."
-                    : "Вы можете самостоятельно забрать заказ из нашего пункта самовывоза. Адрес и время работы уточняйте у менеджера."}
-            </div>
+            {activeDescription ? (
+                <div className={styles.deliveryDescription}>{activeDescription}</div>
+            ) : null}
         </>
     );
 }

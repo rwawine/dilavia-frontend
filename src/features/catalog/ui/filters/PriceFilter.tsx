@@ -1,5 +1,5 @@
 import React from "react";
-import { Input } from "@/shared/ui/Input/Input";
+import { Input } from "@/shared/ui";
 import { Slider } from "@/shared/ui/Slider";
 import styles from "../CatalogFilters.module.css";
 
@@ -24,22 +24,34 @@ export const PriceFilter = ({
   return (
     <>
       <div className={styles.priceInputs}>
-        <Input
-          id="price-min"
-          label="от"
-          type="text"
-          value={formatPrice(priceRange[0])}
-          onChange={(value) => onPriceInput(0, value)}
-          className={styles.priceInputField}
-        />
-        <Input
-          id="price-max"
-          label="до"
-          type="text"
-          value={formatPrice(priceRange[1])}
-          onChange={(value) => onPriceInput(1, value)}
-          className={styles.priceInputField}
-        />
+        <Input.Root>
+          <Input.Wrapper>
+            <Input.InlineAffix>от</Input.InlineAffix>
+            <Input.Input
+              id="price-min"
+              name="price-min"
+              type="text"
+              inputMode="numeric"
+              aria-label="Минимальная цена"
+              value={formatPrice(priceRange[0])}
+              onChange={(e) => onPriceInput(0, e.target.value)}
+            />
+          </Input.Wrapper>
+        </Input.Root>
+        <Input.Root>
+          <Input.Wrapper>
+            <Input.InlineAffix>до</Input.InlineAffix>
+            <Input.Input
+              id="price-max"
+              name="price-max"
+              type="text"
+              inputMode="numeric"
+              aria-label="Максимальная цена"
+              value={formatPrice(priceRange[1])}
+              onChange={(e) => onPriceInput(1, e.target.value)}
+            />
+          </Input.Wrapper>
+        </Input.Root>
       </div>
 
       <div className={styles.rangeSliderContainer}>

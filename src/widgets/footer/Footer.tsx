@@ -147,7 +147,7 @@ export async function Footer() {
       <meta itemProp="copyrightYear" content={new Date().getFullYear().toString()} />
       <meta itemProp="copyrightHolder" content={copyrightHolder} />
 
-      <div className="container">
+      <div className="">
         <div className={styles.grid}>
           {/* Блок 1: Контактная информация */}
           <div className={styles.column}>

@@ -3,22 +3,23 @@ import { useRouter } from "next/navigation";
 import { FilterState } from "@/types/catalog";
 import { Product } from "@/entities/product";
 import { sortProducts } from "../lib/catalogUtils";
-import { getCategorySlug, getSubcategorySlug } from "@/lib/catalog/slug-helper";
 
 interface UseCatalogLogicProps {
     initialSort: "new" | "cheap" | "expensive";
     currentFilters: FilterState;
     filteredProducts: Product[];
+    /** Базовый путь для сброса фильтров (например /catalog/divany). По умолчанию /catalog. */
+    resetPath?: string;
 }
 
 export function useCatalogLogic({
     initialSort,
     currentFilters,
     filteredProducts,
+    resetPath = "/catalog",
 }: UseCatalogLogicProps) {
     const [filtersOpen, setFiltersOpen] = useState(false);
     const router = useRouter();
-    // const pathname = usePathname();
     const [sort, setSort] = useState<"new" | "cheap" | "expensive">(initialSort);
     const [isHydrated, setIsHydrated] = useState(false);
 
@@ -55,45 +56,27 @@ export function useCatalogLogic({
 
     const handleApplyFilters = useCallback((newFilters: FilterState) => {
         const params = new URLSearchParams();
-        let newPathname = "/catalog";
 
         const categories = newFilters.category || [];
         const subcategories = newFilters.subcategory || [];
 
-        // Determine path based on selection
-        if (categories.length === 1) {
-            const catCode = categories[0];
-            const catSlug = getCategorySlug(catCode);
+        let newPathname: string;
 
-            if (catSlug) {
-                newPathname = `/catalog/${catSlug}`;
-
-                // Check subcategories
-                if (subcategories.length === 1) {
-                    const subCode = subcategories[0];
-                    const subSlug = getSubcategorySlug(subCode);
-                    // Ideal: check if subcategory matches category, but slug helper usually safe
-                    if (subSlug) {
-                        newPathname += `/${subSlug}`;
-                    } else {
-                        params.append("subcategory", subCode);
-                    }
-                } else if (subcategories.length > 1) {
-                    subcategories.forEach(sub => params.append("subcategory", sub));
-                }
-            } else {
-                // Fallback
-                categories.forEach(cat => params.append("category", cat));
-                subcategories.forEach(sub => params.append("subcategory", sub));
-            }
+        // Если выбрана ровно одна категория — идём на страницу этой категории.
+        // Подкатегории передаём как query-параметры, чтобы фильтр подкатегорий
+        // оставался виден в сайдбаре (в отличие от URL-навигации /catalog/cat/subcat).
+        if (categories.length === 1 && categories[0]) {
+            newPathname = `/catalog/${categories[0]}`;
+            subcategories.forEach(sub => params.append("subcategory", sub));
+        } else if (categories.length > 1) {
+            // Несколько категорий — остаёмся на resetPath с query-параметрами
+            newPathname = resetPath;
+            categories.forEach(cat => params.append("category", cat));
+            subcategories.forEach(sub => params.append("subcategory", sub));
         } else {
-            // Multiple or Zero Categories
-            if (categories.length > 0) {
-                categories.forEach(cat => params.append("category", cat));
-            }
-            if (subcategories.length > 0) {
-                subcategories.forEach(sub => params.append("subcategory", sub));
-            }
+            // 0 категорий — остаёмся на текущей странице категории (resetPath)
+            newPathname = resetPath;
+            subcategories.forEach(sub => params.append("subcategory", sub));
         }
 
         const sortToUse = sort || sessionStorage.getItem("catalogSort") || "new";
@@ -105,27 +88,18 @@ export function useCatalogLogic({
         }
 
         const queryString = params.toString();
-        // If sorting is 'new' (default), maybe we can omit it from URL? 
-        // For now, keep it for consistency or standard behavior.
-
         const fullUrl = queryString ? `${newPathname}?${queryString}` : newPathname;
 
         router.push(fullUrl);
         setFiltersOpen(false);
-    }, [router, sort]);
+    }, [router, sort, resetPath]);
 
     const handleResetFilters = useCallback(() => {
-        const params = new URLSearchParams();
-        const sortToUse = sort || sessionStorage.getItem("catalogSort") || "new";
-        params.set("sort", sortToUse);
-        // Reset to base catalog or keep current category? 
-        // Usually reset means reset ALL filters. So back to /catalog? 
-        // If we want to keep category, we need to know "current context".
-        // But "Reset" usually means "Clear All". 
-        // Let's stick to /catalog for true reset.
-        router.push(`/catalog?${params.toString()}`);
+        // Сбрасываем все фильтры, но остаёмся на текущей странице категории.
+        // resetPath — базовый путь без query-параметров (напр. /catalog/divany).
+        router.push(resetPath);
         setFiltersOpen(false);
-    }, [router, sort]);
+    }, [router, resetPath]);
 
     const toggleFilters = useCallback(() => setFiltersOpen((v) => !v), []);
 

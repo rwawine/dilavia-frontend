@@ -8,8 +8,10 @@ import Header from "@/widgets/header/Header";
 import { Footer } from "@/widgets/footer/Footer";
 import { ClientProviders } from "@/app/providers/ClientProviders";
 import { UiStringsProvider } from "@/app/providers/UiStringsProvider";
+import { CheckoutSettingsProvider } from "@/app/providers/CheckoutSettingsProvider";
 import { getUiStrings } from "@/services/uiStrings";
 import { getSiteSettings } from "@/services/siteSettings";
+import { getCheckoutSettings } from "@/services/checkoutSettings";
 import { GlobalSchema } from "@/shared/seo/GlobalSchema";
 import { AnalyticsLoader, AnalyticsNoscript } from "@/widgets/analytics/AnalyticsLoader";
 import { montserrat, lato } from "@/shared/config/fonts";
@@ -26,9 +28,10 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [uiStrings, settings] = await Promise.all([
+  const [uiStrings, settings, checkout] = await Promise.all([
     getUiStrings(),
     getSiteSettings(),
+    getCheckoutSettings(),
   ]);
   const analytics = settings.analytics;
   return (
@@ -67,9 +70,11 @@ export default async function RootLayout({
         <GlobalSchema />
         <ClientProviders>
           <UiStringsProvider value={uiStrings}>
-            <Header />
-            <main>{children}</main>
-            <Footer />
+            <CheckoutSettingsProvider value={checkout}>
+              <Header />
+              <main>{children}</main>
+              <Footer />
+            </CheckoutSettingsProvider>
           </UiStringsProvider>
         </ClientProviders>
         {/* Click-chat и прочие трекеры рендерит <AnalyticsLoader/> по данным CMS */}

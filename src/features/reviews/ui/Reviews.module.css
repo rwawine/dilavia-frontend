@@ -119,6 +119,16 @@
   border: 1px solid #e74c3c;
 }
 
+.formSuccess {
+  color: #1e8449;
+  font-size: 14px;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: #f3fbf5;
+  border-radius: 8px;
+  border: 1px solid #27ae60;
+}
+
 
 .yandexReviews {
   width: 100%;

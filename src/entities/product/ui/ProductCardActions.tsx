@@ -27,45 +27,44 @@ export function ProductCardActions() {
             )}
 
             {!inCart ? (
-                <Button
-                    className={styles.addToCartButton}
+                <Button.Root
+                    className={`${styles.addToCartButton} w-full`}
                     onClick={handlers.handleAddToCart}
-                    size="lg"
-                    fullWidth
                 >
                     В корзину
-                </Button>
+                </Button.Root>
             ) : (
                 <div className={styles.inCartActions}>
-                    <Button
-                        className={styles.inCartButton}
+                    <Button.Root
+                        className={`${styles.inCartButton} w-full gap-1`}
                         variant="primary"
+                        mode="filled"
                         onClick={handlers.navigateToCart}
-                        size="lg"
-                        fullWidth
                     >
                         В корзине <NumberFlow value={cartQuantity} locales="ru-RU" respectMotionPreference={false} /> шт.
-                    </Button>
+                    </Button.Root>
                     <div className={styles.cartCounter}>
-                        <Button
+                        <Button.Root
                             className={styles.counterBtn}
                             onClick={handlers.handleDecrease}
                             aria-label="Уменьшить количество"
-                            variant="ghost"
-                            size="sm"
+                            variant="neutral"
+                            mode="ghost"
+                            size="none"
                         >
                             −
-                        </Button>
+                        </Button.Root>
                         <span className={styles.counterValue}><NumberFlow value={cartQuantity} locales="ru-RU" respectMotionPreference={false} /></span>
-                        <Button
+                        <Button.Root
                             className={styles.counterBtn}
                             onClick={handlers.handleIncrease}
                             aria-label="Увеличить количество"
-                            variant="ghost"
-                            size="sm"
+                            variant="neutral"
+                            mode="ghost"
+                            size="none"
                         >
                             +
-                        </Button>
+                        </Button.Root>
                     </div>
                 </div>
             )}

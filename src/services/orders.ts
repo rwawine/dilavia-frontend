@@ -14,8 +14,11 @@ import type { CartItem } from "@/entities/cart";
 export interface OrderSubmitItem {
   productId?: string | number;
   slug?: string;
+  /** id выбранного размера — сервер по нему берёт авторитетную цену из БД. */
+  dimensionId?: string;
   name: string;
   quantity: number;
+  /** Снимок для UI; сервер цену/итог пересчитывает сам и игнорирует это значение. */
   unitPrice: number;
   totalPrice: number;
   dimensionLabel?: string;
@@ -31,18 +34,30 @@ export interface OrderSubmitInput {
   deliveryAddress?: string;
   paymentMethod: "cash" | "card" | "credit" | "installment" | "online";
   items: OrderSubmitItem[];
-  subtotal: number;
+  /**
+   * subtotal/discount/totalAmount присылаются ТОЛЬКО для аналитики/совместимости.
+   * Сервер их игнорирует и считает суммы сам (анти-фрод). Источник истины — Strapi.
+   */
+  subtotal?: number;
   discount?: number;
   promocodeUsed?: string;
-  totalAmount: number;
+  totalAmount?: number;
   comment?: string;
   source?: string;
+  /** UUID одной попытки оформления — защита от дабл-сабмита (идемпотентность). */
+  idempotencyKey?: string;
 }
 
 export type OrderSubmitSuccess = {
   ok: true;
   orderNumber: string;
   orderId: number | string;
+  /** Авторитетные суммы, посчитанные сервером. */
+  subtotal?: number;
+  discount?: number;
+  total?: number;
+  /** Код промокода, если он реально применён сервером (иначе null). */
+  promocodeUsed?: string | null;
   message: string;
 };
 
@@ -65,6 +80,7 @@ export function buildOrderItemsFromCart(items: CartItem[]): OrderSubmitItem[] {
     return {
       productId: it.product.id,
       slug: it.product.slug,
+      dimensionId: dim?.id,
       name: it.product.name,
       quantity,
       unitPrice,

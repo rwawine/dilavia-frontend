@@ -2,6 +2,7 @@ import React from "react";
 import { Product } from "@/entities/product";
 import { APP_CONFIG } from "@/config/app.config";
 import { getProductUrl } from "@/lib/catalog/product-url";
+import { mapAvailability } from "@/lib/seo/schemas";
 
 interface ProductMicrodataProps {
     product: Product;
@@ -26,12 +27,13 @@ export function ProductMicrodata({ product, absoluteImageUrl }: ProductMicrodata
             <div
                 itemProp="offers"
                 itemScope
-                itemType="http://schema.org/Offer"
+                itemType="https://schema.org/Offer"
                 style={{ display: "none" }}
             >
                 <meta itemProp="priceCurrency" content="BYN" />
                 <meta itemProp="price" content={String(product.price.current)} />
-                <link itemProp="availability" href="http://schema.org/InStock" />
+                {/* Реальный статус наличия из CMS (product.availability), без хардкода. */}
+                <link itemProp="availability" href={mapAvailability(product.availability)} />
                 <meta itemProp="url" content={canonicalUrl} />
             </div>
         </>

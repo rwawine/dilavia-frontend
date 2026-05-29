@@ -21,13 +21,13 @@ export function SliderNavigation({
     <>
       {/* Навигационные кнопки */}
       <div className={styles.navigationWrapper}>
-        <Button
+        <Button.Root
           className={styles.navButton}
           onClick={controls.goToPrev}
           aria-label="Предыдущий слайд"
           type="button"
-          variant="ghost"
-          size="sm"
+          variant="neutral"
+          mode="ghost"
         >
           <svg
             width="24"
@@ -41,14 +41,14 @@ export function SliderNavigation({
           >
             <path d="m15 18-6-6 6-6" />
           </svg>
-        </Button>
-        <Button
+        </Button.Root>
+        <Button.Root
           className={styles.navButton}
           onClick={controls.goToNext}
           aria-label="Следующий слайд"
           type="button"
-          variant="ghost"
-          size="sm"
+          variant="neutral"
+          mode="ghost"
         >
           <svg
             width="24"
@@ -62,13 +62,13 @@ export function SliderNavigation({
           >
             <path d="m9 18 6-6-6-6" />
           </svg>
-        </Button>
+        </Button.Root>
       </div>
 
       {/* Буллеты */}
       <div className={styles.bullets}>
         {Array.from({ length: slidesCount }, (_, index) => (
-          <Button
+          <Button.Root
             key={index}
             className={`${styles.bullet} ${index === currentSlide ? styles.bulletActive : ""
               } ${index === currentSlide && isAutoPlaying ? styles.bulletPlaying : ""}`}
@@ -76,11 +76,11 @@ export function SliderNavigation({
             aria-label={`Перейти к слайду ${index + 1}`}
             aria-current={index === currentSlide ? "true" : "false"}
             type="button"
-            variant="ghost"
-            size="sm"
+            variant="neutral"
+            mode="ghost"
           >
             <div className={styles.bulletBar} key={currentSlide} />
-          </Button>
+          </Button.Root>
         ))}
       </div>
     </>

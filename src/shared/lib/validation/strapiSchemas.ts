@@ -19,7 +19,9 @@ export const StrapiImageResponseSchema = z
 // --- Product Schemas ---
 
 export const PriceSchema = z.object({
-  current: z.number(),
+  // current допускаем null/undefined: товар с незаполненной ценой не должен
+  // ронять валидацию всей карточки (в mapProduct есть дефолт 0).
+  current: z.number().nullable().optional(),
   old: z.number().nullable().optional(),
 });
 
@@ -45,9 +47,14 @@ export const InstallmentPlanSchema = z.object({
   credits: z.array(z.any()).optional(),
 });
 
-export const CategorySchema = z.object({
-  code: z.string(),
-  name: z.string(),
+/**
+ * Relation на category-page (источник истины для категорий товара).
+ * Заменяет старые компоненты category/subcategory.
+ */
+export const CategoryPageRefSchema = z.object({
+  documentId: z.string().optional(),
+  slug: z.string(),
+  title: z.string().nullable().optional(),
 });
 
 const SeoComponentSchema = z.object({
@@ -72,8 +79,9 @@ export const ProductSchema = z.object({
   // price теперь single, но допускаем массив для совместимости с устаревшими записями.
   price: z.union([PriceSchema, z.array(PriceSchema)]).nullable().optional(),
   images: StrapiImageResponseSchema,
-  category: CategorySchema.nullable().optional(),
-  subcategory: CategorySchema.nullable().optional(),
+  // Источник истины — relations на category-page.
+  categoryPage: CategoryPageRefSchema.nullable().optional(),
+  subcategoryPage: CategoryPageRefSchema.nullable().optional(),
   dimension: z.array(DimensionSchema).nullable().optional(),
   material: z.array(ProductMaterialSchema).nullable().optional(),
   popularity: z.number().nullable().optional(),
@@ -108,7 +116,8 @@ export const FabricVariantSchema = z.object({
 });
 
 export const TechnicalSpecificationsSchema = z.object({
-  fabricType: z.string().nullable().optional(),
+  // `fabricType` удалён: такого поля нет в компоненте Strapi
+  // (subcategory.technical-specifications) — он всегда был undefined.
   abrasionResistance: z.string().nullable().optional(),
   composition: z.string().nullable().optional(),
   compositionLoc: z.string().nullable().optional(),
@@ -146,13 +155,15 @@ export const BlogPostSchema = z.object({
   documentId: z.string().optional(),
   title: z.string(),
   slug: z.string(),
-  // Старое поле description оставляем для совместимости, новое — excerpt.
+  // @deprecated `description`/`thumbnail`/`ai_generated` — legacy-поля старой
+  // схемы блога. В текущем Strapi blog-post их НЕТ (есть excerpt + coverImage).
+  // Оставлены опциональными как fallback, т.к. страницы блога ещё читают
+  // thumbnail/ai_generated. Удалять вместе с UI-ветками (app/blog/*).
   description: z.string().nullable().optional(),
   excerpt: z.string().nullable().optional(),
   content: z.array(z.any()).nullable().optional(),
   publishedAt: z.string().nullable().optional(),
   createdAt: z.string().nullable().optional(),
-  // Старое поле thumbnail (массив) и новое coverImage (одиночное) — оба поддержаны.
   thumbnail: StrapiImageResponseSchema,
   coverImage: StrapiImageResponseSchema,
   readTime: z.number().nullable().optional(),

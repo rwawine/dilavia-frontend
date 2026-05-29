@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./Delivery.module.css";
-import { Accordion } from "@/shared/ui/Accordion";
+import * as Accordion from "@/shared/ui/Accordion";
 import { PageHeader } from "@/shared/ui/PageHeader";
 
 import { seoFromCms } from "@/shared/lib/seo/fromCms";
@@ -56,6 +56,12 @@ export default async function DeliveryPage() {
 
   const title = page?.title ?? "Покупателю";
 
+  // Блоки «Доставка» и «Оплата» из CMS (page.blocks dynamic zone). Раньше
+  // страница рендерила только FAQ — контент этих блоков был в админке, но не
+  // отображался. Теперь рендерим их из CMS (заголовок + способы).
+  const deliveryBlock = findBlock(page, "blocks.delivery-section");
+  const paymentBlock = findBlock(page, "blocks.payment-section");
+
   const faqBlock = findBlock(page, "blocks.faq");
   const faqItems =
     faqBlock?.items?.map((it) => ({
@@ -79,10 +85,69 @@ export default async function DeliveryPage() {
         ]}
         title={title}
       />
+
+      {deliveryBlock ? (
+        <section className={styles.contentSection}>
+          <h2 className={styles.sectionTitle}>
+            {deliveryBlock.heading ?? "Доставка"}
+          </h2>
+          {deliveryBlock.intro ? (
+            <p className={styles.subTitle}>{blocksToPlainText(deliveryBlock.intro)}</p>
+          ) : null}
+          {deliveryBlock.methods?.map((m, i) => (
+            <div key={i} className={styles.infoBlock}>
+              <h3 className={styles.listTitle}>{m.name}</h3>
+              {m.region ? <p>{m.region}</p> : null}
+              {m.price ? <p><strong>{m.price}</strong></p> : null}
+              {m.term ? <p>{m.term}</p> : null}
+              {m.description ? <p>{blocksToPlainText(m.description)}</p> : null}
+            </div>
+          ))}
+        </section>
+      ) : null}
+
+      {paymentBlock ? (
+        <section className={styles.contentSection}>
+          <h2 className={styles.sectionTitle}>
+            {paymentBlock.heading ?? "Оплата"}
+          </h2>
+          {paymentBlock.intro ? (
+            <p className={styles.subTitle}>{blocksToPlainText(paymentBlock.intro)}</p>
+          ) : null}
+          {paymentBlock.methods?.map((m, i) => {
+            const banks = Array.isArray(m.partnerBanks)
+              ? (m.partnerBanks as unknown[])
+                  .map((b) => (typeof b === "string" ? b : (b as { name?: string })?.name))
+                  .filter(Boolean)
+                  .join(", ")
+              : "";
+            return (
+              <div key={i} className={styles.infoBlock}>
+                <h3 className={styles.listTitle}>{m.name}</h3>
+                {m.description ? <p>{blocksToPlainText(m.description)}</p> : null}
+                {banks ? <p>{banks}</p> : null}
+              </div>
+            );
+          })}
+        </section>
+      ) : null}
+
       <h2 className={styles.sectionTitle}>Часто задаваемые вопросы</h2>
 
       <div>
-        <Accordion items={faqItems} />
+        <Accordion.Root type="single" collapsible>
+          {faqItems.map((item, index) => (
+            <Accordion.Item key={index} value={`item-${index}`}>
+              <Accordion.Header>
+                <Accordion.Trigger>
+                  {item.title}
+                  <Accordion.Arrow />
+                </Accordion.Trigger>
+              </Accordion.Header>
+              <Accordion.Content>{item.content}</Accordion.Content>
+            </Accordion.Item>
+          ))}
+        </Accordion.Root>
       </div>
     </main>
   );

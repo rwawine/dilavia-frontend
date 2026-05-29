@@ -5,8 +5,9 @@
  * При недоступности CMS возвращает fallback из APP_CONFIG, чтобы фронт никогда не падал.
  */
 
+import { cache } from "react";
 import { strapiFetch } from "./strapi/client";
-import type { SiteSettings } from "./strapi/types";
+import type { SiteSettings, SocialLinkComponent } from "./strapi/types";
 import { APP_CONFIG } from "@/config/app.config";
 import { REVALIDATE } from "@/shared/config/revalidate";
 
@@ -54,21 +55,23 @@ export const siteSettingsFallback: SiteSettings = {
     { network: "Instagram", url: APP_CONFIG.socials.instagram },
     { network: "Telegram", url: APP_CONFIG.socials.telegram },
   ],
-  // Аварийный fallback аналитики: используется ТОЛЬКО если в CMS
-  // (site-settings.analytics) ничего не заполнено. Первичный источник — админка.
+  // Аналитика — ТОЛЬКО из CMS (site-settings.analytics, сидится на bootstrap).
+  // ID в коде не храним: при недоступности CMS безопаснее не грузить трекеры
+  // вообще, чем зашивать прод-идентификаторы во фронт-бандл.
   analytics: {
-    gtmId: "GTM-TS3BFL7B",
-    googleAdsId: "AW-17322570356",
-    yandexMetrikaId: "99623631",
-    facebookPixelId: "448306669148862",
-    clickChatId: "2806a4e5-3f63-4afe-b6a3-d09e0d4f08b4",
     respectDoNotTrack: false,
     consentRequired: false,
   },
   copyrightText: `© {{year}} ${APP_CONFIG.ui.copyrightHolder}. Все права защищены.`,
 };
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+/**
+ * Единый глобальный fetch настроек сайта. Обёрнут в React cache() —
+ * дедуплицируется в рамках одного render-прохода (header, footer, layout,
+ * страницы вызывают столько раз, сколько нужно — сеть дёргается один раз).
+ * ISR-кэш + тег "site-settings" сохраняются.
+ */
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   const res = await strapiFetch<SiteSettings>(`/site-settings?${POPULATE}`, undefined, {
     next: { revalidate: REVALIDATE.LONG, tags: ["site-settings"] },
   });
@@ -77,4 +80,15 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   // Пустой компонент в Strapi приходит как null — не затираем им аварийный fallback.
   if (!merged.analytics) merged.analytics = siteSettingsFallback.analytics;
   return merged;
+});
+
+/**
+ * Единая выборка соц.ссылок: только enabled, отсортированные по order.
+ * ВСЕ консьюмеры (footer, header, контактные блоки, будущий floating-виджет)
+ * должны брать соцсети отсюда — один источник, детерминированный порядок.
+ */
+export function getEnabledSocials(settings: SiteSettings): SocialLinkComponent[] {
+  return (settings.socials ?? [])
+    .filter((s) => s.enabled !== false && !!s.url)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }

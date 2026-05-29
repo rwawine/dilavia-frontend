@@ -1,19 +1,12 @@
 "use client";
 // Refactored to use next/dynamic with explicit loading for better DX/perf
 import React, { useState, useEffect, useRef } from "react";
-import { db } from "@/shared/config/firebase";
-import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
+import { getApprovedReviews, type ReviewItem } from "@/services/reviews";
 import { ReviewsCarousel } from "./ReviewsCarousel";
 import styles from "./ReviewsBlock.module.css";
 import Link from "next/link";
 
-interface Review {
-  id: string;
-  username: string;
-  comment: string;
-  rating: number;
-  timestamp?: { seconds: number; nanoseconds: number };
-}
+type Review = ReviewItem;
 
 // Skeleton loader for reviews
 export function ReviewsSkeleton() {
@@ -57,23 +50,21 @@ export function ReviewsBlock() {
   useEffect(() => {
     if (!isInView) return;
 
-    const commentsRef = collection(db, "feedbacks");
-    const q = query(commentsRef, orderBy("timestamp", "desc"));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const fetchedReviews = snapshot.docs.map(
-        (doc) =>
-          ({
-            id: doc.id,
-            ...doc.data(),
-          }) as Review,
-      );
-      setReviews(fetchedReviews);
-
-      if (fetchedReviews.length > 0 || !snapshot.metadata.fromCache) {
+    let cancelled = false;
+    getApprovedReviews(20)
+      .then((fetched) => {
+        if (cancelled) return;
+        setReviews(fetched);
         setIsLoading(false);
-      }
-    });
-    return () => unsubscribe();
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setReviews([]);
+        setIsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [isInView]);
 
   if (isInView && !isLoading && reviews.length === 0) {

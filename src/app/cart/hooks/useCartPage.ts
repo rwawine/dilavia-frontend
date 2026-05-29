@@ -133,8 +133,7 @@ export function useCartPage() {
         setLoading(false);
     }, [setLoading]);
 
-    const handleOrderSuccess = useCallback(() => {
-        // 1. Snapshot current items and totals for the success screen
+    const handleOrderSuccess = useCallback((orderNumber: string) => {
         // 1. Snapshot current items and totals for the success screen
         const currentItems = [...items];
         const allItems = [...currentItems];
@@ -142,15 +141,10 @@ export function useCartPage() {
         // Use the current totalWithDiscount directly
         const currentTotal = totalWithDiscount || totalPrice;
 
-        // 2. Generate Order ID
-        const generatedOrderId = Math.floor(
-            100000 + Math.random() * 900000,
-        ).toString();
-
-        // 3. Set success state via store action
-        // This will also clear the cart internally in the store if we designed it that way, 
-        // buy let's rely on setOrderSubmitted to handle state updates
-        setOrderSubmitted(true, currentTotal, allItems, generatedOrderId);
+        // 2. Set success state via store action.
+        // Используем реальный номер заказа с сервера (orderNumber), чтобы
+        // пользователь мог сохранить его и сослаться на заказ при обращении.
+        setOrderSubmitted(true, currentTotal, allItems, orderNumber);
 
         // 4. Analytics
         if (typeof window !== "undefined" && window.gtag) {

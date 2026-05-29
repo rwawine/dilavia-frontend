@@ -593,26 +593,6 @@
   margin: 8px 0;
 }
 
-.cartPromoBlock {
-  margin-top: 10px;
-}
-
-.cartPromoLabel {
-  font-size: 1rem;
-  color: #444;
-  margin-bottom: 8px;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  text-align: left;
-  transition: color 0.2s;
-}
-
-.cartPromoLabel:hover {
-  color: #111;
-}
-
 .cartPromoInputRow {
   display: flex;
   gap: 12px;
@@ -622,11 +602,6 @@
 
 .cartPromoInput {
   flex: 1;
-  margin-bottom: 0 !important;
-}
-
-.cartPromoInputRow :global(.Input_inputGroup__v8P_F) {
-  margin-bottom: 0;
 }
 
 .cartPromoInputWrapper {
@@ -813,7 +788,6 @@
   margin-bottom: 18px;
 }
 
-.field label,
 .labelOutside {
   font-size: 1rem;
   font-weight: 400;

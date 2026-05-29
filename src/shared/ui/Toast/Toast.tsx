@@ -101,16 +101,16 @@ export function ToastProvider({ children }: ToastProviderProps) {
             role="alert"
           >
             <span className={styles.message}>{t.message}</span>
-            <Button
+            <Button.Root
               type="button"
               className={styles.closeButton}
               onClick={() => removeToast(t.id)}
               aria-label="Закрыть"
-              variant="ghost"
-              size="sm"
+              variant="neutral"
+              mode="ghost"
             >
               ×
-            </Button>
+            </Button.Root>
           </div>
         ))}
       </div>

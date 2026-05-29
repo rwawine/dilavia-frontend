@@ -1,4 +1,4 @@
-import { fetchBlogPosts, BlogPost } from "@/entities/blog";
+import { fetchBlogPosts, BlogPost, getPostThumbnail } from "@/entities/blog";
 import { BlogListSchema } from "@/widgets/blog-list/SEO";
 import Link from "next/link";
 import Image from "next/image";
@@ -114,9 +114,9 @@ export default async function BlogListPage(props: BlogPageProps) {
               className={styles.blog_card}
             >
               <div className={styles.blog_card__image}>
-                {post.thumbnail && post.thumbnail.length > 0 && (
+                {getPostThumbnail(post) && (
                   <Image
-                    src={post.thumbnail[0].url}
+                    src={getPostThumbnail(post) as string}
                     alt={post.title}
                     fill
                     style={{ objectFit: "cover" }}

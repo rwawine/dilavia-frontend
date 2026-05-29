@@ -24,6 +24,18 @@ export const APP_CONFIG = {
         workingHours: "Работаем ежедневно 24/7",
         copyrightHolder: "ООО МЯГКИЙ КОМФОРТ",
     },
+    /**
+     * Дефолты доставки для карточки/спеков товара. Единый источник вместо
+     * хардкода, зашитого в mapProduct. TODO(cms): когда понадобится управлять
+     * этим из админки — брать из checkout-settings.deliveryMethods (там уже есть
+     * term/price/region) и пробрасывать в ProductSpecsDrawer; этот конфиг тогда
+     * станет фолбэком.
+     */
+    delivery: {
+        available: true,
+        cost: "По Республике Беларусь - бесплатно",
+        defaultTime: "2-5 дней",
+    },
     socials: {
         instagram: "https://instagram.com/dilavia",
         telegram: "https://t.me/dilavia",

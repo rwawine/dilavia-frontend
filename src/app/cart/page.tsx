@@ -70,9 +70,9 @@ export default function CartPage() {
               marginBottom: "10px",
             }}
           >
-            <Button variant="destructive" onClick={actions.handleClearCart}>
+            <Button.Root variant="error" onClick={actions.handleClearCart}>
               {s.clearCartButton} {state.totalItems > 0 && <>(<NumberFlow value={state.totalItems} locales="ru-RU" respectMotionPreference={false} />)</>}
-            </Button>
+            </Button.Root>
           </div>
           {/* Товары */}
           {state.items?.map((item: CartItem, index: number) => (

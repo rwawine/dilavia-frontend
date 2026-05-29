@@ -4,7 +4,7 @@
  */
 
 import { cache } from "react";
-import { fetchJson, getStrapiBaseUrl } from "@/lib/api/client";
+import { get } from "@/lib/strapi/client";
 import { BlogPost, StrapiResponse } from "../model/types";
 import {
     StrapiListResponseSchema,
@@ -12,8 +12,6 @@ import {
 } from "@/shared/lib/validation/strapiSchemas";
 import { logger } from "@/shared/lib/logger";
 import { REVALIDATE } from "@/shared/config/revalidate";
-
-const STRAPI_BASE_URL = getStrapiBaseUrl();
 
 // Явный populate без конфликтов: shareImage через nested populate в seo.
 const BLOG_POPULATE: Record<string, string> = {
@@ -50,13 +48,13 @@ export async function fetchBlogPosts(
         ...BLOG_POPULATE,
     });
 
-    const url = `${STRAPI_BASE_URL}/blog-posts?${params.toString()}`;
+    const path = `/blog-posts?${params.toString()}`;
 
-    const json = await fetchJson<unknown>(url, {
+    const json = await get<unknown>(path, {
         next: { revalidate: REVALIDATE.MEDIUM, tags: ["blog-posts", "sitemap"] },
     });
 
-    return validateBlogList(json, url);
+    return validateBlogList(json, path);
 }
 
 /**
@@ -70,13 +68,13 @@ export async function fetchBlogPostBySlug(
         ...BLOG_POPULATE,
     });
 
-    const url = `${STRAPI_BASE_URL}/blog-posts?${params.toString()}`;
+    const path = `/blog-posts?${params.toString()}`;
 
-    const json = await fetchJson<unknown>(url, {
+    const json = await get<unknown>(path, {
         next: { revalidate: REVALIDATE.MEDIUM, tags: ["blog-posts", "sitemap"] },
     });
 
-    const validated = validateBlogList(json, url);
+    const validated = validateBlogList(json, path);
     return validated.data && validated.data.length > 0 ? validated.data[0] : null;
 }
 
@@ -89,11 +87,11 @@ export async function fetchAllSlugs(): Promise<string[]> {
         "pagination[pageSize]": "100",
     });
 
-    const response = await fetchJson<StrapiResponse<BlogPost>>(
-        `${STRAPI_BASE_URL}/blog-posts?${params.toString()}`,
+    const response = await get<BlogPost[]>(
+        `/blog-posts?${params.toString()}`,
     );
 
-    return response.data.map((post) => post.slug);
+    return response?.data?.map((post) => post.slug) ?? [];
 }
 
 // ============================================================================

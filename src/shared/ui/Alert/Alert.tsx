@@ -1,118 +1,299 @@
 "use client";
 
-import { ReactNode } from "react";
-import { Button } from "@/shared/ui/Button";
-import styles from "./Alert.module.css";
+// AlignUI Alert v0.0.0
 
-type AlertVariant = "default" | "success" | "warning" | "error" | "info";
+import * as React from 'react';
+import { tv, type VariantProps, type ClassValue } from '@/utils/tv';
+import { recursiveCloneChildren } from '@/utils/recursive-clone-children';
+import type { PolymorphicComponentProps } from '@/utils/polymorphic';
+import { RiCloseLine } from '@remixicon/react';
 
-interface AlertProps {
-  variant?: AlertVariant;
-  title?: string;
-  children: ReactNode;
-  icon?: ReactNode;
-  onClose?: () => void;
-  className?: string;
-}
+const ALERT_ROOT_NAME = 'AlertRoot';
+const ALERT_ICON_NAME = 'AlertIcon';
+const ALERT_CLOSE_ICON_NAME = 'AlertCloseIcon';
 
-const defaultIcons: Record<AlertVariant, ReactNode> = {
-  default: null,
-  success: (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  ),
-  warning: (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <path
-        d="M12 9v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  ),
-  error: (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <circle cx="12" cy="12" r="10" />
-      <path d="M15 9l-6 6m0-6l6 6" strokeLinecap="round" />
-    </svg>
-  ),
-  info: (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <circle cx="12" cy="12" r="10" />
-      <path d="M12 16v-4m0-4h.01" strokeLinecap="round" />
-    </svg>
-  ),
-};
+export const alertVariants = tv({
+  slots: {
+    root: 'w-full',
+    wrapper: [
+      'grid w-full auto-cols-auto grid-flow-col grid-cols-1 items-start has-[>svg:first-child]:grid-cols-[auto,minmax(0,1fr)]',
+      'transition duration-200 ease-out group-data-[expanded=false]/toast:group-data-[front=false]/toast:opacity-0',
+    ],
+    icon: 'shrink-0',
+    closeIcon: '',
+  },
+  variants: {
+    variant: {
+      filled: {
+        root: 'text-static-white',
+        closeIcon: 'text-static-white opacity-[.72]',
+      },
+      light: {
+        root: 'text-text-strong-950',
+        closeIcon: 'text-text-strong-950 opacity-40',
+      },
+      lighter: {
+        root: 'text-text-strong-950',
+        closeIcon: 'text-text-strong-950 opacity-40',
+      },
+      stroke: {
+        root: 'bg-bg-white-0 text-text-strong-950 shadow-regular-md ring-1 ring-inset ring-stroke-soft-200',
+        closeIcon: 'text-text-strong-950 opacity-40',
+      },
+    },
+    status: {
+      error: {},
+      warning: {},
+      success: {},
+      information: {},
+      feature: {},
+    },
+    size: {
+      xsmall: {
+        root: 'rounded-lg p-2 text-paragraph-xs',
+        wrapper: 'gap-2',
+        icon: 'size-4',
+        closeIcon: 'size-4',
+      },
+      small: {
+        root: 'rounded-lg px-2.5 py-2 text-paragraph-sm',
+        wrapper: 'gap-2',
+        icon: 'size-5',
+        closeIcon: 'size-5',
+      },
+      large: {
+        root: 'rounded-xl p-3.5 pb-4 text-paragraph-sm',
+        wrapper: 'items-start gap-3',
+        icon: 'size-5',
+        closeIcon: 'size-5',
+      },
+    },
+  },
+  compoundVariants: [
+    //#region filled
+    {
+      variant: 'filled',
+      status: 'error',
+      class: {
+        root: 'bg-error-base',
+      },
+    },
+    {
+      variant: 'filled',
+      status: 'warning',
+      class: {
+        root: 'bg-warning-base',
+      },
+    },
+    {
+      variant: 'filled',
+      status: 'success',
+      class: {
+        root: 'bg-success-base',
+      },
+    },
+    {
+      variant: 'filled',
+      status: 'information',
+      class: {
+        root: 'bg-information-base',
+      },
+    },
+    {
+      variant: 'filled',
+      status: 'feature',
+      class: {
+        root: 'bg-faded-base',
+      },
+    },
+    //#endregion
 
-export function Alert({
-  variant = "default",
-  title,
-  children,
-  icon,
-  onClose,
-  className,
-}: AlertProps) {
-  const displayIcon = icon !== undefined ? icon : defaultIcons[variant];
+    //#region light
+    {
+      variant: 'light',
+      status: 'error',
+      class: {
+        root: 'bg-error-light',
+      },
+    },
+    {
+      variant: 'light',
+      status: 'warning',
+      class: {
+        root: 'bg-warning-light',
+      },
+    },
+    {
+      variant: 'light',
+      status: 'success',
+      class: {
+        root: 'bg-success-light',
+      },
+    },
+    {
+      variant: 'light',
+      status: 'information',
+      class: {
+        root: 'bg-information-light',
+      },
+    },
+    {
+      variant: 'light',
+      status: 'feature',
+      class: {
+        root: 'bg-faded-light',
+      },
+    },
+    //#endregion
 
-  return (
-    <div
-      className={`${styles.alert} ${styles[variant]} ${className || ""}`}
-      role="alert"
-    >
-      {displayIcon && <span className={styles.icon}>{displayIcon}</span>}
-      <div className={styles.content}>
-        {title && <div className={styles.title}>{title}</div>}
-        <div className={styles.message}>{children}</div>
+    //#region lighter
+    {
+      variant: 'lighter',
+      status: 'error',
+      class: {
+        root: 'bg-error-lighter',
+      },
+    },
+    {
+      variant: 'lighter',
+      status: 'warning',
+      class: {
+        root: 'bg-warning-lighter',
+      },
+    },
+    {
+      variant: 'lighter',
+      status: 'success',
+      class: {
+        root: 'bg-success-lighter',
+      },
+    },
+    {
+      variant: 'lighter',
+      status: 'information',
+      class: {
+        root: 'bg-information-lighter',
+      },
+    },
+    {
+      variant: 'lighter',
+      status: 'feature',
+      class: {
+        root: 'bg-faded-lighter',
+      },
+    },
+    //#endregion
+
+    //#region light, lighter, stroke
+    {
+      variant: ['light', 'lighter', 'stroke'],
+      status: 'error',
+      class: {
+        icon: 'text-error-base',
+      },
+    },
+    {
+      variant: ['light', 'lighter', 'stroke'],
+      status: 'warning',
+      class: {
+        icon: 'text-warning-base',
+      },
+    },
+    {
+      variant: ['light', 'lighter', 'stroke'],
+      status: 'success',
+      class: {
+        icon: 'text-success-base',
+      },
+    },
+    {
+      variant: ['light', 'lighter', 'stroke'],
+      status: 'information',
+      class: {
+        icon: 'text-information-base',
+      },
+    },
+    {
+      variant: ['light', 'lighter', 'stroke'],
+      status: 'feature',
+      class: {
+        icon: 'text-faded-base',
+      },
+    },
+    //#endregion
+  ],
+  defaultVariants: {
+    size: 'small',
+    variant: 'filled',
+    status: 'information',
+  },
+});
+
+type AlertSharedProps = VariantProps<typeof alertVariants>;
+
+export type AlertProps = VariantProps<typeof alertVariants> &
+  React.HTMLAttributes<HTMLDivElement> & {
+    wrapperClassName?: ClassValue;
+  };
+
+const AlertRoot = React.forwardRef<HTMLDivElement, AlertProps>(
+  (
+    { children, className, wrapperClassName, size, variant, status, ...rest },
+    forwardedRef,
+  ) => {
+    const uniqueId = React.useId();
+    const { root, wrapper } = alertVariants({ size, variant, status });
+
+    const sharedProps: AlertSharedProps = {
+      size,
+      variant,
+      status,
+    };
+
+    const extendedChildren = recursiveCloneChildren(
+      children as React.ReactElement[],
+      sharedProps,
+      [ALERT_ICON_NAME, ALERT_CLOSE_ICON_NAME],
+      uniqueId,
+    );
+
+    return (
+      <div ref={forwardedRef} className={root({ class: className })} {...rest}>
+        <div className={wrapper({ class: wrapperClassName })}>
+          {extendedChildren}
+        </div>
       </div>
-      {onClose && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className={styles.closeButton}
-          onClick={onClose}
-          aria-label="Закрыть"
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" />
-          </svg>
-        </Button>
-      )}
-    </div>
-  );
+    );
+  },
+);
+AlertRoot.displayName = ALERT_ROOT_NAME;
+
+function AlertIcon<T extends React.ElementType>({
+  size,
+  variant,
+  status,
+  className,
+  as,
+}: PolymorphicComponentProps<T, AlertSharedProps>) {
+  const Component = as || 'div';
+  const { icon } = alertVariants({ size, variant, status });
+
+  return <Component className={icon({ class: className })} />;
 }
+AlertIcon.displayName = ALERT_ICON_NAME;
+
+function AlertCloseIcon<T extends React.ElementType>({
+  size,
+  variant,
+  status,
+  className,
+  as,
+}: PolymorphicComponentProps<T, AlertSharedProps>) {
+  const Component = as || RiCloseLine;
+  const { closeIcon } = alertVariants({ size, variant, status });
+
+  return <Component className={closeIcon({ class: className })} />;
+}
+AlertCloseIcon.displayName = ALERT_CLOSE_ICON_NAME;
+
+export { AlertRoot as Root, AlertIcon as Icon, AlertCloseIcon as CloseIcon };

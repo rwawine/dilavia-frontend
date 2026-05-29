@@ -6,7 +6,10 @@ import { strapiFetch } from "./strapi/client";
 import type { HeaderData } from "./strapi/types";
 import { REVALIDATE } from "@/shared/config/revalidate";
 
-const POPULATE = "populate=mainMenu&populate=mainMenu.children&populate=mainMenu.page&populate=mainMenu.children.page&populate=ctaButton";
+// children больше нет в menu-item (подменю шапки не рендерится — мега-меню
+// каталога строится из category-page). Не populate'им несуществующее поле,
+// иначе Strapi отдаёт 400.
+const POPULATE = "populate=mainMenu&populate=mainMenu.page&populate=ctaButton";
 
 export const headerFallback: HeaderData = {
   showPhone: true,
@@ -14,15 +17,7 @@ export const headerFallback: HeaderData = {
   showFavorites: true,
   showCart: true,
   mainMenu: [
-    {
-      label: "Мебель",
-      url: "/catalog",
-      children: [
-        { label: "Диваны", url: "/catalog/divany" },
-        { label: "Кровати", url: "/catalog/krovati" },
-        { label: "Кресла", url: "/catalog/kresla" },
-      ],
-    },
+    { label: "Мебель", url: "/catalog" },
     { label: "Доставка и оплата", url: "/delivery" },
     { label: "О компании", url: "/about" },
     { label: "Блог", url: "/blog" },
@@ -66,10 +61,6 @@ export async function getHeader(): Promise<HeaderData> {
     data.mainMenu = data.mainMenu.map((item) => ({
       ...item,
       url: resolveUrl(item.page, item.url),
-      children: item.children?.map((child) => ({
-        ...child,
-        url: resolveUrl(child.page, child.url),
-      })),
     }));
   }
   return { ...headerFallback, ...data };

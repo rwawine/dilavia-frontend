@@ -1,4 +1,4 @@
-import { BlogPost } from "@/entities/blog";
+import { BlogPost, getPostThumbnail } from "@/entities/blog";
 import { seoFromCms } from "@/shared/lib/seo/fromCms";
 import { APP_CONFIG } from "@/config/app.config";
 import type { SeoComponent } from "@/services/strapi/types";
@@ -9,10 +9,7 @@ import { Metadata } from "next";
  * Fallback — title/excerpt/coverImage самого поста, если SEO-блок пуст.
  */
 export function generateBlogMetadata(post: BlogPost): Metadata {
-  const coverUrl =
-    post.coverImage?.url ||
-    post.thumbnail?.[0]?.url ||
-    undefined;
+  const coverUrl = getPostThumbnail(post) || undefined;
   return seoFromCms(
     (post.seo as SeoComponent | null) ?? null,
     `/blog/${post.slug}`,
@@ -29,8 +26,7 @@ export function BlogSchema({ post }: { post: BlogPost }) {
   const publishedDate = post.publishedAt || post.createdAt;
   const modifiedDate = post.updatedAt || publishedDate;
   const imageUrl =
-    post.coverImage?.url ||
-    post.thumbnail?.[0]?.url ||
+    getPostThumbnail(post) ||
     `${APP_CONFIG.baseUrl}/og-image.jpg`;
   const description = post.excerpt || post.description || post.title;
 

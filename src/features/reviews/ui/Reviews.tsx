@@ -1,18 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { db } from "@/shared/config/firebase";
-import {
-  collection,
-  addDoc,
-  serverTimestamp,
-  onSnapshot,
-  query,
-  orderBy,
-} from "firebase/firestore";
-import { Input } from "@/shared/ui/Input";
+import { getApprovedReviews, submitReview } from "@/services/reviews";
 import styles from "./Reviews.module.css";
-import { Button, Textarea } from "@/shared/ui";
+import { Button, Textarea, Input } from "@/shared/ui";
 import { useReviewsStrings } from "@/app/providers/UiStringsProvider";
 
 interface Review {
@@ -20,7 +11,7 @@ interface Review {
   username: string;
   comment: string;
   rating: number;
-  timestamp: {
+  timestamp?: {
     seconds: number;
     nanoseconds: number;
   };
@@ -40,15 +31,15 @@ function StarRating({
       {[1, 2, 3, 4, 5].map((value) => {
         const isFilled = value <= (hoverRating || rating);
         return (
-          <Button
+          <Button.Root
             key={value}
             type="button"
             className={`${styles.star} ${isFilled ? styles.starFilled : ""}`}
             onMouseEnter={() => setHoverRating(value)}
             onClick={() => setRating(value)}
             aria-label={`Оценка ${value} из 5`}
-            variant="ghost"
-            size="sm"
+            variant="neutral"
+            mode="ghost"
           >
             <svg
               width="24"
@@ -62,7 +53,7 @@ function StarRating({
             >
               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
             </svg>
-          </Button>
+          </Button.Root>
         );
       })}
     </div>
@@ -88,22 +79,20 @@ export function Reviews() {
   const displayedReviews = showAllReviews ? reviews : reviews.slice(0, 2);
   const hasMoreReviews = reviews.length > 2;
 
+  const [submitNotice, setSubmitNotice] = useState<string | null>(null);
+
   useEffect(() => {
-    const commentsRef = collection(db, "feedbacks");
-    const q = query(commentsRef, orderBy("timestamp", "desc"));
-
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const fetchedReviews = snapshot.docs.map(
-        (doc) =>
-          ({
-            id: doc.id,
-            ...doc.data(),
-          }) as Review,
-      );
-      setReviews(fetchedReviews);
-    });
-
-    return () => unsubscribe();
+    let cancelled = false;
+    getApprovedReviews(50)
+      .then((fetched) => {
+        if (!cancelled) setReviews(fetched);
+      })
+      .catch(() => {
+        if (!cancelled) setReviews([]);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const validateForm = () => {
@@ -138,19 +127,20 @@ export function Reviews() {
       return;
     }
     setFormError(null);
+    setSubmitNotice(null);
     setFieldErrors({});
     setIsSubmitting(true);
     try {
-      const commentsRef = collection(db, "feedbacks");
-      await addDoc(commentsRef, {
-        username,
-        comment,
-        rating,
-        timestamp: serverTimestamp(),
-      });
-      setUsername("");
-      setComment("");
-      setRating(0);
+      const res = await submitReview({ authorName: username, rating, comment });
+      if (res.ok) {
+        setUsername("");
+        setComment("");
+        setRating(0);
+        // Отзыв уходит на модерацию — мгновенно на сайте не появляется.
+        setSubmitNotice(res.message);
+      } else {
+        setFormError(res.message || s.submitError);
+      }
     } catch (error) {
       console.error("Ошибка при добавлении отзыва:", error);
       setFormError(s.submitError);
@@ -164,16 +154,28 @@ export function Reviews() {
       <div className={styles.formWrapper}>
         <h2>{s.formTitle}</h2>
         <form onSubmit={handleSubmit}>
-          <Input
-            id="review-username"
-            label={s.nameLabel}
-            value={username}
-            onChange={setUsername}
-            error={fieldErrors.username}
-            disabled={isSubmitting}
-            maxLength={20}
-            required
-          />
+          <div className="mb-3 flex flex-col gap-1.5">
+            <label htmlFor="review-username" className="text-label-sm text-text-strong-950">
+              {s.nameLabel} <span aria-hidden="true">*</span>
+            </label>
+            <Input.Root hasError={!!fieldErrors.username}>
+              <Input.Wrapper>
+                <Input.Input
+                  id="review-username"
+                  name="review-username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  disabled={isSubmitting}
+                  maxLength={20}
+                  required
+                  aria-invalid={!!fieldErrors.username}
+                />
+              </Input.Wrapper>
+            </Input.Root>
+            {fieldErrors.username && (
+              <div className={styles.errorMessage}>{fieldErrors.username}</div>
+            )}
+          </div>
 
           <div className={styles.textareaWrapper}>
             <Textarea
@@ -196,16 +198,19 @@ export function Reviews() {
           </div>
 
           {formError && <div className={styles.formError}>{formError}</div>}
+          {submitNotice && (
+            <div className={styles.formSuccess} role="status">
+              {submitNotice}
+            </div>
+          )}
 
-          <Button
+          <Button.Root
             type="submit"
             disabled={isSubmitting}
-            loading={isSubmitting}
-            fullWidth
-            size="lg"
+            className="w-full"
           >
             {isSubmitting ? s.submittingButton : s.submitButton}
-          </Button>
+          </Button.Root>
         </form>
       </div>
       <div className={styles.yandexReviews}>
@@ -248,13 +253,14 @@ export function Reviews() {
                 </div>
               ))}
               {hasMoreReviews && !showAllReviews && (
-                <Button
+                <Button.Root
                   onClick={() => setShowAllReviews(true)}
-                  variant="outline"
-                  fullWidth
+                  variant="neutral"
+                  mode="stroke"
+                  className="w-full"
                 >
                   {s.showAllPrefix} ({reviews.length})
-                </Button>
+                </Button.Root>
               )}
             </>
           ) : (

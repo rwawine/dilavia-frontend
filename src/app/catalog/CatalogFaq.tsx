@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import Accordion from "@/shared/ui/Accordion/Accordion";
+import * as Accordion from "@/shared/ui/Accordion";
 import styles from "./page.module.css";
 
 interface FaqItem {
@@ -18,10 +18,19 @@ export function CatalogFaq({ faq }: CatalogFaqProps) {
     return (
         <div className={styles.faqSection}>
             <h2>Частые вопросы</h2>
-            <Accordion
-                items={faq.map(item => ({ title: item.question, content: item.answer }))}
-                allowMultiple
-            />
+            <Accordion.Root type="multiple">
+                {faq.map((item, index) => (
+                    <Accordion.Item key={index} value={`item-${index}`}>
+                        <Accordion.Header>
+                            <Accordion.Trigger>
+                                {item.question}
+                                <Accordion.Arrow />
+                            </Accordion.Trigger>
+                        </Accordion.Header>
+                        <Accordion.Content>{item.answer}</Accordion.Content>
+                    </Accordion.Item>
+                ))}
+            </Accordion.Root>
         </div>
     );
 }

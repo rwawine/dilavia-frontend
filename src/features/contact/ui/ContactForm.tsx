@@ -12,6 +12,7 @@ import styles from "./ContactForm.module.css";
 import { Button } from "@/shared/ui/Button";
 import { Textarea } from "@/shared/ui/Textarea/Textarea";
 import { useContactFormStrings } from "@/app/providers/UiStringsProvider";
+import { useNotification } from "@/hooks/use-notification";
 
 interface ContactFormProps {
   // Настройки для выпадающего меню контактов
@@ -56,6 +57,7 @@ export function ContactForm({
     { label: s.topicProductQuestion, value: "product_question" },
     { label: s.topicOther, value: "other" },
   ];
+  const { notification } = useNotification();
   const [formData, setFormData] = useState<ContactFormData>({
     name: "",
     email: "",
@@ -227,9 +229,13 @@ export function ContactForm({
       const response = await submitContactForm(validatedData);
 
       if (response.data) {
-        setResult(response.data);
+        // setResult(response.data); // Removed to avoid inline message
 
         if (response.data.success) {
+          notification({ 
+            title: response.data.message || "Сообщение успешно отправлено!", 
+            status: "success" 
+          });
           setFormData({
             name: "",
             email: "",
@@ -257,16 +263,24 @@ export function ContactForm({
           if (onSuccess) {
             onSuccess(response.data);
           }
+        } else {
+          // If response.data.success is false but response.data exists
+          notification({ 
+            title: response.data.error || response.data.message || "Ошибка", 
+            status: "error" 
+          });
         }
       } else if (response.serverError) {
         const error = { success: false, error: response.serverError };
-        setResult(error);
+        // setResult(error);
+        notification({ title: response.serverError, status: "error" });
         if (onError) {
           onError(error);
         }
       } else if (response.validationErrors) {
         const error = { success: false, error: s.validationFormGeneric };
-        setResult(error);
+        // setResult(error);
+        notification({ title: s.validationFormGeneric, status: "error" });
         if (onError) {
           onError(error);
         }
@@ -274,7 +288,8 @@ export function ContactForm({
     } catch (error) {
       console.error("Validation error:", error);
       const errorResult = { success: false, error: s.validationFormGeneric };
-      setResult(errorResult);
+      // setResult(errorResult);
+      notification({ title: s.validationFormGeneric, status: "error" });
       if (onError) {
         onError(errorResult);
       }
@@ -291,45 +306,81 @@ export function ContactForm({
         <p className={styles.description}>{modalDescription}</p>
       )}
 
-      {result?.success && (
-        <div className={styles.success}>{result.message}</div>
-      )}
-
-      {result?.error && <div className={styles.error}>{result.error}</div>}
-
       <form onSubmit={handleSubmit} className={styles.form}>
-        <Input
-          id="name"
-          label={s.nameLabel}
-          value={formData.name}
-          onChange={handleFieldChange("name")}
-          error={touched.name ? errors.name : undefined}
-          disabled={isSubmitting}
-          required
-        />
+        <div className={styles.field}>
+          <label htmlFor="name" className={styles.label}>
+            {s.nameLabel} <span aria-hidden="true">*</span>
+          </label>
+          <Input.Root hasError={!!(touched.name && errors.name)}>
+            <Input.Wrapper>
+              <Input.Input
+                id="name"
+                name="name"
+                value={formData.name}
+                onChange={(e) => handleFieldChange("name")(e.target.value)}
+                disabled={isSubmitting}
+                required
+                aria-invalid={!!(touched.name && errors.name)}
+              />
+            </Input.Wrapper>
+          </Input.Root>
+          {touched.name && errors.name && (
+            <span role="alert" className={styles.errorMessage}>
+              {errors.name}
+            </span>
+          )}
+        </div>
 
-        <Input
-          id="email"
-          label={s.emailLabel}
-          type="email"
-          value={formData.email}
-          onChange={handleFieldChange("email")}
-          error={touched.email ? errors.email : undefined}
-          disabled={isSubmitting}
-          required
-        />
+        <div className={styles.field}>
+          <label htmlFor="email" className={styles.label}>
+            {s.emailLabel} <span aria-hidden="true">*</span>
+          </label>
+          <Input.Root hasError={!!(touched.email && errors.email)}>
+            <Input.Wrapper>
+              <Input.Input
+                id="email"
+                name="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => handleFieldChange("email")(e.target.value)}
+                disabled={isSubmitting}
+                required
+                aria-invalid={!!(touched.email && errors.email)}
+              />
+            </Input.Wrapper>
+          </Input.Root>
+          {touched.email && errors.email && (
+            <span role="alert" className={styles.errorMessage}>
+              {errors.email}
+            </span>
+          )}
+        </div>
 
         {showPhone && (
-          <Input
-            id="phone"
-            label={s.phoneLabel}
-            type="tel"
-            value={formData.phone || ""}
-            onChange={handleFieldChange("phone")}
-            error={touched.phone ? errors.phone : undefined}
-            disabled={isSubmitting}
-            required
-          />
+          <div className={styles.field}>
+            <label htmlFor="phone" className={styles.label}>
+              {s.phoneLabel} <span aria-hidden="true">*</span>
+            </label>
+            <Input.Root hasError={!!(touched.phone && errors.phone)}>
+              <Input.Wrapper>
+                <Input.Input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  value={formData.phone || ""}
+                  onChange={(e) => handleFieldChange("phone")(e.target.value)}
+                  disabled={isSubmitting}
+                  required
+                  aria-invalid={!!(touched.phone && errors.phone)}
+                />
+              </Input.Wrapper>
+            </Input.Root>
+            {touched.phone && errors.phone && (
+              <span role="alert" className={styles.errorMessage}>
+                {errors.phone}
+              </span>
+            )}
+          </div>
         )}
 
         {showTopic && (
@@ -370,16 +421,13 @@ export function ContactForm({
           />
         </div>
 
-        <Button
+        <Button.Root
           type="submit"
-          className={styles.button}
+          className={`${styles.button} w-full`}
           disabled={isSubmitting}
-          loading={isSubmitting}
-          fullWidth
-          size="lg"
         >
           {isSubmitting ? s.submittingButton : s.submitButton}
-        </Button>
+        </Button.Root>
       </form>
     </div>
   );

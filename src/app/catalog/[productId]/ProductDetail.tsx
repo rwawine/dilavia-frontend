@@ -18,9 +18,9 @@ import { useProductCart } from "@/entities/product/ui/hooks/useProductCart";
 import { useFavoritesStore } from "@/entities/favorites";
 import ProductOptions from "@/entities/product/ui/ProductOptions";
 import styles from "./ProductDetail.module.css";
-import { Breadcrumbs } from "@/shared/ui/Breadcrumbs/Breadcrumbs";
-import { generateProductStructuredData } from "@/lib/seo-utils";
+import { PageHeader } from "@/shared/ui/PageHeader";
 import { getProductUrl } from "@/lib/catalog/product-url";
+import { trackViewItem } from "@/lib/analytics/ecommerce";
 import { ProductInfo } from "./components/ProductInfo";
 import { ProductShortSpecs } from "./components/ProductShortSpecs";
 import { ProductActions } from "./components/ProductActions";
@@ -34,13 +34,23 @@ export default function ProductDetail({
   product,
   relatedProducts,
 }: ProductDetailProps) {
+  const [mounted, setMounted] = useState(false);
   const { isInFavorites, toggleFavorite } = useFavoritesStore();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // GA4 view_item — при открытии карточки товара (по смене товара).
+  React.useEffect(() => {
+    trackViewItem(product);
+  }, [product.slug]);
 
   // Use specialized hooks from the entity layer
   const pricing = useProductPricing(product);
   const cart = useProductCart(product, pricing.selectedDimension, pricing.selectedAdditionalOptions);
-  const inFavorites = isInFavorites(product.id);
+  const inFavorites = mounted ? isInFavorites(product.id) : false;
 
   // Use custom hooks for mobile detection and scroll locking
   const isMobile = useIsMobile(767);
@@ -101,16 +111,14 @@ export default function ProductDetail({
 
   // Fancybox binding is no longer needed as we use programmatic opening
   // to avoid conflicts with Swiper loop mode and hydration issues.
-
-  const productSchema = generateProductStructuredData(product);
+  //
+  // Product JSON-LD НЕ рендерим здесь: единственный авторитетный источник —
+  // server-компонент страницы товара ([category]/[slug]/page.tsx). Раньше было
+  // два конкурирующих Product-объекта на одном URL (дубль structured data).
 
   return (
     <div className={styles.container}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
-      />
-      <Breadcrumbs items={breadcrumbs} />
+      <PageHeader title={product.name} breadcrumbs={breadcrumbs} />
 
       <div className={styles.productPage}>
         <ProductGallery

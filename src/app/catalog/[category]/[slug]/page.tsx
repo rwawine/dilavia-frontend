@@ -1,13 +1,14 @@
 import React from "react";
+import Link from "next/link";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import CatalogClientV2 from "../../CatalogClientV2";
 import ProductDetail from "../../[productId]/ProductDetail";
 import {
-  Product,
-  fetchProducts,
+  getProductsByCategorySlug,
   fetchProductBySlug,
+  fetchProducts,
 } from "@/entities/product";
 import {
   filterProducts,
@@ -15,22 +16,59 @@ import {
   calculatePriceBounds,
 } from "@/features/catalog/lib/catalogUtils";
 import { getFilterStateFromParams } from "@/lib/catalog/page-helpers";
-import { generateBreadcrumbSchema } from "@/lib/seo-utils";
+import {
+  generateBreadcrumbSchema,
+  generateProductStructuredData,
+} from "@/lib/seo/schemas";
+import { getProductReviewSummary } from "@/services/reviews";
 import { generatePageMetadata } from "@/lib/metadata";
 import { seoFromCms } from "@/shared/lib/seo/fromCms";
 import {
   fetchCategoryPageBySlug,
   fetchCategoryPageByPath,
+  fetchCategoryPages,
 } from "@/services/categoryPage";
 import { blocksToPlainText } from "@/services/strapi/blocks";
 import { RichTextRenderer } from "@/shared/ui/RichTextRenderer";
 import { APP_CONFIG } from "@/config/app.config";
+import { JsonLd } from "@/shared/seo/JsonLd";
+import { Container } from "@/shared/ui/Container";
+import { FeaturedProducts } from "@/widgets/featured-products/FeaturedProducts";
+import { RelatedCategories } from "@/widgets/related-categories/RelatedCategories";
+import { SubcategoryGrid } from "@/widgets/subcategory-grid/SubcategoryGrid";
 
-async function getProductsFromApi(): Promise<Product[]> {
+
+// ISR: товарные страницы пре-рендерятся статически и переобновляются раз в час.
+// On-demand revalidation триггерится lifecycle-хуками Strapi (product.update).
+export const revalidate = 3600;
+
+/**
+ * Пути для статической генерации:
+ *   - все товары  → /catalog/<category.code>/<product.slug>  (статика, ISR)
+ *   - подкатегории → /catalog/<parent.slug>/<subcat.slug>     (рендерятся динамически,
+ *     т.к. ветка подкатегории читает searchParams для фильтров — bail-out на dynamic)
+ * dynamicParams (по умолчанию true) → не перечисленные slug'и рендерятся on-demand.
+ */
+export async function generateStaticParams(): Promise<
+  Array<{ category: string; slug: string }>
+> {
   try {
-    return await fetchProducts();
+    const [products, categoryPages] = await Promise.all([
+      fetchProducts(),
+      fetchCategoryPages(),
+    ]);
+
+    const productParams = products
+      .filter((p) => !!p.slug && !!p.category?.code)
+      .map((p) => ({ category: p.category!.code as string, slug: p.slug }));
+
+    const subcategoryParams = categoryPages
+      .filter((cp) => !!cp.parent?.slug && !!cp.slug)
+      .map((cp) => ({ category: cp.parent!.slug as string, slug: cp.slug }));
+
+    return [...productParams, ...subcategoryParams];
   } catch (error) {
-    console.error("Failed to fetch products for subcategory page:", error);
+    console.error("[generateStaticParams] catalog slug failed:", error);
     return [];
   }
 }
@@ -81,73 +119,47 @@ export default async function SlugPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { category: categorySlug, slug } = await params;
-  const resolvedSearchParams = await searchParams;
 
   // ── ВАРИАНТ 1: подкатегория из CMS ─────────────────────────────
   const subcategoryPage = await fetchCategoryPageByPath([categorySlug, slug]);
 
   if (subcategoryPage) {
-    const products = await getProductsFromApi();
-
+    // searchParams читаем ТОЛЬКО здесь (ветка листинга подкатегории с фильтрами).
+    // Это держит ветку товара (ниже) свободной от динамических API → товарные
+    // страницы статически пре-рендерятся (ISR). Перенос await сюда — суть фикса.
+    const resolvedSearchParams = await searchParams;
     const currentFilters = getFilterStateFromParams(resolvedSearchParams);
 
-    // Гибкое сопоставление: ищем продукты, у которых category совпадает с
-    // родительской CMS-категорией, И subcategory совпадает с CMS-подкатегорией
-    // (по code или name, регистро-нечувствительно).
-    const parentTitleLc = (
-      subcategoryPage.parent?.title ?? subcategoryPage.title
-    ).toLowerCase();
-    const parentCodeLc = (
-      subcategoryPage.parent?.categoryCode ??
-      subcategoryPage.categoryCode ??
-      ""
-    ).toLowerCase();
-    const subTitleLc = subcategoryPage.title.toLowerCase();
-    const subCodeLc = (subcategoryPage.subcategoryCode ?? "").toLowerCase();
-
-    const matchCategory = (p: Product) => {
-      if (!p.category) return false;
-      const c = (p.category.code ?? "").toLowerCase();
-      const n = (p.category.name ?? "").toLowerCase();
-      return (
-        (parentCodeLc && (c === parentCodeLc || n === parentCodeLc)) ||
-        c === parentTitleLc ||
-        n === parentTitleLc
-      );
-    };
-    const matchSubcategory = (p: Product) => {
-      if (!p.subcategory) return false;
-      const c = (p.subcategory.code ?? "").toLowerCase();
-      const n = (p.subcategory.name ?? "").toLowerCase();
-      return (
-        (subCodeLc && (c === subCodeLc || n === subCodeLc)) ||
-        c === subTitleLc ||
-        n === subTitleLc
-      );
-    };
-
-    const preFiltered = products.filter(
-      (p) => matchCategory(p) && matchSubcategory(p),
+    // Определяем режим: «чистый» URL (переход по ссылке) vs. URL с фильтрами
+    // (пользователь применил фильтр из панели или уточнил параметры).
+    const hasActiveFilters = !!(  
+      resolvedSearchParams.minPrice ||
+      resolvedSearchParams.maxPrice ||
+      resolvedSearchParams.subcategory
     );
 
-    const sortedProducts = filterProducts(preFiltered, currentFilters);
+    // Товары родительской категории — СЕРВЕРНАЯ фильтрация по relation slug.
+    const parentSlug = subcategoryPage.parent?.slug ?? categorySlug;
+    const productsInParent = await getProductsByCategorySlug(parentSlug);
 
-    // Статистика и границы цен — только по родительской категории.
-    const productsInParent = products.filter(matchCategory);
-    const allStats = calculateCategoryStats(products);
-    const ownStats = allStats.filter((s) => {
-      const c = (s.code ?? "").toLowerCase();
-      const n = (s.name ?? "").toLowerCase();
-      return (
-        (parentCodeLc && (c === parentCodeLc || n === parentCodeLc)) ||
-        c === parentTitleLc ||
-        n === parentTitleLc
-      );
-    });
-    const categoryStats = ownStats.length > 0 ? ownStats : allStats;
-    const priceBounds = calculatePriceBounds(
-      productsInParent.length > 0 ? productsInParent : preFiltered,
+    // В режиме фильтрации показываем все товары родителя и фильтруем через currentFilters.
+    // В режиме навигации (clean URL) показываем только товары этой подкатегории.
+    const baseProducts = hasActiveFilters
+      ? productsInParent
+      : productsInParent.filter((p) => p.subcategory?.code === slug);
+
+    const preFiltered = productsInParent.filter(
+      (p) => p.subcategory?.code === slug,
     );
+
+    const filtersForRender = hasActiveFilters
+      ? currentFilters
+      : { ...currentFilters, subcategory: [slug] };
+
+    const sortedProducts = filterProducts(baseProducts, hasActiveFilters ? currentFilters : { ...currentFilters, subcategory: [slug] });
+    const categoryStats = calculateCategoryStats(productsInParent);
+    const priceBounds = calculatePriceBounds(productsInParent);
+    void filtersForRender;
 
     const initialSort =
       currentFilters.sortBy === "cheap" ||
@@ -163,7 +175,6 @@ export default async function SlugPage({
       })) ?? [];
 
     const parentTitle = subcategoryPage.parent?.title ?? "Каталог";
-    const parentSlug = subcategoryPage.parent?.slug ?? categorySlug;
 
     const breadcrumbsItems = [
       { name: "Главная", item: "/" },
@@ -175,6 +186,34 @@ export default async function SlugPage({
       },
     ];
     const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbsItems);
+
+    // Подкатегория без товаров: НЕ показываем фильтр/сетку. Раньше фильтр
+    // строился по товарам родителя → «Товаров нет», но фильтр висит. Вместо
+    // этого — аккуратный empty-state с возвратом в родительскую категорию.
+    if (preFiltered.length === 0) {
+      return (
+        <>
+          <JsonLd data={breadcrumbSchema} />
+          <Container style={{ paddingBlock: "32px", minHeight: "40vh" }}>
+            <h1 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", margin: "0 0 12px" }}>
+              {subcategoryPage.h1}
+            </h1>
+            {subcategoryPage.shortDescription ? (
+              <p style={{ color: "#6b7280", margin: "0 0 16px" }}>
+                {subcategoryPage.shortDescription}
+              </p>
+            ) : null}
+            <p style={{ margin: "0 0 20px" }}>
+              В этой подкатегории пока нет товаров.
+            </p>
+            <Link href={`/catalog/${parentSlug}`} style={{ fontWeight: 600 }}>
+              ← Все товары: {parentTitle}
+            </Link>
+          </Container>
+          <RelatedCategories categories={subcategoryPage.relatedCategories} />
+        </>
+      );
+    }
 
     const collectionSchema = {
       "@context": "https://schema.org",
@@ -207,20 +246,9 @@ export default async function SlugPage({
 
     return (
       <>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-        />
-        {faqSchema ? (
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-          />
-        ) : null}
+        <JsonLd data={collectionSchema} />
+        <JsonLd data={breadcrumbSchema} />
+        {faqSchema ? <JsonLd data={faqSchema} /> : null}
         <CatalogClientV2
           initialProducts={productsInParent.length > 0 ? productsInParent : preFiltered}
           filteredProducts={sortedProducts}
@@ -233,6 +261,25 @@ export default async function SlugPage({
           priority={true}
           pageTitle={subcategoryPage.h1}
           pageDescription={subcategoryPage.shortDescription ?? undefined}
+          topContent={
+            hasActiveFilters ? (
+              <>
+                <SubcategoryGrid
+                  parentSlug={parentSlug}
+                  items={categoryStats.flatMap(c => c.subcategories).map(s => ({
+                    slug: s.code,
+                    title: s.name,
+                  }))}
+                  counts={Object.fromEntries(
+                    categoryStats.flatMap(c => c.subcategories.map(s => [s.code, s.count]))
+                  )}
+                />
+                <FeaturedProducts products={subcategoryPage.featuredProducts} />
+              </>
+            ) : (
+              <FeaturedProducts products={subcategoryPage.featuredProducts} />
+            )
+          }
           outroContent={
             subcategoryPage.seoText ? (
               <RichTextRenderer content={subcategoryPage.seoText} />
@@ -249,8 +296,10 @@ export default async function SlugPage({
             },
           ]}
           hideCategoryFilter
-          forceShowSubcategories
+          forceShowSubcategories={hasActiveFilters}
+          resetPath={`/catalog/${parentSlug}`}
         />
+        <RelatedCategories categories={subcategoryPage.relatedCategories} />
       </>
     );
   }
@@ -268,41 +317,27 @@ export default async function SlugPage({
     notFound();
   }
 
-  const products = await getProductsFromApi();
-  const relatedProducts = products
-    .filter(
-      (p) => p.id !== product.id && p.category?.code === product.category?.code,
-    )
+  // Похожие товары — только из категории текущего товара (серверная фильтрация),
+  // без выкачивания всего каталога.
+  const sameCategory = product.category?.code
+    ? await getProductsByCategorySlug(product.category.code)
+    : [];
+  const relatedProducts = sameCategory
+    .filter((p) => p.id !== product.id)
     .slice(0, 4);
 
-  const productSchema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description:
-      product.description || `Мебель ${product.name} от производителя Dilavia`,
-    image: product.images?.[0] || `${APP_CONFIG.baseUrl}/images/logo.svg`,
-    brand: { "@type": "Brand", name: "Dilavia" },
-    sku: product.slug,
-    offers: {
-      "@type": "Offer",
-      url: `${APP_CONFIG.baseUrl}/catalog/${categorySlug}/${slug}`,
-      priceCurrency: "BYN",
-      price: product.price.current,
-      availability: "https://schema.org/InStock",
-      seller: { "@type": "Organization", name: "Dilavia" },
-    },
-  };
+  // Единственный авторитетный Product JSON-LD страницы товара (server-side).
+  // Реальные одобренные отзывы из CMS → aggregateRating/review[] (или без них).
+  // availability, sku, itemCondition — всё внутри generateProductStructuredData.
+  const reviewSummary = await getProductReviewSummary(product.slug);
+  const productSchema = generateProductStructuredData(product, reviewSummary);
 
   // Suppress unused warning — generatePageMetadata helper kept for future use
   void generatePageMetadata;
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
-      />
+      <JsonLd data={productSchema} />
       <ProductDetail product={product} relatedProducts={relatedProducts} />
     </>
   );

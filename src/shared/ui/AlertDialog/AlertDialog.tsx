@@ -89,20 +89,22 @@ export function AlertDialog({
         {children && <div className={styles.content}>{children}</div>}
         <div className={styles.actions}>
           <div className={styles.actions}>
-            <Button
-              variant="outline"
+            <Button.Root
+              variant="neutral"
+              mode="stroke"
               className={styles.cancelButton}
               onClick={handleCancel}
             >
               {cancelLabel}
-            </Button>
-            <Button
-              variant={variant === "destructive" ? "destructive" : "primary"}
+            </Button.Root>
+            <Button.Root
+              variant={variant === "destructive" ? "error" : "primary"}
+              mode="filled"
               className={styles.confirmButton}
               onClick={handleConfirm}
             >
               {confirmLabel}
-            </Button>
+            </Button.Root>
           </div>
         </div>
       </div>

@@ -1,101 +1,154 @@
-"use client";
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown } from "lucide-react";
-import { cn } from "@/shared/lib/utils";
-import styles from "./Accordion.module.css";
+// AlignUI Accordion v0.0.0
 
-interface AccordionRowProps {
-  title: string;
-  children: React.ReactNode;
-  isOpen: boolean;
-  onClick: () => void;
-}
+'use client';
 
-const AccordionRow: React.FC<AccordionRowProps> = ({
-  title,
-  children,
-  isOpen,
-  onClick,
-}) => {
+import * as React from 'react';
+import * as AccordionPrimitive from '@radix-ui/react-accordion';
+import { cn } from '@/utils/cn';
+import type { PolymorphicComponentProps } from '@/utils/polymorphic';
+import { RiAddLine, RiSubtractLine } from '@remixicon/react';
+
+const ACCORDION_ITEM_NAME = 'AccordionItem';
+const ACCORDION_ICON_NAME = 'AccordionIcon';
+const ACCORDION_ARROW_NAME = 'AccordionArrow';
+const ACCORDION_TRIGGER_NAME = 'AccordionTrigger';
+const ACCORDION_CONTENT_NAME = 'AccordionContent';
+
+const AccordionRoot = AccordionPrimitive.Root;
+const AccordionHeader = AccordionPrimitive.Header;
+
+const AccordionItem = React.forwardRef<
+  React.ComponentRef<typeof AccordionPrimitive.Item>,
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>
+>(({ className, ...rest }, forwardedRef) => {
   return (
-    <div className={cn(styles.row, isOpen && styles.rowOpen)}>
-      <button
-        type="button"
-        className={styles.header}
-        onClick={onClick}
-        aria-expanded={isOpen}
-      >
-        <span className={styles.title}>{title}</span>
-        <motion.span
-          animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-          className={styles.iconWrapper}
-        >
-          <ChevronDown className="h-5 w-5" />
-        </motion.span>
-      </button>
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
-            className={styles.contentWrapper}
-          >
-            <div className={styles.content}>{children}</div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+    <AccordionPrimitive.Item
+      ref={forwardedRef}
+      className={cn(
+        // base
+        'group/accordion',
+        'rounded-10 bg-bg-white-0 p-3.5 ring-1 ring-inset ring-stroke-soft-200',
+        'transition duration-200 ease-out',
+        // hover
+        'hover:bg-bg-weak-50 hover:ring-stroke-sub-300',
+        // has-focus-visible
+        'has-[:focus-visible]:bg-bg-weak-50 has-[:focus-visible]:ring-stroke-sub-300',
+        // open
+        'data-[state=open]:bg-bg-white-0 data-[state=open]:ring-stroke-sub-300',
+        className,
+      )}
+      {...rest}
+    />
   );
-};
+});
+AccordionItem.displayName = ACCORDION_ITEM_NAME;
 
-export interface AccordionItem {
-  title: string;
-  content: string | React.ReactNode;
-}
+const AccordionTrigger = React.forwardRef<
+  React.ComponentRef<typeof AccordionPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
+>(({ children, className, ...rest }, forwardedRef) => {
+  return (
+    <AccordionPrimitive.Trigger
+      ref={forwardedRef}
+      className={cn(
+        // base
+        'w-[calc(100%+theme(space.7))] text-left text-label-sm text-text-strong-950',
+        'grid auto-cols-auto grid-flow-col grid-cols-[minmax(0,1fr),auto] items-center gap-2.5',
+        '-m-3.5 p-3.5 outline-none',
+        // focus
+        'focus:outline-none',
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </AccordionPrimitive.Trigger>
+  );
+});
+AccordionTrigger.displayName = ACCORDION_TRIGGER_NAME;
 
-export interface AccordionProps {
-  items: AccordionItem[];
-  className?: string;
-  allowMultiple?: boolean;
-}
-
-const Accordion: React.FC<AccordionProps> = ({
-  items,
+function AccordionIcon<T extends React.ElementType>({
   className,
-  allowMultiple = false
-}) => {
-  const [openIndexes, setOpenIndexes] = useState<number[]>([]);
-
-  const handleClick = (index: number) => {
-    if (allowMultiple) {
-      setOpenIndexes(prev =>
-        prev.includes(index)
-          ? prev.filter(i => i !== index)
-          : [...prev, index]
-      );
-    } else {
-      setOpenIndexes(prev => prev.includes(index) ? [] : [index]);
-    }
-  };
+  as,
+  ...rest
+}: PolymorphicComponentProps<T>) {
+  const Component = as || 'div';
 
   return (
-    <div className={cn(styles.accordion, className)}>
-      {items.map((item, index) => (
-        <AccordionRow
-          key={index}
-          title={item.title}
-          isOpen={openIndexes.includes(index)}
-          onClick={() => handleClick(index)}
-        >
-          {item.content}
-        </AccordionRow>
-      ))}
-    </div>
+    <Component
+      className={cn('size-5 text-text-sub-600', className)}
+      {...rest}
+    />
   );
+}
+AccordionIcon.displayName = ACCORDION_ICON_NAME;
+
+type AccordionArrowProps = React.HTMLAttributes<HTMLDivElement> & {
+  openIcon?: React.ElementType;
+  closeIcon?: React.ElementType;
 };
 
-export default Accordion;
+// open/close
+function AccordionArrow({
+  className,
+  openIcon: OpenIcon = RiAddLine,
+  closeIcon: CloseIcon = RiSubtractLine,
+  ...rest
+}: AccordionArrowProps) {
+  return (
+    <>
+      <OpenIcon
+        className={cn(
+          'size-5 text-text-soft-400',
+          'transition duration-200 ease-out',
+          // hover
+          'group-hover/accordion:text-text-sub-600',
+          // open
+          'group-data-[state=open]/accordion:hidden',
+          className,
+        )}
+        {...rest}
+      />
+      <CloseIcon
+        className={cn(
+          'size-5 text-text-sub-600',
+          // close
+          'hidden group-data-[state=open]/accordion:block',
+          className,
+        )}
+        {...rest}
+      />
+    </>
+  );
+}
+AccordionArrow.displayName = ACCORDION_ARROW_NAME;
+
+const AccordionContent = React.forwardRef<
+  React.ComponentRef<typeof AccordionPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>
+>(({ children, className, ...rest }, forwardedRef) => {
+  return (
+    <AccordionPrimitive.Content
+      ref={forwardedRef}
+      className='overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down'
+      {...rest}
+    >
+      <div
+        className={cn('pt-1.5 text-paragraph-sm text-text-sub-600', className)}
+      >
+        {children}
+      </div>
+    </AccordionPrimitive.Content>
+  );
+});
+AccordionContent.displayName = ACCORDION_CONTENT_NAME;
+
+export {
+  AccordionRoot as Root,
+  AccordionHeader as Header,
+  AccordionItem as Item,
+  AccordionTrigger as Trigger,
+  AccordionIcon as Icon,
+  AccordionArrow as Arrow,
+  AccordionContent as Content,
+};

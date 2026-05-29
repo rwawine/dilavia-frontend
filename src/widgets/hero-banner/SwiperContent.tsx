@@ -74,11 +74,11 @@ export default function SwiperContent({ slides, onLoaded }: SwiperContentProps) 
                     <p className={styles.description}>{slide.description}</p>
                   </div>
                   <div className={styles.buttonWrapper}>
-                    <Button asChild variant="secondary" size="lg">
+                    <Button.Root asChild variant="neutral" mode="lighter">
                       <Link href={slide.buttonLink}>
                         {slide.buttonText}
                       </Link>
-                    </Button>
+                    </Button.Root>
                   </div>
                 </div>
               </div>

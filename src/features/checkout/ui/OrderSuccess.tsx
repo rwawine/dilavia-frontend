@@ -153,12 +153,12 @@ export function OrderSuccess({
             </div>
 
             <div className={styles.successActions}>
-                <Button asChild variant="primary">
+                <Button.Root asChild variant="primary" mode="filled">
                     <Link href="/catalog">{s.successContinueButton}</Link>
-                </Button>
-                <Button asChild variant="secondary">
+                </Button.Root>
+                <Button.Root asChild variant="neutral" mode="lighter">
                     <Link href="/">{s.successHomeButton}</Link>
-                </Button>
+                </Button.Root>
             </div>
         </motion.div>
     );

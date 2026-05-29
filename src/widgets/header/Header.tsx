@@ -6,7 +6,7 @@
 
 import { getSiteSettings } from "@/services/siteSettings";
 import { getHeader } from "@/services/header";
-import { fetchRootCategoryPages } from "@/services/categoryPage";
+import { fetchCategoryMenu, type CategoryMenuNode } from "@/services/categoryPage";
 import HeaderClient from "./HeaderClient";
 
 interface NavLink {
@@ -19,13 +19,19 @@ interface CategoryCard {
   title: string;
   url: string;
   image: string;
+  subcategories?: { title: string; url: string }[];
 }
 
+/**
+ * Картинка-обложка карточки. Категории и их состав полностью CMS-driven;
+ * это лишь fallback-АССЕТ, если у категории не загружена coverImage.
+ */
 const FALLBACK_IMAGES: Record<string, string> = {
   divany: "/images/categories/sofa.png?v=2",
   krovati: "/images/categories/bed.png?v=2",
   kresla: "/images/categories/armchair.png?v=2",
 };
+const DEFAULT_CATEGORY_IMAGE = "/images/categories/sofa.png?v=2";
 
 const REVIEWS_LINK: NavLink = {
   title: "Отзывы",
@@ -74,41 +80,37 @@ function buildNavLinks(
 }
 
 /**
- * Карточки категорий для мега-меню: берём корневые category-page,
- * для каждой используем coverImage из Strapi (если загружена) или
- * fallback PNG из public/images/categories.
+ * Карточки категорий для мега-меню из CMS-дерева (lean): корневые category-page
+ * + их дети (подкатегории). Обложка — coverImage из Strapi или fallback-ассет.
+ * Никаких хардкод-списков категорий: состав, порядок и видимость — из админки.
  */
 function buildCategoryCards(
-  pages: Awaited<ReturnType<typeof fetchRootCategoryPages>>,
+  nodes: CategoryMenuNode[],
 ): CategoryCard[] | undefined {
-  if (!pages || pages.length === 0) return undefined;
-  const visible = pages
-    .filter((p) => p.showInMenu !== false)
-    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
-  if (visible.length === 0) return undefined;
+  if (!nodes || nodes.length === 0) return undefined;
 
-  return visible.map((p) => {
-    const cmsImage = p.coverImage?.url;
-    const fallback = FALLBACK_IMAGES[p.slug];
-    return {
-      title: p.title,
-      url: `/catalog/${p.slug}`,
-      image: cmsImage ?? fallback ?? "/images/categories/sofa.png?v=2",
-    };
-  });
+  // Мега-меню показывает только категории верхнего уровня — без подкатегорий
+  // (решение UX: список подкатегорий уводил со страницы категории и плодил
+  // ссылки на потенциально пустые лендинги). Подкатегории доступны на самой
+  // странице категории через SubcategoryGrid (только непустые).
+  return nodes.map((p) => ({
+    title: p.title,
+    url: `/catalog/${p.slug}`,
+    image: p.coverImage?.url ?? FALLBACK_IMAGES[p.slug] ?? DEFAULT_CATEGORY_IMAGE,
+  }));
 }
 
 export default async function Header() {
-  const [settings, header, categoryPages] = await Promise.all([
+  const [settings, header, categoryMenu] = await Promise.all([
     getSiteSettings(),
     getHeader(),
-    fetchRootCategoryPages(),
+    fetchCategoryMenu(),
   ]);
 
   const mts = settings.phones?.[0]?.number;
   const a1 = settings.phones?.[1]?.number ?? settings.phones?.[0]?.number;
   const navLinks = buildNavLinks(header.mainMenu);
-  const categoryCards = buildCategoryCards(categoryPages);
+  const categoryCards = buildCategoryCards(categoryMenu);
 
   return (
     <HeaderClient

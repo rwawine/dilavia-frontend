@@ -2,7 +2,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BlogPost } from "@/entities/blog";
+import { BlogPost, getPostThumbnail } from "@/entities/blog";
 import cardStyles from "./BlogCard.module.css";
 import styles from "./LatestBlogPosts.module.css";
 import { useBlogStrings } from "@/app/providers/UiStringsProvider";
@@ -33,9 +33,9 @@ export default function LatestBlogPostsGrid({
             className={cardStyles.blog_card}
           >
             <div className={cardStyles.blog_card__image}>
-              {post.thumbnail && post.thumbnail.length > 0 && (
+              {getPostThumbnail(post) && (
                 <Image
-                  src={post.thumbnail[0].url}
+                  src={getPostThumbnail(post) as string}
                   alt={post.title}
                   fill
                   style={{ objectFit: "cover" }}

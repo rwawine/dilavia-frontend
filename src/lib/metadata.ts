@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { APP_CONFIG } from "@/config/app.config";
 import { SEO_CONFIG, DEFAULT_METADATA, DEFAULT_VIEWPORT } from "@/config/seo.config";
 import type { SiteSettings } from "@/services/strapi/types";
+import { getStrapiBaseUrl } from "@/lib/strapi/client";
 
 export const defaultMetadata: Metadata = DEFAULT_METADATA;
 export const viewport = DEFAULT_VIEWPORT;
 
-const STRAPI_HOST = (
-  process.env.NEXT_PUBLIC_STRAPI_URL || "https://admin.dilavia.by/api"
-).replace(/\/api\/?$/, "");
+// Хост Strapi (без /api) — для абсолютизации относительных media-URL.
+const STRAPI_HOST = getStrapiBaseUrl().replace(/\/api\/?$/, "");
 
 /** Абсолютный URL для медиа Strapi (относительные пути → хост Strapi). */
 function absolutizeMedia(url: string | undefined | null): string | undefined {

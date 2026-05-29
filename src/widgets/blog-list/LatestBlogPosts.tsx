@@ -1,4 +1,4 @@
-import { fetchBlogPosts } from "@/entities/blog";
+import { fetchBlogPosts, getPostThumbnail } from "@/entities/blog";
 import styles from "./LatestBlogPosts.module.css";
 import cardStyles from "./BlogCard.module.css";
 import Link from "next/link";
@@ -61,9 +61,9 @@ export default async function LatestBlogPosts({
                 className={cardStyles.blog_card}
               >
                 <div className={cardStyles.blog_card__image}>
-                  {post.thumbnail && post.thumbnail.length > 0 && (
+                  {getPostThumbnail(post) && (
                     <Image
-                      src={post.thumbnail[0].url}
+                      src={getPostThumbnail(post) as string}
                       alt={post.title}
                       fill
                       style={{ objectFit: "cover" }}

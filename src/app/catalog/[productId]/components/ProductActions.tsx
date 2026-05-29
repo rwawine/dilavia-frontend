@@ -24,41 +24,41 @@ export const ProductActions = ({
 }: ProductActionsProps) => {
   return (
     <>
-      <Button variant="outline" fullWidth onClick={onOpenDrawer}>
+      <Button.Root variant="neutral" mode="stroke" className="w-full" onClick={onOpenDrawer}>
         Характеристики и описание
-      </Button>
+      </Button.Root>
       <div suppressHydrationWarning>
         {!inCart ? (
-          <Button variant="primary" fullWidth size="lg" onClick={onAddToCart}>
+          <Button.Root variant="primary" mode="filled" className="w-full" onClick={onAddToCart}>
             В корзину
-          </Button>
+          </Button.Root>
         ) : (
           <div className={productCardStyles.inCartActions}>
-            <Button variant="primary" fullWidth size="lg" onClick={onGoToCart}>
+            <Button.Root variant="primary" mode="filled" className="w-full" onClick={onGoToCart}>
               В корзине <NumberFlow value={cartQuantity} locales="ru-RU" respectMotionPreference={false} /> шт.
-            </Button>
+            </Button.Root>
             <div className={productCardStyles.cartCounter}>
-              <Button
-                variant="ghost"
-                size="sm"
+              <Button.Root
+                variant="neutral"
+                mode="ghost"
                 className={productCardStyles.counterBtn}
                 onClick={onDecrease}
                 aria-label="Уменьшить количество"
               >
                 −
-              </Button>
+              </Button.Root>
               <span className={productCardStyles.counterValue}>
                 <NumberFlow value={cartQuantity} locales="ru-RU" respectMotionPreference={false} />
               </span>
-              <Button
-                variant="ghost"
-                size="sm"
+              <Button.Root
+                variant="neutral"
+                mode="ghost"
                 className={productCardStyles.counterBtn}
                 onClick={onIncrease}
                 aria-label="Увеличить количество"
               >
                 +
-              </Button>
+              </Button.Root>
             </div>
           </div>
         )}

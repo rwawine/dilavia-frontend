@@ -115,14 +115,14 @@ export function CatalogFilters({
       <div className={`${styles.drawer} ${isOpen ? styles.drawerOpen : ""}`}>
         <div className={styles.drawerHeader}>
           <h2 className={styles.drawerTitle}>Фильтры</h2>
-          <Button
+          <Button.Root
             className={styles.closeButton}
             onClick={onClose}
-            variant="ghost"
-            size="sm"
+            variant="neutral"
+            mode="ghost"
           >
             <ClearIcon />
-          </Button>
+          </Button.Root>
         </div>
 
         <div className={styles.drawerContent}>
@@ -172,11 +172,11 @@ export function CatalogFilters({
         </div>
 
         <div className={styles.drawerFooter}>
-          <Button
+          <Button.Root
             onClick={handleApply}
             variant="primary"
-            size="lg"
-            fullWidth
+            mode="filled"
+            className="w-full"
           >
             Показать {filteredCount}{" "}
             {filteredCount === 1
@@ -184,15 +184,16 @@ export function CatalogFilters({
               : filteredCount < 5
                 ? "товара"
                 : "товаров"}
-          </Button>
-          <Button
+          </Button.Root>
+          <Button.Root
             onClick={handleReset}
-            variant="ghost"
-            fullWidth
+            variant="neutral"
+            mode="ghost"
+            className="w-full"
           >
             <ClearIcon />
             <span>Сбросить фильтры</span>
-          </Button>
+          </Button.Root>
         </div>
       </div>
     </>

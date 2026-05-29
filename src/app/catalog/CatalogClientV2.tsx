@@ -7,6 +7,7 @@ import { useCatalogLogic } from "@/features/catalog/hooks/useCatalogLogic";
 import { ProductGrid } from "./ProductGrid";
 import { CatalogFaq } from "./CatalogFaq";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { trackViewItemList } from "@/lib/analytics/ecommerce";
 import styles from "./page.module.css";
 
 interface FaqItem {
@@ -36,6 +37,8 @@ interface CatalogClientV2Props {
   introContent?: React.ReactNode;
   /** Произвольный SEO-текст под листингом. */
   outroContent?: React.ReactNode;
+  /** Контент сразу под заголовком (например, подкатегории) */
+  topContent?: React.ReactNode;
   /** Заголовок H1, если нужно переопределить дефолтную сборку из categoryName. */
   pageTitle?: string;
   /** Краткое описание под H1 (showDescription в PageHeader). */
@@ -44,6 +47,8 @@ interface CatalogClientV2Props {
   hideCategoryFilter?: boolean;
   /** Принудительно показать подкатегории даже без выбора категории. */
   forceShowSubcategories?: boolean;
+  /** Базовый путь для сброса фильтров (без query-параметров). */
+  resetPath?: string;
 }
 
 const SORT_OPTIONS = [
@@ -76,19 +81,28 @@ export default function CatalogClientV2({
   breadcrumbs,
   introContent,
   outroContent,
+  topContent,
   pageTitle,
   pageDescription,
   hideCategoryFilter,
   forceShowSubcategories,
+  resetPath,
 }: CatalogClientV2Props) {
   const { state, actions } = useCatalogLogic({
     initialSort,
     currentFilters,
     filteredProducts,
+    resetPath: resetPath ?? "/catalog",
   });
 
   const title =
     pageTitle ?? subcategoryName ?? categoryName ?? "Каталог мебели";
+
+  // GA4 view_item_list — при просмотре листинга. Ключ — название листинга, чтобы
+  // не повторять событие на клиентской сортировке/переоткрытии фильтров.
+  React.useEffect(() => {
+    trackViewItemList(filteredProducts, title);
+  }, [title, filteredProducts]);
 
   return (
     <div className={styles.catalogContainer}>
@@ -97,6 +111,8 @@ export default function CatalogClientV2({
         description={pageDescription}
         breadcrumbs={breadcrumbs ?? DEFAULT_BREADCRUMBS}
       />
+
+      {topContent}
 
       {introContent ? (
         <div className={styles.seoTextBlock}>{introContent}</div>

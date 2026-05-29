@@ -5,9 +5,7 @@ import { seoFromCms } from "@/shared/lib/seo/fromCms";
 import { Metadata } from "next";
 import { HomeSchema } from "@/shared/seo/GlobalSchema";
 import { getSiteSettings } from "@/services/siteSettings";
-import { getPageByType } from "@/services/page";
 import { getHomePage } from "@/services/homePage";
-import { findBlock, findBlocks } from "@/services/strapi/blocks";
 import type { HomeSection } from "@/services/strapi/types";
 import { RichTextRenderer } from "@/shared/ui/RichTextRenderer";
 import styles from "./page.module.css";
@@ -43,14 +41,14 @@ const FALLBACK_BEDS = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [settings, home, page] = await Promise.all([
+  const [settings, home] = await Promise.all([
     getSiteSettings(),
     getHomePage(),
-    getPageByType("home"),
   ]);
-  // Приоритет: SEO главной (home-page) > SEO страницы home > defaultSeo сайта > хардкод.
+  // Источник истины главной — home-page single-type. Приоритет SEO:
+  // home-page.seo > defaultSeo сайта > хардкод. (page("home") убран — дубль.)
   return seoFromCms(
-    home?.seo ?? page?.seo ?? settings.defaultSeo ?? null,
+    home?.seo ?? settings.defaultSeo ?? null,
     "/",
     {
       title: "Диваны, кровати, кресла в Минске | Dilavia",
@@ -86,11 +84,13 @@ function renderSection(section: HomeSection, h1: string): React.ReactNode {
         </React.Fragment>
       );
 
-    case "sections.product-slider":
+    case "sections.product-slider": {
+      // Источник истины — relation category.slug (через category-page).
+      const sliderCategory = section.category?.slug;
       return (
         <Suspense key={key} fallback={<ProductSliderSkeleton count={4} />}>
           <ProductShowcaseWidget
-            category={[section.categoryCode]}
+            category={sliderCategory ? [sliderCategory] : undefined}
             title={section.title}
             description={section.description}
             titleTag={section.titleTag ?? "h2"}
@@ -99,6 +99,7 @@ function renderSection(section: HomeSection, h1: string): React.ReactNode {
           />
         </Suspense>
       );
+    }
 
     case "sections.benefits":
       return <BenefitsBlock key={key} />;
@@ -133,9 +134,9 @@ function renderSection(section: HomeSection, h1: string): React.ReactNode {
 }
 
 export default async function HomePage() {
-  const [home, page] = await Promise.all([getHomePage(), getPageByType("home")]);
+  const home = await getHomePage();
 
-  const h1 = home?.heroHeading ?? page?.intro ?? FALLBACK_H1;
+  const h1 = home?.heroHeading ?? FALLBACK_H1;
 
   // Видимые секции в заданном админом порядке.
   const sections = (home?.sections ?? []).filter((s) => s.enabled !== false);
@@ -152,18 +153,13 @@ export default async function HomePage() {
   }
 
   // ─────────────────────────────────────────────────────────────
-  // Аварийная раскладка по умолчанию (CMS-секции ещё не заполнены).
-  // Использует тексты из page(home) с хардкод-фолбэками.
+  // Аварийная раскладка по умолчанию (CMS-секции home-page ещё не заполнены).
+  // Полностью хардкод-фолбэк — без зависимости от page(home).
   // ─────────────────────────────────────────────────────────────
-  const richTextLead = findBlock(page, "blocks.rich-text");
-  const featureList = findBlock(page, "blocks.feature-list");
-  const sofasText = featureList?.items?.[0];
-  const bedsText = featureList?.items?.[1];
-  const sofasTitle = sofasText?.title ?? FALLBACK_SOFAS.title;
-  const sofasDesc = sofasText?.description ?? FALLBACK_SOFAS.description;
-  const bedsTitle = bedsText?.title ?? FALLBACK_BEDS.title;
-  const bedsDesc = bedsText?.description ?? FALLBACK_BEDS.description;
-  const extraRichBlocks = findBlocks(page, "blocks.rich-text").slice(1);
+  const sofasTitle = FALLBACK_SOFAS.title;
+  const sofasDesc = FALLBACK_SOFAS.description;
+  const bedsTitle = FALLBACK_BEDS.title;
+  const bedsDesc = FALLBACK_BEDS.description;
 
   return (
     <div className={styles.container}>
@@ -174,32 +170,23 @@ export default async function HomePage() {
       <div className={styles.seoBlock}>
         <h1 className={styles.heroTitle}>{h1}</h1>
 
-        {richTextLead?.body ? (
-          <RichTextRenderer
-            content={richTextLead.body}
-            classNames={{ paragraph: styles.seoText }}
-          />
-        ) : (
-          <>
-            <p className={styles.seoText}>
-              Dilavia — производитель качественной мягкой мебели в Минске. Мы
-              специализируемся на изготовлении диванов, кроватей и кресел,
-              которые сочетают комфорт, надёжность и стиль. Каждая модель
-              создаётся на собственном производстве с использованием
-              качественных материалов и современных технологий.
-            </p>
-            <p className={styles.seoText}>
-              Все товары имеют гарантию 18 месяцев и могут быть изготовлены в
-              нестандартных размерах под ваш интерьер. Мы доставляем мебель по
-              всей Беларуси в кратчайшие сроки (15–35 дней с момента заказа).
-            </p>
-          </>
-        )}
+        <p className={styles.seoText}>
+          Dilavia — производитель качественной мягкой мебели в Минске. Мы
+          специализируемся на изготовлении диванов, кроватей и кресел,
+          которые сочетают комфорт, надёжность и стиль. Каждая модель
+          создаётся на собственном производстве с использованием
+          качественных материалов и современных технологий.
+        </p>
+        <p className={styles.seoText}>
+          Все товары имеют гарантию 18 месяцев и могут быть изготовлены в
+          нестандартных размерах под ваш интерьер. Мы доставляем мебель по
+          всей Беларуси в кратчайшие сроки (15–35 дней с момента заказа).
+        </p>
       </div>
 
       <Suspense fallback={<ProductSliderSkeleton count={4} />}>
         <ProductShowcaseWidget
-          category={["Диван"]}
+          category={["divany"]}
           title={sofasTitle}
           description={sofasDesc}
           titleTag="h2"
@@ -213,25 +200,13 @@ export default async function HomePage() {
 
       <Suspense fallback={<ProductSliderSkeleton count={4} />}>
         <ProductShowcaseWidget
-          category={["Кровать"]}
+          category={["krovati"]}
           minRating={0}
           title={bedsTitle}
           description={bedsDesc}
           titleTag="h2"
         />
       </Suspense>
-
-      {extraRichBlocks.length > 0 ? (
-        <div className={styles.seoBlock}>
-          {extraRichBlocks.map((block, i) => (
-            <RichTextRenderer
-              key={i}
-              content={block.body}
-              classNames={{ paragraph: styles.seoText }}
-            />
-          ))}
-        </div>
-      ) : null}
 
       <CopirateBlock />
     </div>

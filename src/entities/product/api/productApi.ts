@@ -4,18 +4,16 @@
  */
 
 import { cache } from "react";
-import { fetchJson, getStrapiBaseUrl } from "@/lib/api/client";
+import { get } from "@/lib/strapi/client";
 import { logger } from "@/shared/lib/logger";
-import { blocksToText, safeParse } from "@/lib/api/helpers";
+import { blocksToText, parseStrapiList } from "@/lib/api/helpers";
 import { REVALIDATE } from "@/shared/config/revalidate";
+import { APP_CONFIG } from "@/config/app.config";
 import {
-    StrapiListResponseSchema,
     ProductSchema,
     ApiProduct,
 } from "@/shared/lib/validation/strapiSchemas";
 import { Product } from "../model/types";
-
-const STRAPI_BASE_URL = getStrapiBaseUrl();
 
 // ============================================================================
 // Internal Mapper
@@ -98,18 +96,19 @@ export function mapProduct(item: ApiProduct): Product {
         }
         : undefined;
 
-    // Map category/subcategory
-    const category = item.category
+    // Категория/подкатегория — из relation на category-page.
+    // slug = каноничный код (для URL/фильтров), title = отображаемое имя.
+    const category = item.categoryPage
         ? {
-            code: item.category.code,
-            name: item.category.name,
+            code: item.categoryPage.slug,
+            name: item.categoryPage.title ?? item.categoryPage.slug,
         }
         : undefined;
 
-    const subcategory = item.subcategory
+    const subcategory = item.subcategoryPage
         ? {
-            code: item.subcategory.code,
-            name: item.subcategory.name,
+            code: item.subcategoryPage.slug,
+            name: item.subcategoryPage.title ?? item.subcategoryPage.slug,
         }
         : undefined;
 
@@ -146,9 +145,9 @@ export function mapProduct(item: ApiProduct): Product {
         country: item.country,
         warranty: item.warranty,
         delivery: {
-            available: true,
-            cost: "По Республике Беларусь - бесплатно",
-            time: item.manufacturing || "2-5 дней",
+            available: APP_CONFIG.delivery.available,
+            cost: APP_CONFIG.delivery.cost,
+            time: item.manufacturing || APP_CONFIG.delivery.defaultTime,
         },
         installmentPlans: installmentPlans,
         availability: item.availability,
@@ -167,101 +166,162 @@ export function mapProduct(item: ApiProduct): Product {
 export async function fetchProductBySlug(
     slug: string,
 ): Promise<Product | undefined> {
-    const params = new URLSearchParams({
-        "filters[slug][$eq]": slug,
-        "populate[0]": "seo",
-        "populate[1]": "category",
-        "populate[2]": "subcategory",
-        "populate[3]": "images",
-        "populate[4]": "price",
-        "populate[5]": "dimension",
-        "populate[6]": "material",
-        "populate[7]": "installmentPlans.installments",
-        "populate[8]": "installmentPlans.credits",
-        "populate[9]": "features",
-        "populate[10]": "seo",
-        "populate[11]": "promotion",
-    });
-
-    const url = `${STRAPI_BASE_URL}/products?${params.toString()}`;
-
+    // Единый объектный populate через canonical-builder клиента (toQueryString).
+    // Раньше query строился руками — нельзя смешивать array-форму (populate[0]=seo)
+    // с object-формой (populate[categoryPage][fields]), Strapi отдавал 400.
     try {
-        const json = await fetchJson<unknown>(url, {
+        const json = await get<unknown>("/products", {
+            params: {
+                filters: { slug: { $eq: slug } },
+                populate: {
+                    seo: true,
+                    images: true,
+                    price: true,
+                    dimension: true,
+                    material: true,
+                    installmentPlans: { populate: "*" },
+                    features: true,
+                    promotion: true,
+                    // Relations на category-page (источник истины для категорий).
+                    categoryPage: { fields: ["slug", "title"] },
+                    subcategoryPage: { fields: ["slug", "title"] },
+                },
+            },
             next: { revalidate: REVALIDATE.LONG, tags: [`product:${slug}`, "products", "sitemap"] },
         });
 
-        const ProductListSchema = StrapiListResponseSchema(ProductSchema);
-        const parsed = safeParse(ProductListSchema, json);
+        const { items } = parseStrapiList(ProductSchema, json);
+        if (items.length === 0) return undefined;
 
-        if (!parsed || !parsed.data || parsed.data.length === 0) return undefined;
-
-        return mapProduct(parsed.data[0]);
+        return mapProduct(items[0]);
     } catch (error) {
         logger.error(`Error fetching product ${slug}`, error);
         return undefined;
     }
 }
 
+/** Серверная сортировка каталога: ключ UI → Strapi sort-выражение. */
+export type CatalogSort = "new" | "cheap" | "expensive" | "popularity";
+const SORT_MAP: Record<CatalogSort, string> = {
+    new: "createdAt:desc",
+    cheap: "price.current:asc",
+    expensive: "price.current:desc",
+    popularity: "popularity:desc",
+};
+
+/** Общий набор полей/populate для карточек каталога (DRY, объектная форма). */
+const LIST_FIELDS = [
+    "name",
+    "slug",
+    "popularity",
+    "documentId",
+    "availability",
+    "manufacturing",
+];
+const LIST_POPULATE = {
+    price: { fields: ["current", "old"] },
+    images: { fields: ["url"] },
+    // Источник истины — relations на category-page.
+    categoryPage: { fields: ["slug", "title"] },
+    subcategoryPage: { fields: ["slug", "title"] },
+    dimension: { populate: "*" },
+    material: { fields: ["name", "type", "color"] },
+} as const;
+
+interface ProductQuery {
+    /** Фильтр по slug категории/подкатегории (relation) ИЛИ legacy-имени. */
+    category?: string;
+    sort?: CatalogSort;
+    page?: number;
+    pageSize?: number;
+}
+
+export interface ProductPage {
+    products: Product[];
+    total: number;
+    pageCount: number;
+    page: number;
+}
+
 /**
- * Fetches products with OPTIMIZED payload for lists/cards
- * Supports optional category filtering on the server
+ * Низкоуровневый запрос одной страницы товаров с СЕРВЕРНОЙ фильтрацией,
+ * сортировкой и пагинацией. Фильтр по категории — через relation
+ * `categoryPage.slug`/`subcategoryPage.slug` (единственный источник истины).
  */
-export async function fetchProducts(category?: string): Promise<Product[]> {
-    let allProducts: ApiProduct[] = [];
-    let page = 1;
-    const pageSize = 100;
-    let pageCount = 1;
+export async function fetchProductsPage(query: ProductQuery = {}): Promise<ProductPage> {
+    const { category, sort, page = 1, pageSize = 24 } = query;
+
+    const params: Record<string, unknown> = {
+        fields: LIST_FIELDS,
+        populate: LIST_POPULATE,
+        pagination: { page, pageSize },
+    };
+    if (category) {
+        // Фильтр по relation-slug категории/подкатегории (единственный источник истины).
+        // Legacy-relation `category` удалён из схемы product — фильтр по нему давал Strapi 400.
+        params.filters = {
+            $or: [
+                { categoryPage: { slug: { $eqi: category } } },
+                { subcategoryPage: { slug: { $eqi: category } } },
+            ],
+        };
+    }
+    if (sort) params.sort = [SORT_MAP[sort]];
 
     try {
-        do {
-            const params = new URLSearchParams();
-            if (category) {
-                params.append("filters[category][name][$containsi]", category);
-            }
-            params.append("fields[0]", "name");
-            params.append("fields[1]", "slug");
-            params.append("fields[2]", "popularity");
-            params.append("fields[3]", "documentId");
-            params.append("populate[price][fields][0]", "current");
-            params.append("populate[price][fields][1]", "old");
-            params.append("populate[images][fields][0]", "url");
-            params.append("populate[category][fields][0]", "name");
-            params.append("populate[category][fields][1]", "code");
-            params.append("populate[subcategory][fields][0]", "name");
-            params.append("populate[subcategory][fields][1]", "code");
-            params.append("populate[dimension][populate]", "*");
-            params.append("populate[material][fields][0]", "name");
-            params.append("populate[material][fields][1]", "type");
-            params.append("populate[material][fields][2]", "color");
-            params.append("fields[4]", "availability");
-            params.append("fields[5]", "manufacturing");
-            params.set("pagination[page]", page.toString());
-            params.set("pagination[pageSize]", pageSize.toString());
-
-            const url = `${STRAPI_BASE_URL}/products?${params.toString()}`;
-
-            const json = await fetchJson<unknown>(url, {
-                next: { revalidate: REVALIDATE.LONG, tags: ["products", "sitemap"] },
-            });
-
-            // Validate page with Zod
-            const ProductListSchema = StrapiListResponseSchema(ProductSchema);
-            const parsed = safeParse(ProductListSchema, json);
-
-            if (parsed && parsed.data) {
-                allProducts = [...allProducts, ...parsed.data];
-                pageCount = parsed.meta?.pagination?.pageCount || 1;
-            } else {
-                break;
-            }
-
-            page++;
-        } while (page <= pageCount);
+        const json = await get<unknown>("/products", {
+            params,
+            next: { revalidate: REVALIDATE.LONG, tags: ["products", "sitemap"] },
+        });
+        const { items, meta } = parseStrapiList(ProductSchema, json);
+        const pag = meta?.pagination;
+        return {
+            products: items.map(mapProduct),
+            total: pag?.total ?? items.length,
+            pageCount: pag?.pageCount ?? 1,
+            page: pag?.page ?? page,
+        };
     } catch (error) {
-        logger.error("Error fetching products", error);
+        logger.error("Error fetching products page", error);
+        return { products: [], total: 0, pageCount: 0, page };
     }
+}
 
-    return allProducts.map((item) => mapProduct(item));
+/**
+ * Все товары категории (по slug категории/подкатегории) — СЕРВЕРНАЯ фильтрация.
+ * Заменяет анти-паттерн «выкачать весь каталог и фильтровать в памяти».
+ * Набор ограничен размером категории, поэтому забираем его целиком (до 200).
+ */
+export async function fetchProductsByCategorySlug(
+    slug: string,
+    sort?: CatalogSort,
+): Promise<Product[]> {
+    const first = await fetchProductsPage({ category: slug, sort, page: 1, pageSize: 100 });
+    if (first.pageCount <= 1) return first.products;
+    // Остальные страницы — параллельно (раньше был последовательный await в цикле).
+    const rest = await Promise.all(
+        Array.from({ length: first.pageCount - 1 }, (_, i) =>
+            fetchProductsPage({ category: slug, sort, page: i + 2, pageSize: 100 }),
+        ),
+    );
+    return [first.products, ...rest.map((r) => r.products)].flat();
+}
+
+/**
+ * Fetches products with OPTIMIZED payload for lists/cards.
+ * Если задан `category` — фильтрация на сервере (relation slug или legacy-имя).
+ * Без аргумента возвращает весь каталог (используется sitemap; постранично).
+ */
+export async function fetchProducts(category?: string): Promise<Product[]> {
+    const first = await fetchProductsPage({ category, page: 1, pageSize: 100 });
+    if (first.pageCount <= 1) return first.products;
+    // Первую страницу уже знаем pageCount → остальные тянем параллельно.
+    const rest = await Promise.all(
+        Array.from({ length: first.pageCount - 1 }, (_, i) =>
+            fetchProductsPage({ category, page: i + 2, pageSize: 100 }),
+        ),
+    );
+    return [first.products, ...rest.map((r) => r.products)].flat();
 }
 
 // ============================================================================
@@ -275,6 +335,20 @@ export async function fetchProducts(category?: string): Promise<Product[]> {
 export const getProducts = cache(async (category?: string): Promise<Product[]> => {
     return fetchProducts(category);
 });
+
+/** Cached: товары категории по slug (серверная фильтрация). */
+export const getProductsByCategorySlug = cache(
+    async (slug: string, sort?: CatalogSort): Promise<Product[]> => {
+        return fetchProductsByCategorySlug(slug, sort);
+    },
+);
+
+/** Cached: одна страница каталога (серверная фильтрация/сортировка/пагинация). */
+export const getProductsPage = cache(
+    async (query: ProductQuery): Promise<ProductPage> => {
+        return fetchProductsPage(query);
+    },
+);
 
 /**
  * Cached version of fetchProductBySlug

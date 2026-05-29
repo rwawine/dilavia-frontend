@@ -39,8 +39,6 @@ export const ProductInfo = ({
 }: ProductInfoProps) => {
   return (
     <>
-      <h1 className={styles.title}>{product.name}</h1>
-
       <div className={styles.availabilityInfo}>
         <div className={styles.availabilityItem}>
           <span className={styles.label}>Доступность:</span>
@@ -50,14 +48,18 @@ export const ProductInfo = ({
         </div>
         <div className={styles.categoryLinks}>
           <span>Категории: </span>
-          {product.category && product.subcategory && (
+          {product.category ? (
             <Link
-              href={`/catalog/${product.category.code}/${product.subcategory.code}`}
+              href={
+                product.subcategory
+                  ? `/catalog/${product.category.code}/${product.subcategory.code}`
+                  : `/catalog/${product.category.code}`
+              }
               className={styles.categoryLink}
             >
-              {product.subcategory.name}
+              {product.subcategory ? product.subcategory.name : product.category.name}
             </Link>
-          )}
+          ) : null}
         </div>
         <div className={styles.availabilityItem}>
           <span className={styles.label}>Срок изготовления:</span>
@@ -76,18 +78,19 @@ export const ProductInfo = ({
             </span>
           )}
         </div>
-        <Button
+        <Button.Root
           className={`${styles.favoriteButton} ${inFavorites ? styles.active : ""}`}
           onClick={onToggleFavorite}
           aria-label={
             inFavorites ? "Удалить из избранного" : "Добавить в избранное"
           }
           suppressHydrationWarning
-          variant="ghost"
-          size="sm"
+          variant="neutral"
+          mode="ghost"
+          size="none"
         >
           <FavoriteIcon />
-        </Button>
+        </Button.Root>
       </div>
       <div className={styles.description}>{product.description}</div>
     </>

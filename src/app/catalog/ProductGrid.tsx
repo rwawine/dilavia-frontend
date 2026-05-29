@@ -25,13 +25,14 @@ export function ProductGrid({ products, priority, onResetFilters }: ProductGridP
             <div className={styles.noResults}>
                 <h3>Товары не найдены</h3>
                 <p>Попробуйте изменить параметры фильтрации</p>
-                <Button
+                <Button.Root
                     onClick={onResetFilters}
                     className={styles.resetFiltersButton}
-                    variant="outline"
+                    variant="neutral"
+                    mode="stroke"
                 >
                     Сбросить фильтры
-                </Button>
+                </Button.Root>
             </div>
         );
     }
@@ -57,9 +58,9 @@ export function ProductGrid({ products, priority, onResetFilters }: ProductGridP
 
             {hasMore && (
                 <div className={styles.loadMoreContainer}>
-                    <Button onClick={handleShowMore} variant="outline" size="lg">
+                    <Button.Root onClick={handleShowMore} variant="neutral" mode="stroke">
                         Показать ещё
-                    </Button>
+                    </Button.Root>
                 </div>
             )}
         </div>

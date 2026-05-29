@@ -17,12 +17,14 @@ export function FilterToggle({
 }: FilterToggleProps) {
   return (
     <div className={styles.filterToggleWrapper}>
-      <Button
-        variant={isOpen ? "primary" : "outline"}
+      <Button.Root
+        variant={isOpen ? "primary" : "neutral"}
+        mode={isOpen ? "filled" : "stroke"}
         onClick={onToggle}
         aria-label="Открыть фильтры"
         className={styles.filterToggle}
-        leftIcon={
+      >
+        <Button.Icon>
           <svg
             width="18"
             height="18"
@@ -33,12 +35,11 @@ export function FilterToggle({
           >
             <polygon points="22,3 2,3 10,12.46 10,19 14,21 14,12.46" />
           </svg>
-        }
-      >
+        </Button.Icon>
         Фильтры
-      </Button>
+      </Button.Root>
       {activeFiltersCount > 0 && (
-        <Badge variant="destructive" size="sm" className={styles.filterBadge}>
+        <Badge variant="destructive" className={styles.filterBadge}>
           {activeFiltersCount}
         </Badge>
       )}

@@ -1,12 +1,12 @@
-import { fetchBlogPostBySlug, fetchAllSlugs, StrapiNode } from "@/entities/blog";
+import { fetchBlogPostBySlug, fetchAllSlugs, StrapiNode, getPostThumbnail } from "@/entities/blog";
 import { BlogSchema, generateBlogMetadata } from "@/widgets/blog-list/SEO";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { Button } from "@/shared/ui";
 import styles from "../BlogPost.module.css";
 import { Metadata } from "next";
+import { BackToBlogButton } from "./BackToBlogButton";
+import { LatestBlogPosts } from "@/widgets/blog-list";
 
 // ISR: статичная генерация + on-demand revalidation через /api/revalidate.
 // Если приходит slug, не закрытый generateStaticParams, рендерим на лету.
@@ -50,6 +50,11 @@ function getNodeText(node: StrapiNode): string {
     return node.children.map(getNodeText).join("");
   }
   return "";
+}
+
+function isSimilarToTitle(text: string, title: string): boolean {
+  const normalize = (s: string) => s.replace(/[^\wа-яА-ЯёЁ]/gi, "").toLowerCase();
+  return normalize(text) === normalize(title);
 }
 
 export default async function BlogPostPage(props: BlogPostPageProps) {
@@ -155,9 +160,16 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
               let level = match[1].length;
               if (level === 1) level = 2; // Downgrade H1 to H2
               const Tag = `h${level}` as React.ElementType;
+              const textContent = pText.replace(/^(#+)\s/, "");
+              const hid = `h-${state.hIdx++}`;
+
+              if (hid === "h-0" && isSimilarToTitle(textContent, post.title)) {
+                return null;
+              }
+
               return (
-                <Tag key={index} id={`h-${state.hIdx++}`}>
-                  {pText.replace(/^(#+)\s/, "")}
+                <Tag key={index} id={hid}>
+                  {textContent}
                 </Tag>
               );
             }
@@ -169,8 +181,14 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
           if (level === 1) level = 2; // Downgrade H1 to H2
           const Level = `h${level}` as React.ElementType;
           const hTextOnly = getNodeText(node);
+          const hid = `h-${state.hIdx++}`;
+
+          if (hid === "h-0" && isSimilarToTitle(hTextOnly, post.title)) {
+            return null;
+          }
+
           return (
-            <Level key={index} id={`h-${state.hIdx++}`}>
+            <Level key={index} id={hid}>
               {hTextOnly}
             </Level>
           );
@@ -263,10 +281,10 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
         )}
       </div>
 
-      {(post.coverImage?.url || post.thumbnail?.[0]?.url) && (
+      {getPostThumbnail(post) && (
         <div className={styles.post__cover}>
           <Image
-            src={(post.coverImage?.url ?? post.thumbnail![0].url) as string}
+            src={getPostThumbnail(post) as string}
             alt={post.title}
             width={1200}
             height={400}
@@ -293,13 +311,9 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
       </div>
 
       <footer className={styles.post__footer}>
-        <Button asChild variant="outline">
-          <Link href="/blog">
-            Вернуться в блог
-          </Link>
-        </Button>
+        <BackToBlogButton />
       </footer>
-      {/* <LatestBlogPosts title="Похожие статьи" excludeSlug={post.slug} limit={3} /> */}
+      <LatestBlogPosts title="Похожие статьи" excludeSlug={post.slug} limit={3} />
     </article>
   );
 }

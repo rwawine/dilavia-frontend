@@ -1,0 +1,17 @@
+'use client';
+
+import { useNotification } from '@/hooks/use-notification';
+import * as Notification from '@/shared/ui/Notification';
+
+export const NotificationProvider = () => {
+  const { notifications } = useNotification();
+
+  return (
+    <Notification.Provider>
+      {notifications.map(({ id, ...rest }) => {
+        return <Notification.Root key={id} {...rest} />;
+      })}
+      <Notification.Viewport />
+    </Notification.Provider>
+  );
+};

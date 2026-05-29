@@ -58,7 +58,7 @@ const ProductCardBase = memo(function ProductCard({
       <motion.div
         className={styles.card}
         itemScope
-        itemType="http://schema.org/Product"
+        itemType="https://schema.org/Product"
         whileHover={{ y: 0, transition: { duration: 0.2 } }}
       >
         <ProductMicrodata

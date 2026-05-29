@@ -1,17 +1,19 @@
 import React from "react";
 import Link from "next/link";
-import styles from "./Breadcrumbs.module.css";
 import { APP_CONFIG } from "@/config/app.config";
-
-import { BreadcrumbItem } from "@/types";
+import { JsonLd } from "@/shared/seo/JsonLd";
+import { BreadcrumbItem as BreadcrumbItemType } from "@/types";
+import * as Breadcrumb from "./Breadcrumb";
+import { RiArrowRightSLine } from "@remixicon/react";
 
 interface BreadcrumbsProps {
-  items: BreadcrumbItem[];
+  items: BreadcrumbItemType[];
   /** Если true, компонент НЕ будет генерировать JSON-LD Schema (для страниц, где Schema генерируется отдельно) */
   skipSchema?: boolean;
+  className?: string;
 }
 
-export function Breadcrumbs({ items, skipSchema = false }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, skipSchema = false, className }: BreadcrumbsProps) {
   if (!items || items.length === 0) {
     return null;
   }
@@ -32,37 +34,30 @@ export function Breadcrumbs({ items, skipSchema = false }: BreadcrumbsProps) {
 
   return (
     <>
-      {!skipSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
-      )}
-      <nav className={styles.breadcrumbs} aria-label="Хлебные крошки">
-        <ol className={styles.breadcrumbs__list}>
-          {items.map((item, index) => (
-            <li key={index} className={styles.breadcrumbs__item}>
-              {index === items.length - 1 ? (
-                <span
-                  className={styles.breadcrumbs__current}
-                  aria-current="page"
-                >
-                  {item.label}
-                </span>
-              ) : (
-                <>
-                  <Link
-                    href={item.href || "/"}
-                    className={styles.breadcrumbs__link}
-                  >
-                    {item.label}
-                  </Link>
-                  <span className={styles.breadcrumbs__separator}>/</span>
-                </>
-              )}
-            </li>
-          ))}
-        </ol>
+      {!skipSchema && <JsonLd data={structuredData} />}
+      <nav aria-label="Хлебные крошки" className="w-full">
+        <Breadcrumb.Root className={className}>
+          {items.map((item, index) => {
+            const isLast = index === items.length - 1;
+
+            return (
+              <React.Fragment key={index}>
+                {index > 0 && (
+                  <Breadcrumb.ArrowIcon>
+                    <RiArrowRightSLine />
+                  </Breadcrumb.ArrowIcon>
+                )}
+                <Breadcrumb.Item active={isLast} asChild={!isLast}>
+                  {isLast ? (
+                    item.label
+                  ) : (
+                    <Link href={item.href || "/"}>{item.label}</Link>
+                  )}
+                </Breadcrumb.Item>
+              </React.Fragment>
+            );
+          })}
+        </Breadcrumb.Root>
       </nav>
     </>
   );

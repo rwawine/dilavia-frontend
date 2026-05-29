@@ -1,4 +1,5 @@
 import React from "react";
+import { JsonLd } from "./JsonLd";
 
 interface FAQItem {
   question: string;
@@ -27,10 +28,5 @@ export function FAQSchema({ items }: FAQSchemaProps) {
     })),
   };
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
+  return <JsonLd data={schema} />;
 }

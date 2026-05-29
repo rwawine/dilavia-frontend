@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { BlogPost } from "@/entities/blog";
+import { BlogPost, getPostThumbnail } from "@/entities/blog";
 import styles from "./BlogCard.module.css";
 import { useBlogStrings } from "@/app/providers/UiStringsProvider";
 
@@ -19,9 +19,9 @@ export function BlogCard({ post, className }: BlogCardProps) {
       className={`${styles.blog_card} ${className || ""}`}
     >
       <div className={styles.blog_card__image}>
-        {post.thumbnail && post.thumbnail.length > 0 && (
+        {getPostThumbnail(post) && (
           <Image
-            src={post.thumbnail[0].url}
+            src={getPostThumbnail(post) as string}
             alt={post.title}
             fill
             style={{ objectFit: "cover" }}

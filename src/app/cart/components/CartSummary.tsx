@@ -1,6 +1,5 @@
 import React from "react";
-import { Button } from "@/shared/ui/Button";
-import { Input } from "@/shared/ui/Input/Input";
+import { Input, Button } from "@/shared/ui";
 import styles from "../page.module.css";
 import NumberFlow from "@number-flow/react";
 import { useCartStrings } from "@/app/providers/UiStringsProvider";
@@ -80,56 +79,65 @@ export const CartSummary = ({
         )}
         <div className={styles.cartDivider}></div>
         <div className={styles.cartPromoBlock}>
-          <Button
-            className={styles.cartPromoLabel}
+          <Button.Root
             onClick={onTogglePromoInput}
             type="button"
-            variant="ghost"
+            variant="neutral"
+            mode="ghost"
+            className="w-full"
           >
             {s.promoToggleLabel}
-          </Button>
+          </Button.Root>
           {showPromoInput && (
-            <div className={styles.cartPromoInputRow}>
-              <Input
-                id="promo-code"
-                label={s.promoInputLabel}
-                placeholder={s.promoInputPlaceholder}
-                value={promo}
-                onChange={onSetPromo}
-                error={promoError}
-                disabled={promoApplied}
-                className={styles.cartPromoInput}
-              />
-              {promoApplied ? (
-                <Button variant="destructive" onClick={onCancelPromo}>
-                  {s.promoCancelButton}
-                </Button>
-              ) : (
-                <Button
-                  variant="secondary"
-                  onClick={onApplyPromo}
-                  disabled={!promo.trim()}
-                >
-                  {s.promoApplyButton}
-                </Button>
-              )}
-            </div>
+            <>
+              <div className={styles.cartPromoInputRow}>
+                <Input.Root hasError={!!promoError} className={styles.cartPromoInput}>
+                  <Input.Wrapper>
+                    <Input.Input
+                      id="promo-code"
+                      name="promo-code"
+                      placeholder={s.promoInputPlaceholder}
+                      aria-label={s.promoInputLabel}
+                      value={promo}
+                      onChange={(e) => onSetPromo(e.target.value)}
+                      disabled={promoApplied}
+                      aria-invalid={!!promoError}
+                    />
+                  </Input.Wrapper>
+                </Input.Root>
+                {promoApplied ? (
+                  <Button.Root variant="error" onClick={onCancelPromo} className="!h-12">
+                    {s.promoCancelButton}
+                  </Button.Root>
+                ) : (
+                  <Button.Root
+                    variant="neutral"
+                    mode="lighter"
+                    onClick={onApplyPromo}
+                    disabled={!promo.trim()}
+                    className="!h-12"
+                  >
+                    {s.promoApplyButton}
+                  </Button.Root>
+                )}
+              </div>
+            </>
           )}
           {promoApplied && (
             <div className={styles.cartPromoSuccess}>{s.promoSuccessText}</div>
           )}
         </div>
         <div className={styles.cartDivider}></div>
-        <Button
+        <Button.Root
           variant="primary"
-          fullWidth
+          mode="filled"
+          className="w-full"
           onClick={onCheckout}
           aria-label={s.checkoutButton}
           disabled={totalItemsCount === 0 || loading}
-          loading={loading}
         >
           {loading ? s.checkoutButtonLoading : s.checkoutButton}
-        </Button>
+        </Button.Root>
       </div>
     </aside>
   );

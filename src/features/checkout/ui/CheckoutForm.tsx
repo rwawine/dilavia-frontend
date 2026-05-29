@@ -12,7 +12,7 @@ import { PaymentFields } from "./PaymentFields";
 import { CheckoutStatus } from "./CheckoutStatus";
 
 interface CheckoutFormProps {
-    onOrderSuccess?: () => void;
+    onOrderSuccess?: (orderNumber: string) => void;
     onValidationError?: () => void;
 }
 
@@ -38,6 +38,14 @@ export const CheckoutForm = forwardRef<HTMLFormElement, CheckoutFormProps>(
 
         // Сохраняем ссылку на форму
         const formElement = React.useRef<HTMLFormElement>(null);
+
+        // Ключ идемпотентности на одну попытку оформления (стабилен между
+        // ретраями того же сабмита — защита от дабл-сабмита/дабл-клика).
+        const idempotencyKeyRef = React.useRef<string>(
+            typeof crypto !== "undefined" && crypto.randomUUID
+                ? crypto.randomUUID()
+                : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        );
 
         // Экспортируем submitForm наружу
         useImperativeHandle(ref, () => {
@@ -144,6 +152,7 @@ export const CheckoutForm = forwardRef<HTMLFormElement, CheckoutFormProps>(
                     promocodeUsed: promoApplied ? promo : undefined,
                     totalAmount: finalTotal,
                     source: "website",
+                    idempotencyKey: idempotencyKeyRef.current,
                 });
 
                 if (result.ok) {
@@ -152,7 +161,9 @@ export const CheckoutForm = forwardRef<HTMLFormElement, CheckoutFormProps>(
                         message: s.submitSuccessMessage,
                     });
                     if (props.onOrderSuccess) {
-                        props.onOrderSuccess();
+                        // Прокидываем реальный номер заказа с сервера (orderNumber),
+                        // чтобы пользователь увидел и мог сохранить его.
+                        props.onOrderSuccess(result.orderNumber);
                     }
                 } else {
                     setSubmitStatus({

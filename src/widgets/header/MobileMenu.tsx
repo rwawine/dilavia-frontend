@@ -212,12 +212,12 @@ export function MobileMenu({
         {/* Header */}
         <div className={styles.menuHeader}>
           <h2 className={styles.menuTitle}>{s.mobileMenuTitle}</h2>
-          <Button
+          <Button.Root
             className={styles.closeButton}
             onClick={onClose}
             aria-label={s.mobileMenuCloseLabel}
-            variant="ghost"
-            size="sm"
+            variant="neutral"
+            mode="ghost"
           >
             <svg
               width="24"
@@ -230,7 +230,7 @@ export function MobileMenu({
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
-          </Button>
+          </Button.Root>
         </div>
 
         {/* Category Cards */}

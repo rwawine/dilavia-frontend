@@ -340,7 +340,7 @@ export const uiStringsFallback: UiStrings = {
     summaryDiscountLabel: "Скидка по промокоду:",
     promoToggleLabel: "У меня есть промокод",
     promoInputLabel: "Промокод",
-    promoInputPlaceholder: "Введите промокод",
+    promoInputPlaceholder: "Промокод",
     promoApplyButton: "Применить",
     promoCancelButton: "Отменить",
     promoSuccessText: "Промокод применён!",

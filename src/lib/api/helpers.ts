@@ -47,3 +47,34 @@ export function safeParse<T>(
   }
   return result.data;
 }
+
+interface StrapiListMeta {
+  pagination?: { page: number; pageSize: number; pageCount: number; total: number };
+}
+
+/**
+ * Поэлементная валидация Strapi-списка: каждый элемент `data[]` парсится
+ * отдельно, НЕвалидные пропускаются с логом — один битый элемент НЕ роняет
+ * весь список (раньше z.array(...) был all-or-nothing → пустой каталог при
+ * одной кривой карточке). Возвращает только валидные items + meta.pagination.
+ */
+export function parseStrapiList<T>(
+  itemSchema: z.ZodSchema<T>,
+  json: unknown,
+): { items: T[]; meta?: StrapiListMeta } {
+  const root = json as { data?: unknown; meta?: StrapiListMeta } | null | undefined;
+  const data = root?.data;
+  if (!Array.isArray(data)) return { items: [], meta: root?.meta };
+
+  const items: T[] = [];
+  let skipped = 0;
+  for (const raw of data) {
+    const r = itemSchema.safeParse(raw);
+    if (r.success) items.push(r.data);
+    else skipped += 1;
+  }
+  if (skipped > 0) {
+    logger.warn(`[parseStrapiList] пропущено невалидных элементов: ${skipped}`);
+  }
+  return { items, meta: root?.meta };
+}

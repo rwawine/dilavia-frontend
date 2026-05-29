@@ -97,14 +97,15 @@ function ReviewCard({ review }: { review: Review }) {
           {showButton && clampedText ? clampedText : review.comment}
         </p>
         {showButton && (
-          <Button
+          <Button.Root
             className={styles.fullButton}
             onClick={() => router.push("/reviews")}
             type="button"
-            variant="ghost"
+            variant="neutral"
+            mode="ghost"
           >
             Смотреть полностью
-          </Button>
+          </Button.Root>
         )}
       </div>
       <div className={styles.userRow}>

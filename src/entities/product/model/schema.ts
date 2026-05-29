@@ -70,7 +70,6 @@ export const productSchema = z.object({
         name: z.string(),
     }).optional(),
     popularity: z.number().optional(),
-    rating: z.number().optional(),
     images: z.array(z.string()).optional(),
     dimensions: z.array(dimensionSchema).optional(),
     features: z.array(z.string()).optional(),

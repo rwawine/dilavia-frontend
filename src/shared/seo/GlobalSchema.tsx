@@ -1,60 +1,61 @@
 import React from "react";
 import { APP_CONFIG } from "@/config/app.config";
 import { SEO_CONFIG } from "@/config/seo.config";
+import { JsonLd } from "./JsonLd";
+import { getSiteSettings, getEnabledSocials } from "@/services/siteSettings";
 
-export function GlobalSchema() {
+export async function GlobalSchema() {
+  // Контакты/соцсети/адрес — из единого источника site-settings (CMS).
+  // APP_CONFIG — только аварийный fallback. cache() гарантирует один fetch.
+  const settings = await getSiteSettings();
+  const phones = (settings.phones ?? []).map((p) => p.number).filter(Boolean);
+  if (phones.length === 0) phones.push(APP_CONFIG.contacts.phone);
+  const email = settings.emails?.[0] ?? APP_CONFIG.contacts.email;
+  const addr = settings.addresses?.[0];
+  const sameAs = getEnabledSocials(settings).map((s) => s.url);
   // Объединенная схема организации (централизованная)
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${APP_CONFIG.baseUrl}#organization`,
-    name: APP_CONFIG.name,
+    name: settings.siteName ?? APP_CONFIG.name,
     alternateName: "Дилавия",
     url: APP_CONFIG.baseUrl,
     logo: {
       "@type": "ImageObject",
-      url: `${APP_CONFIG.baseUrl}/images/logo.svg`,
-      width: "180",
-      height: "60"
+      url: settings.logo?.url ?? `${APP_CONFIG.baseUrl}/images/logo.svg`,
     },
     image: {
       "@type": "ImageObject",
-      url: `${APP_CONFIG.baseUrl}/images/background.png`,
-      width: "1200",
-      height: "630"
+      url: settings.ogDefaultImage?.url ?? `${APP_CONFIG.baseUrl}/images/background.png`,
     },
-    description: SEO_CONFIG.description,
+    description: settings.siteDescription ?? SEO_CONFIG.description,
     foundingDate: "2023",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "ул. Железнодорожная, д. 33А, оф. 402",
-      addressLocality: "Минск",
-      postalCode: "220089",
-      addressCountry: "BY",
+      streetAddress: addr?.addressLine ?? APP_CONFIG.contacts.address,
+      addressLocality: addr?.city ?? "Минск",
+      postalCode: addr?.postalCode ?? "220089",
+      addressCountry: addr?.country ?? "BY",
     },
     contactPoint: [
-      {
+      ...phones.map((telephone) => ({
         "@type": "ContactPoint",
-        telephone: APP_CONFIG.contacts.phone,
+        telephone,
         contactType: "customer service",
         areaServed: "BY",
         availableLanguage: ["Russian", "Belarusian"],
-      },
+      })),
       {
         "@type": "ContactPoint",
-        telephone: APP_CONFIG.contacts.phoneSecondary || APP_CONFIG.contacts.phone,
-        contactType: "customer service",
-        areaServed: "BY",
-        availableLanguage: ["Russian", "Belarusian"],
-      },
-      {
-        "@type": "ContactPoint",
-        email: APP_CONFIG.contacts.email,
+        email,
         contactType: "customer service",
         areaServed: "BY",
       },
     ],
-    sameAs: [APP_CONFIG.socials.telegram, APP_CONFIG.socials.instagram],
+    sameAs: sameAs.length
+      ? sameAs
+      : [APP_CONFIG.socials.telegram, APP_CONFIG.socials.instagram],
   };
 
   // Схема веб-сайта (централизованная)
@@ -95,8 +96,8 @@ export function GlobalSchema() {
       width: "1200",
       height: "630"
     },
-    telephone: APP_CONFIG.contacts.phone,
-    email: APP_CONFIG.contacts.email,
+    telephone: phones[0],
+    email,
     priceRange: "$$",
     currenciesAccepted: "BYN",
     paymentAccepted:
@@ -104,16 +105,16 @@ export function GlobalSchema() {
     openingHours: "Mo-Fr 09:00-18:00",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "ул. Железнодорожная, д. 33А, оф. 402",
-      addressLocality: "Минск",
+      streetAddress: addr?.addressLine ?? APP_CONFIG.contacts.address,
+      addressLocality: addr?.city ?? "Минск",
       addressRegion: "Минская область",
-      postalCode: "220089",
-      addressCountry: "BY",
+      postalCode: addr?.postalCode ?? "220089",
+      addressCountry: addr?.country ?? "BY",
     },
     geo: {
       "@type": "GeoCoordinates",
-      latitude: APP_CONFIG.contacts.coordinates.lat,
-      longitude: APP_CONFIG.contacts.coordinates.lng,
+      latitude: addr?.latitude ?? APP_CONFIG.contacts.coordinates.lat,
+      longitude: addr?.longitude ?? APP_CONFIG.contacts.coordinates.lng,
     },
     areaServed: [
       {
@@ -176,30 +177,10 @@ export function GlobalSchema() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(organizationSchema),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(websiteSchema),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(localBusinessSchema),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(navigationSchema),
-        }}
-      />
+      <JsonLd data={organizationSchema} />
+      <JsonLd data={websiteSchema} />
+      <JsonLd data={localBusinessSchema} />
+      <JsonLd data={navigationSchema} />
     </>
   );
 }
@@ -231,12 +212,5 @@ export function HomeSchema() {
     },
   };
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(webPageSchema),
-      }}
-    />
-  );
+  return <JsonLd data={webPageSchema} />;
 }
