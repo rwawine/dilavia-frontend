@@ -1,0 +1,96 @@
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 120px 24px 60px;
+}
+
+.title {
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: #111;
+    margin: 0 0 8px 0;
+    text-align: center;
+}
+
+.subtitle {
+    font-size: 1.1rem;
+    color: #666;
+    margin: 0 0 48px 0;
+    text-align: center;
+}
+
+.section {
+    margin-bottom: 48px;
+    padding: 24px;
+    background-color: #fafafa;
+    border-radius: 12px;
+    border: 1px solid #eee;
+}
+
+.sectionTitle {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #222;
+    margin: 0 0 20px 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.subsection {
+    margin-bottom: 24px;
+}
+
+.subsection:last-child {
+    margin-bottom: 0;
+}
+
+.subsection h3 {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 12px 0;
+}
+
+.demoRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.demoColumn {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 400px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container {
+        padding: 100px 16px 40px;
+    }
+
+    .title {
+        font-size: 2rem;
+    }
+
+    .subtitle {
+        font-size: 1rem;
+    }
+
+    .section {
+        padding: 16px;
+    }
+
+    .sectionTitle {
+        font-size: 1.25rem;
+    }
+
+    .demoRow {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

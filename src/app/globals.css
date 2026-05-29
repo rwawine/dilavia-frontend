@@ -1,0 +1,239 @@
+/* Font Families - Managed by next/font in layout.tsx */
+/* --font-primary and --font-lato are injected into html class */
+
+html,
+body,
+div,
+span,
+applet,
+object,
+iframe,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+blockquote,
+pre,
+a,
+abbr,
+acronym,
+address,
+big,
+cite,
+code,
+del,
+dfn,
+em,
+img,
+ins,
+kbd,
+q,
+s,
+samp,
+small,
+strike,
+strong,
+sub,
+sup,
+tt,
+var,
+b,
+u,
+i,
+center,
+dl,
+dt,
+dd,
+ol,
+ul,
+li,
+fieldset,
+form,
+label,
+legend,
+table,
+caption,
+tbody,
+tfoot,
+thead,
+tr,
+th,
+td,
+article,
+aside,
+canvas,
+details,
+embed,
+figure,
+figcaption,
+footer,
+header,
+hgroup,
+main,
+menu,
+nav,
+output,
+ruby,
+section,
+summary,
+time,
+mark,
+audio,
+video {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 100%;
+  font: inherit;
+  vertical-align: baseline;
+  background: none;
+  font-family: var(--font-primary);
+  /* Uses variable from next/font */
+  box-shadow: none;
+  box-sizing: border-box;
+  color: inherit;
+  outline: none;
+  text-decoration: none;
+  list-style: none;
+}
+
+/* HTML5 display-role reset for older browsers */
+article,
+aside,
+details,
+figcaption,
+figure,
+footer,
+header,
+hgroup,
+main,
+menu,
+nav,
+section {
+  display: block;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+blockquote,
+q {
+  quotes: none;
+}
+
+blockquote:before,
+blockquote:after,
+q:before,
+q:after {
+  content: '';
+  content: none;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+:root {
+  --white: #ffffff;
+  --white-50: rgba(255, 255, 255, 0.5);
+  --black: #1a1a1a;
+  --black-4: rgba(26, 26, 26, 0.04);
+  --black-8: rgba(26, 26, 26, 0.08);
+  --black-40: rgba(26, 26, 26, 0.4);
+  --black-50: rgba(26, 26, 26, 0.5);
+  --yellow: #ffcc00;
+  --yellow-10: rgba(255, 204, 0, 0.1);
+  --yellow-hover: #ffdd4d;
+  --red: #ff0000;
+
+  /* Font Families are now injected via html class */
+  /* --font-primary: 'Montserrat', sans-serif; REMOVED */
+  /* --font-lato: 'Lato', sans-serif; REMOVED */
+
+  /* Card and Theme Variables */
+  --card-bg: #ffffff;
+  --card-border: #eaeaea;
+  --card-hover-border: #dcdcdc;
+  --image-bg: #f5f5f5;
+  --text-primary: #111111;
+  --text-secondary: #666666;
+  --accent-color: #005fcc;
+  --accent-color-hover: #004c99;
+  --in-cart-bg: #e6f4ea;
+  --in-cart-color: #0f7c41;
+  --shadow-color: rgba(0, 0, 0, 0.06);
+
+  /* Card and Theme Variables (Ozon-inspired) */
+  --oz-bg-primary: #ffffff;
+  --oz-bg-secondary: #f2f3f5;
+  --oz-border-primary: #e5e7eb;
+  --oz-border-secondary: #d1d5db;
+  --oz-text-primary: #0d1217;
+  --oz-text-secondary: #6b7280;
+  --oz-text-tertiary: #9ca3af;
+  --oz-accent-primary: #005bff;
+  --oz-accent-primary-hover: #004AD8;
+  --oz-rating-star: #ffc107;
+  --oz-shadow: rgba(13, 18, 23, 0.04);
+  --oz-shadow-hover: rgba(13, 18, 23, 0.08);
+
+  /* Card and Theme Variables (Divan-inspired) */
+  --divan-bg: #ffffff;
+  --divan-text-primary: #1F2226;
+  --divan-text-secondary: #8A8A8A;
+  --divan-accent: #F5F1EC;
+  --divan-accent-text: #BFB6A8;
+  --divan-border: #E5E5E5;
+  --divan-black-button: #1F2226;
+  --divan-black-button-hover: #4A4C4F;
+
+  /* Card and Theme Variables (Dark Showroom) */
+  --dark-bg-primary: #121212;
+  --dark-bg-secondary: #1E1E1E;
+  --dark-bg-tertiary: #2A2A2A;
+  --dark-border: #3A3A3A;
+  --dark-text-primary: #EAEAEA;
+  --dark-text-secondary: #A0A0A0;
+  --dark-accent: #007BFF;
+  --dark-accent-hover: #0056b3;
+
+  /* Product Detail Page Variables */
+  --container-max-width: 1660px;
+  --header-height: 110px;
+  --border-radius: 8px;
+  --border-radius-large: 12px;
+  --border-radius-xl: 18px;
+  --shadow-light: 0 2px 16px rgba(0, 0, 0, 0.07);
+  --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.1);
+  --transition: all 0.2s ease;
+}
+
+/* Улучшенная доступность - поддержка prefers-reduced-motion */
+/* @media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+} */
+
+body {
+  line-height: 1;
+  font-family: var(--font-primary);
+  background-color: #f6f6f6;
+  overflow-x: hidden;
+}
+
+/* Fancybox white background override */
+.fancybox-white-bg .fancybox__backdrop {
+  background: #fff !important;
+  opacity: 1 !important;
+}

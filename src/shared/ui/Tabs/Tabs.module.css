@@ -1,0 +1,141 @@
+.tabsContainer {
+    width: 100%;
+}
+
+.tabsList {
+    display: flex;
+    gap: 4px;
+    background: #f0f0f2;
+    border-radius: 10px;
+    padding: 4px;
+    width: fit-content;
+}
+
+.tabsListFullWidth {
+    width: 100%;
+}
+
+.tabsListFullWidth .tab {
+    flex: 1;
+    padding: 12px 24px;
+}
+
+.tab {
+    padding: 8px 20px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: #6a6a75;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 8px;
+    font-family: inherit;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+}
+
+.tab:hover:not(:disabled):not(.tabActive) {
+    color: #1e1e1e;
+    background: rgba(255, 255, 255, 0.4);
+}
+
+.tab:focus-visible {
+    outline: 2px solid #1e1e1e;
+    outline-offset: -2px;
+}
+
+.tabActive {
+    background: #fff;
+    color: #1e1e1e;
+}
+
+.tab:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.tabContent {
+    margin-top: 20px;
+}
+
+/* Variant: pills */
+.tabsListPills {
+    background: transparent;
+    padding: 0;
+    gap: 10px;
+}
+
+.tabsListPills .tab {
+    border: 1px solid #e2e2e7;
+    background: #fff;
+}
+
+.tabsListPills .tabActive {
+    background: #1e1e1e;
+    color: #fff;
+    border-color: #1e1e1e;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-1px);
+}
+
+.tabsListPills .tab:hover:not(:disabled):not(.tabActive) {
+    border-color: #1e1e1e;
+    background: #fff;
+}
+
+/* Variant: underline */
+.tabsListUnderline {
+    background: transparent;
+    padding: 0;
+    gap: 0;
+    border-bottom: 1px solid #e2e2e7;
+    border-radius: 0;
+}
+
+.tabsListUnderline .tab {
+    padding: 12px 24px 14px;
+    border-radius: 0;
+    position: relative;
+    font-weight: 400;
+}
+
+.tabsListUnderline .tabActive {
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    font-weight: 500;
+}
+
+.tabsListUnderline .tabActive::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #1e1e1e;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+
+@media (max-width: 768px) {
+    .tab {
+        padding: 10px 16px;
+        font-size: 14px;
+    }
+
+    .tabsList {
+        flex-wrap: wrap;
+    }
+}

@@ -1,0 +1,73 @@
+.group {
+    display: inline-flex;
+}
+
+.horizontal {
+    flex-direction: row;
+}
+
+.horizontal>*:not(:first-child) {
+    margin-left: -1px;
+}
+
+.horizontal>*:first-child {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.horizontal>*:last-child {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.horizontal>*:not(:first-child):not(:last-child) {
+    border-radius: 0;
+}
+
+.vertical {
+    flex-direction: column;
+}
+
+.vertical>*:not(:first-child) {
+    margin-top: -1px;
+}
+
+.vertical>*:first-child {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.vertical>*:last-child {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.vertical>*:not(:first-child):not(:last-child) {
+    border-radius: 0;
+}
+
+/* Responsive - stack vertically on small screens */
+@media (max-width: 480px) {
+    .horizontal {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .horizontal>* {
+        margin-left: 0 !important;
+        margin-top: -1px;
+        width: 100%;
+        border-radius: 0 !important;
+    }
+
+    .horizontal>*:first-child {
+        margin-top: 0;
+        border-top-left-radius: 8px !important;
+        border-top-right-radius: 8px !important;
+    }
+
+    .horizontal>*:last-child {
+        border-bottom-left-radius: 8px !important;
+        border-bottom-right-radius: 8px !important;
+    }
+}

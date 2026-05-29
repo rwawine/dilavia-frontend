@@ -1,0 +1,186 @@
+.marqueeContainer {
+  width: 100%;
+  padding: 60px 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Белые градиенты по бокам для улучшения UX */
+.marqueeContainer::before,
+.marqueeContainer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 80px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.marqueeContainer::before {
+  left: 0;
+  background: linear-gradient(to right, #f6f6f6 0%, rgba(246, 246, 246, 0.8) 50%, rgba(246, 246, 246, 0) 100%);
+}
+
+.marqueeContainer::after {
+  right: 0;
+  background: linear-gradient(to left, #f6f6f6 0%, rgba(246, 246, 246, 0.8) 50%, rgba(246, 246, 246, 0) 100%);
+}
+
+.marqueeWrapper {
+  display: flex;
+  align-items: stretch;
+  gap: 32px;
+  animation: scroll 120s linear infinite;
+  width: max-content;
+  height: 100%;
+}
+
+.marqueeItem {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  min-width: 320px;
+  max-width: 340px;
+  height: 100%;
+  padding: 0;
+  transition: box-shadow 0.3s;
+}
+
+.marqueeItem img,
+.marqueeImage {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  display: block;
+  border-radius: 12px;
+  user-drag: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  pointer-events: auto;
+}
+
+.marqueeTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 220px;
+  max-width: 260px;
+  height: 100%;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  color: #1e1e1e;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.1;
+  text-align: left;
+  white-space: pre-line;
+  padding: 0 24px;
+  word-break: break-word;
+}
+
+.marqueeText {
+  display: none;
+}
+
+@keyframes scroll {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 1024px) {
+
+  /* Уменьшаем ширину градиентов на планшетах */
+  .marqueeContainer::before,
+  .marqueeContainer::after {
+    width: 60px;
+  }
+
+  .marqueeItem {
+    min-width: 220px;
+    max-width: 240px;
+    border-radius: 16px;
+  }
+
+  .marqueeItem img,
+  .marqueeImage {
+    border-radius: 16px;
+  }
+
+  .marqueeTitle {
+    font-size: 1.3rem;
+    min-width: 120px;
+    max-width: 160px;
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .marqueeContainer {
+    overflow: hidden;
+  }
+
+  /* Уменьшаем ширину градиентов на мобильных */
+  .marqueeContainer::before,
+  .marqueeContainer::after {
+    width: 40px;
+  }
+
+  .marqueeWrapper {
+    gap: 16px;
+    animation-duration: 20s;
+  }
+
+  .marqueeItem {
+    min-width: 160px;
+    max-width: 180px;
+    border-radius: 10px;
+  }
+
+  .marqueeItem img,
+  .marqueeImage {
+    border-radius: 10px;
+  }
+
+  .marqueeTitle {
+    font-size: 14px;
+    min-width: 80px;
+    max-width: 120px;
+    padding: 0 8px;
+  }
+}
+
+/* Анимация появления элементов */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.marqueeItem {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.marqueeTitle {
+  animation: fadeInUp 0.6s ease-out;
+}

@@ -1,0 +1,10 @@
+.pageContainer {
+  padding: 0 20px 40px;
+  background-color: #f7f7f7;
+}
+
+@media (max-width: 768px) {
+  .pageContainer {
+    padding: 0 16px 32px;
+  }
+}

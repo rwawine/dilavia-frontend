@@ -1,0 +1,52 @@
+.wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    user-select: none;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.wrapperDisabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.input {
+    display: none;
+}
+
+.checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #d0d0d0;
+    border-radius: 6px;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+    color: transparent;
+    background-color: #fff;
+}
+
+.wrapper:hover .checkbox {
+    border-color: #999;
+}
+
+.checkboxChecked {
+    background: #111;
+    border-color: #111;
+    color: #fff;
+}
+
+.label {
+    font-size: 0.9375rem;
+    color: #333;
+    flex: 1;
+}
+
+.checkIcon {
+    width: 12px;
+    height: 12px;
+}

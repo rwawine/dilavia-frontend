@@ -1,0 +1,114 @@
+.tooltipWrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltipContent {
+    position: absolute;
+    z-index: 1000;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: white;
+    background-color: #1a1a1a;
+    border-radius: 0.375rem;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.tooltipWrapper:hover .tooltipContent,
+.tooltipWrapper:focus-within .tooltipContent,
+.tooltipContent.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Positions */
+.top {
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-4px);
+    margin-bottom: 0.5rem;
+}
+
+/* Prevent overflow on small screens */
+@media (max-width: 768px) {
+    .tooltipContent {
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: break-word;
+        max-width: min(320px, 85vw);
+        text-align: center;
+    }
+
+    .top {
+        left: 0;
+        right: 0;
+        transform: translateY(-4px);
+        margin-left: auto;
+        margin-right: auto;
+        width: fit-content;
+        max-width: calc(100vw - 2rem);
+    }
+}
+
+.bottom {
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    margin-top: 0.5rem;
+}
+
+.left {
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%) translateX(-4px);
+    margin-right: 0.5rem;
+}
+
+.right {
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%) translateX(4px);
+    margin-left: 0.5rem;
+}
+
+/* Arrow */
+.tooltipContent::after {
+    content: "";
+    position: absolute;
+    border-width: 4px;
+    border-style: solid;
+}
+
+.top::after {
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-color: #1a1a1a transparent transparent transparent;
+}
+
+.bottom::after {
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-color: transparent transparent #1a1a1a transparent;
+}
+
+.left::after {
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    border-color: transparent transparent transparent #1a1a1a;
+}
+
+.right::after {
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    border-color: transparent #1a1a1a transparent transparent;
+}

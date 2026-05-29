@@ -1,0 +1,162 @@
+"use client";
+
+import React, { useState } from "react";
+
+import { useIsMobile } from "@/hooks/useIsMobile";
+import { useScrollLock } from "@/hooks/useScrollLock";
+
+import { ProductGallery } from "./components/ProductGallery";
+
+import dynamic from "next/dynamic";
+
+const RelatedProducts = dynamic(() => import("./components/RelatedProducts").then(mod => mod.RelatedProducts));
+const ProductSpecsDrawer = dynamic(() => import("./components/ProductSpecsDrawer").then(mod => mod.ProductSpecsDrawer), { ssr: false });
+
+import { Product } from "@/entities/product";
+import { useProductPricing } from "@/entities/product/ui/hooks/useProductPricing";
+import { useProductCart } from "@/entities/product/ui/hooks/useProductCart";
+import { useFavoritesStore } from "@/entities/favorites";
+import ProductOptions from "@/entities/product/ui/ProductOptions";
+import styles from "./ProductDetail.module.css";
+import { Breadcrumbs } from "@/shared/ui/Breadcrumbs/Breadcrumbs";
+import { generateProductStructuredData } from "@/lib/seo-utils";
+import { ProductInfo } from "./components/ProductInfo";
+import { ProductShortSpecs } from "./components/ProductShortSpecs";
+import { ProductActions } from "./components/ProductActions";
+
+interface ProductDetailProps {
+  product: Product;
+  relatedProducts: Product[];
+}
+
+export default function ProductDetail({
+  product,
+  relatedProducts,
+}: ProductDetailProps) {
+  const { isInFavorites, toggleFavorite } = useFavoritesStore();
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  // Use specialized hooks from the entity layer
+  const pricing = useProductPricing(product);
+  const cart = useProductCart(product, pricing.selectedDimension, pricing.selectedAdditionalOptions);
+  const inFavorites = isInFavorites(product.id);
+
+  // Use custom hooks for mobile detection and scroll locking
+  const isMobile = useIsMobile(767);
+  useScrollLock(isDrawerOpen);
+
+  const images = product?.images?.length
+    ? product.images
+    : ["/images/no-image.png"];
+
+  // Компактные характеристики только по реальным полям
+  const shortSpecs: { label: string; value: string | number }[] = [
+    { label: "Артикул", value: product.id },
+    { label: "Модель", value: product.name },
+    { label: "Гарантия", value: product.warranty || "" },
+    { label: "Цвет", value: product.color || "" },
+    { label: "Страна", value: product.country || "" },
+    { label: "Категория", value: product.category?.name || "" },
+    { label: "Подкатегория", value: product.subcategory?.name || "" },
+    {
+      label: "Размер",
+      value: pricing.selectedDimension
+        ? `${pricing.selectedDimension.width}x${pricing.selectedDimension.length}`
+        : "",
+    },
+    {
+      label: "Особенности",
+      value:
+        product.features && product.features.length > 0
+          ? product.features.join(", ")
+          : "",
+    },
+  ].filter((spec) => spec.value !== "");
+
+  const breadcrumbs = [
+    { label: "Главная", href: "/" },
+    { label: "Каталог", href: "/catalog" },
+    ...(product.category
+      ? [
+        {
+          label: product.category.name,
+          href: `/catalog?category=${product.category.code}`,
+        },
+      ]
+      : []),
+    ...(product.subcategory
+      ? [
+        {
+          label: product.subcategory.name,
+          href: `/catalog?category=${product.category?.code}&subcategory=${product.subcategory.code}`,
+        },
+      ]
+      : []),
+    { label: product.name, href: `/catalog/${product.slug}` },
+  ];
+
+  // Fancybox binding is no longer needed as we use programmatic opening
+  // to avoid conflicts with Swiper loop mode and hydration issues.
+
+  const productSchema = generateProductStructuredData(product);
+
+  return (
+    <div className={styles.container}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+      />
+      <Breadcrumbs items={breadcrumbs} />
+
+      <div className={styles.productPage}>
+        <ProductGallery
+          images={images}
+          productName={product.name}
+          isMobile={isMobile}
+        />
+
+        <div className={styles.info}>
+          <ProductInfo
+            product={product}
+            currentPrice={pricing.currentPrice}
+            oldPrice={pricing.oldPrice}
+            inFavorites={inFavorites}
+            onToggleFavorite={() => toggleFavorite(product)}
+          />
+
+          <div className={styles.productOptionsContainer}>
+            <ProductOptions
+              dimensions={pricing.dimensions}
+              onDimensionSelect={pricing.handlers.handleDimensionSelect}
+              selectedDimension={pricing.selectedDimension}
+              onAdditionalOptionsChange={pricing.handlers.handleAdditionalOptionsChange}
+              selectedAdditionalOptions={pricing.selectedAdditionalOptions}
+            />
+          </div>
+
+          <ProductShortSpecs specs={shortSpecs} />
+
+          <ProductActions
+            inCart={cart.inCart}
+            cartQuantity={cart.cartQuantity}
+            onAddToCart={cart.handlers.handleAddToCart}
+            onGoToCart={cart.handlers.navigateToCart}
+            onIncrease={cart.handlers.handleIncrease}
+            onDecrease={cart.handlers.handleDecrease}
+            onOpenDrawer={() => setIsDrawerOpen(true)}
+          />
+
+        </div>
+      </div>
+
+      <ProductSpecsDrawer
+        product={product}
+        dimensions={pricing.dimensions}
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+      />
+
+      <RelatedProducts products={relatedProducts} />
+    </div>
+  );
+}

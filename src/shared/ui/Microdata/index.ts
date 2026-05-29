@@ -1,0 +1,1 @@
+export { ProductMicrodata } from "./ProductMicrodata";

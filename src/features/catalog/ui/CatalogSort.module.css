@@ -1,0 +1,75 @@
+.sortRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  color: #aaa;
+}
+
+.sortLabel {
+  color: #aaa;
+  font-size: 16px;
+  margin-right: 8px;
+}
+
+.sortDropdown {
+  min-width: 200px;
+}
+
+.sortDesktop {
+  display: flex;
+  align-items: center;
+}
+
+.sortMobile {
+  display: none;
+  position: relative;
+}
+
+.sortMobileSelect {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 16px;
+  border-radius: 6px;
+  border: 1px solid #eee;
+  background: #fff;
+  color: #23272f;
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 801px) {
+  .sortDesktop {
+    display: none !important;
+  }
+
+  .sortMobile {
+    display: block;
+    width: 100%;
+  }
+
+  .sortRow {
+    gap: 0;
+    margin-bottom: 18px;
+    margin-top: 8px;
+    justify-content: flex-start;
+  }
+
+  .sortLabel {
+    display: none;
+  }
+
+  .sortMobileSelect {
+    display: block;
+  }
+}
+
+@media (min-width: 801px) {
+  .sortMobileSelect {
+    display: none;
+  }
+
+  .sortMobile {
+    display: none;
+  }
+}

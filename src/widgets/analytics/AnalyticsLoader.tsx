@@ -1,0 +1,175 @@
+"use client";
+
+/**
+ * Загрузчик аналитики и трекеров. Все идентификаторы приходят из CMS
+ * (`site-settings.analytics`, компонент `shared.analytics`), а не хардкодятся.
+ *
+ * Поведение:
+ *   - Скрипты грузятся отложенно — по первому взаимодействию пользователя
+ *     (scroll/click/touch/keydown) или через 4 секунды. Это сохраняет прежнюю
+ *     логику и не вредит метрикам производительности.
+ *   - Рендерятся только те трекеры, для которых заполнен ID в админке.
+ *   - При respectDoNotTrack=true и включённом DNT в браузере — ничего не грузим.
+ *
+ * noscript-фолбэки (GTM iframe, FB-пиксель img) рендерятся отдельно в layout
+ * через <AnalyticsNoscript/>, т.к. внутри "use client"-компонента они избыточны.
+ */
+
+import Script from "next/script";
+import type { AnalyticsComponent } from "@/services/strapi/types";
+
+export function AnalyticsLoader({ analytics }: { analytics?: AnalyticsComponent | null }) {
+  if (!analytics) return null;
+
+  const {
+    gtmId,
+    googleAdsId,
+    ga4Id,
+    yandexMetrikaId,
+    facebookPixelId,
+    clickChatId,
+    respectDoNotTrack,
+  } = analytics;
+
+  // Если совсем нет ни одного ID — не рендерим загрузчик.
+  const hasAny =
+    gtmId || googleAdsId || ga4Id || yandexMetrikaId || facebookPixelId;
+
+  // Собираем тело загрузчика только из заполненных трекеров.
+  const blocks: string[] = [];
+
+  if (gtmId) {
+    blocks.push(`
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer',${JSON.stringify(gtmId)});
+    `);
+  }
+
+  if (googleAdsId || ga4Id) {
+    const gtagId = googleAdsId || ga4Id;
+    blocks.push(`
+      var gtagScript = document.createElement('script');
+      gtagScript.async = true;
+      gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=${gtagId}';
+      document.head.appendChild(gtagScript);
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      ${googleAdsId ? `gtag('config', ${JSON.stringify(googleAdsId)});` : ""}
+      ${ga4Id ? `gtag('config', ${JSON.stringify(ga4Id)});` : ""}
+    `);
+  }
+
+  if (yandexMetrikaId) {
+    blocks.push(`
+      (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+      m[i].l=1*new Date();
+      k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+      (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+      ym(${JSON.stringify(yandexMetrikaId)}, "init", {
+        clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true, ecommerce:"dataLayer"
+      });
+    `);
+  }
+
+  if (facebookPixelId) {
+    blocks.push(`
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', ${JSON.stringify(facebookPixelId)});
+      fbq('track', 'PageView');
+    `);
+  }
+
+  const dntGuard =
+    respectDoNotTrack === false
+      ? ""
+      : `
+        var dnt = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+        if (dnt === "1" || dnt === "yes") return;
+      `;
+
+  const loader = hasAny
+    ? `
+      (function() {
+        var loaded = false;
+        function loadScripts() {
+          if (loaded) return;
+          loaded = true;
+          ${dntGuard}
+          ${blocks.join("\n")}
+        }
+        var events = ['scroll', 'click', 'touchstart', 'keydown'];
+        events.forEach(function(e) {
+          window.addEventListener(e, loadScripts, {once: true, passive: true});
+        });
+        setTimeout(loadScripts, 4000);
+      })();
+    `
+    : null;
+
+  return (
+    <>
+      {loader ? (
+        <Script
+          id="analytics-loader"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{ __html: loader }}
+        />
+      ) : null}
+
+      {clickChatId ? (
+        <Script
+          src={`https://script.click-chat.ru/chat.js?wid=${clickChatId}`}
+          strategy="lazyOnload"
+        />
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * noscript-фолбэки для GTM и Facebook Pixel. Рендерится в <body> layout'а.
+ * Серверный компонент — без "use client".
+ */
+export function AnalyticsNoscript({ analytics }: { analytics?: AnalyticsComponent | null }) {
+  if (!analytics) return null;
+  const { gtmId, facebookPixelId } = analytics;
+  return (
+    <>
+      {gtmId ? (
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
+            height="0"
+            width="0"
+            title="Google Tag Manager"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
+      ) : null}
+
+      {facebookPixelId ? (
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            src={`https://www.facebook.com/tr?id=${facebookPixelId}&ev=PageView&noscript=1`}
+            alt=""
+          />
+        </noscript>
+      ) : null}
+    </>
+  );
+}

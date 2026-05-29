@@ -1,0 +1,197 @@
+.footer {
+    margin: 40px auto 40px;
+    max-width: 1660px;
+    padding: 0 20px;
+}
+
+.grid {
+    display: grid;
+    background-color: #dad8d5;
+    padding: 10px;
+    border-radius: 30px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.column {
+    padding: 30px 0 30px 30px;
+    background-color: #f1f0ec;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.column:nth-child(5) {
+    display: none;
+}
+
+.title {
+    font-size: 18px;
+    font-weight: 500;
+    color: #232323;
+    margin-bottom: 20px;
+}
+
+.block {
+    display: flex;
+    flex-direction: column;
+}
+
+.contactItem {
+    margin-bottom: 8px;
+}
+
+.linksGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.link {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #343434;
+    font-weight: 400;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.link:hover {
+    color: orange;
+    ;
+}
+
+.link svg,
+.link img {
+    margin-right: 10px;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.hours {
+    margin-top: 20px;
+    font-size: 14px;
+    color: #343434;
+    padding-left: 26px;
+    position: relative;
+}
+
+.hours::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: 16px;
+    height: 16px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='%23343434' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cpolyline points='12 6 12 12 16 14'%3E%3C/polyline%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+.legalInfo {
+    font-size: 12px;
+    color: #1e1e1e;
+    line-height: 1.6;
+    text-align: left;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+}
+
+.legalInfo div {
+    margin-bottom: 10px;
+}
+
+.column:nth-child(4) {
+    padding: 30px 30px 30px 30px;
+}
+
+@media (max-width: 700px) {
+    .footer {
+        margin: 20px auto;
+        padding: 0 15px;
+    }
+
+    .grid {
+        padding: 5px;
+        gap: 5px;
+    }
+
+    .column {
+        padding: 20px 15px;
+    }
+
+    .title {
+        font-size: 16px;
+        margin-bottom: 15px;
+    }
+
+    .link {
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .legalInfo {
+        font-size: 0.85rem;
+        padding: 4px 0;
+    }
+
+    .legalInfo div {
+        margin-bottom: 6px;
+    }
+
+    .hours {
+        font-size: 13px;
+        margin-top: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .footer {
+        margin: 15px auto;
+        padding: 0 10px;
+    }
+
+    .grid {
+        border-radius: 20px;
+    }
+
+    .column {
+        padding: 15px 10px;
+        border-radius: 15px;
+    }
+
+    .title {
+        font-size: 15px;
+        margin-bottom: 12px;
+    }
+
+    .link {
+        font-size: 12px;
+    }
+
+    .link svg,
+    .link img {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+@media (max-width: 768px) {
+    .grid {
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+    }
+}
+
+@media (max-width: 1200px) {
+
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+}

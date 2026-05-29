@@ -1,0 +1,314 @@
+.heroWrapper {
+    position: relative;
+    width: 100%;
+    height: 600px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #121212;
+    /* Dark fallback */
+    isolation: isolate;
+}
+
+.swiperContainer {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 2;
+}
+
+.fallbackWrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.swiperSlide {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.slideContentWrapper {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.backgroundImageWrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.backgroundImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Professional Dark Overlay */
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg,
+            rgba(0, 0, 0, 0.85) 0%,
+            rgba(0, 0, 0, 0.7) 40%,
+            rgba(0, 0, 0, 0.2) 100%);
+    z-index: 2;
+}
+
+.contentContainer {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    max-width: 1660px;
+    margin: 0 auto;
+    padding: 60px;
+}
+
+.textContent {
+    max-width: 650px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    /* Push Top key info and bottom button apart */
+    padding-bottom: 20px;
+    /* Space for bottom elements */
+}
+
+.textTop {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.title {
+    font-family: var(--font-primary);
+    font-size: 56px;
+    font-weight: 500;
+    color: #ffffff;
+}
+
+.description {
+    font-family: var(--font-primary);
+    font-size: 18px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 300;
+}
+
+.buttonWrapper {
+    margin-top: auto;
+    /* Ensure button is pushed to bottom */
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    color: #121212;
+    font-weight: 600;
+    font-size: 18px;
+    padding: 16px 32px;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    width: fit-content;
+}
+
+.button:hover {
+    background: #f0f0f0;
+}
+
+/* Navigation & Pagination */
+.navigationWrapper {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    gap: 12px;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 16px;
+    padding: 8px 10px;
+    backdrop-filter: blur(2px);
+    z-index: 10;
+}
+
+.navigationButtons {
+    display: contents;
+    /* Remove layout interference since wrapper handles it */
+}
+
+.navButton {
+    background: rgba(0, 0, 0, 0.3);
+    border: none;
+    outline: none;
+    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.08);
+    padding: 0;
+    color: white;
+}
+
+.navButton:hover {
+    background: rgba(0, 0, 0, 0.5);
+    /* Slightly darker on hover */
+    transform: scale(1.05);
+}
+
+.navButton:active {
+    transform: scale(0.95);
+}
+
+.navButton svg {
+    width: 24px;
+    /* Default size for icons usually */
+    height: 24px;
+}
+
+/* Pagination Dots */
+.paginationDots {
+    position: absolute;
+    bottom: 30px;
+    left: 60px;
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+}
+
+.bullet {
+    width: 32px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    outline: none;
+    padding: 0;
+}
+
+.bulletActive {
+    background: #ffffff;
+    width: 48px;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+/* Helper classes for Swiper */
+.navButtonPrev,
+.navButtonNext {
+    display: flex;
+}
+
+.navButton:disabled {
+    opacity: 0.3 !important;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+@media (max-width: 1024px) {
+    .heroWrapper {
+        height: 500px;
+    }
+
+    .title {
+        font-size: 42px;
+    }
+
+    .navigationWrapper {
+        right: 40px;
+        bottom: 30px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    /* Taller on mobile to fit content */
+    .heroWrapper {
+        height: 600px;
+        border-radius: 16px;
+    }
+
+    .contentContainer {
+        padding: 30px 24px;
+        justify-content: flex-end;
+        align-items: flex-start;
+        /* Align text to left */
+    }
+
+    .textContent {
+        justify-content: flex-end;
+        gap: 16px;
+        max-width: 100%;
+    }
+
+    /* Reduce gradient opacity on mobile to show more image */
+    .overlay {
+        background: linear-gradient(180deg,
+                rgba(0, 0, 0, 0.2) 0%,
+                rgba(0, 0, 0, 0.4) 50%,
+                rgba(0, 0, 0, 0.7) 100%);
+    }
+
+    .title {
+        font-size: 32px;
+        line-height: 1.2;
+    }
+
+    .description {
+        font-size: 16px;
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .navigationWrapper {
+        display: none;
+        /* Hide arrows on small mobile, use dots/swipe */
+    }
+
+    /* Center dots on mobile and move them up slightly */
+    .paginationDots {
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 20px;
+        width: auto;
+    }
+
+    .buttonWrapper {
+        margin-top: 10px;
+        /* Add space between text and button */
+        margin-bottom: 20px;
+        /* Space for dots */
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .navigationWrapper {
+        right: 40px;
+        bottom: 30px;
+    }
+}

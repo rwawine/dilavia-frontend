@@ -1,0 +1,98 @@
+.toggleWrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.toggleWrapper.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.toggle {
+    all: unset;
+    background-color: #e4e4e7;
+    border-radius: 9999px;
+    cursor: pointer;
+    display: inline-block;
+    position: relative;
+    transition: background-color 0.2s ease;
+    border: 2px solid transparent;
+    flex-shrink: 0;
+}
+
+.toggle:focus-visible {
+    outline: 2px solid #1a73e8;
+    outline-offset: 2px;
+}
+
+.toggle[data-state="on"] {
+    background-color: #1a73e8;
+}
+
+.toggleThumb {
+    background-color: white;
+    border-radius: 9999px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: block;
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    transition: transform 0.2s ease;
+}
+
+/* Sizes */
+.sm {
+    width: 36px;
+    height: 20px;
+}
+
+.md {
+    width: 44px;
+    height: 24px;
+}
+
+.lg {
+    width: 52px;
+    height: 28px;
+}
+
+.sm .toggleThumb {
+    width: 16px;
+    height: 16px;
+}
+
+.md .toggleThumb {
+    width: 20px;
+    height: 20px;
+}
+
+.lg .toggleThumb {
+    width: 24px;
+    height: 24px;
+}
+
+.sm[data-state="on"] .toggleThumb {
+    transform: translateX(16px);
+}
+
+.md[data-state="on"] .toggleThumb {
+    transform: translateX(20px);
+}
+
+.lg[data-state="on"] .toggleThumb {
+    transform: translateX(24px);
+}
+
+.toggle[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.label {
+    font-size: 0.875rem;
+    color: #1a1a1a;
+    user-select: none;
+}

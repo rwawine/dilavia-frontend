@@ -1,0 +1,103 @@
+.accordion {
+    width: 100%;
+    background: var(--white);
+    border: 1px solid #e0e0e0;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.row {
+    border-bottom: 1px solid #f0f0f0;
+    transition: background-color 0.3s ease;
+}
+
+.row:last-child {
+    border-bottom: none;
+}
+
+.rowOpen {
+    background-color: #fafafa;
+}
+
+.header {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 32px;
+    text-align: left;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.header:hover {
+    background-color: rgba(0, 0, 0, 0.015);
+}
+
+.header:focus-visible {
+    background-color: rgba(0, 95, 204, 0.05);
+}
+
+.title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #111;
+    line-height: 1.5;
+    transition: color 0.2s ease;
+}
+
+.rowOpen .title {
+    color: #000;
+}
+
+.iconWrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 20px;
+    color: #a0a0a0;
+    flex-shrink: 0;
+    transition: color 0.3s ease;
+}
+
+.rowOpen .iconWrapper {
+    color: #111;
+}
+
+.contentWrapper {
+    overflow: hidden;
+}
+
+.content {
+    padding: 0 32px 32px 32px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #444;
+}
+
+/* Premium micro-interactions */
+.header:active {
+    transform: scale(0.995);
+}
+
+@media (max-width: 768px) {
+    .accordion {
+        border-radius: 12px;
+    }
+
+    .header {
+        padding: 20px 24px;
+    }
+
+    .content {
+        padding: 0 24px 24px 24px;
+        font-size: 15px;
+    }
+
+    .title {
+        font-size: 16px;
+    }
+}

@@ -1,0 +1,858 @@
+/* Header.module.css */
+.header__link,
+.login_expander__auth,
+.login_expander__button {
+    font-weight: 500;
+}
+
+.expander__small,
+.header__info_small {
+    font-size: 14px;
+}
+
+.login_expander__button {
+    font-size: 16px;
+    line-height: 24px;
+}
+
+@media (max-width: 768.98px) {
+    .login_expander__button {
+        font-size: 14px;
+    }
+}
+
+.login_expander__auth {
+    font-size: 14px;
+    line-height: 24px;
+    text-transform: uppercase;
+}
+
+.mat_badge_content {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: var(--black);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* Стили для бейджей корзины и избранного */
+.badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background-color: #ff6b6b;
+    color: white;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1;
+    z-index: 10;
+}
+
+.badge_hidden {
+    display: none;
+}
+
+.header__info_favorite .header__info_link,
+.header__info_cart .header__info_link {
+    position: relative;
+}
+
+@media (max-width: 768.98px) {
+    .login_expander__auth {
+        font-size: 12px;
+    }
+
+    .badge {
+        min-width: 18px;
+        height: 18px;
+        font-size: 10px;
+        top: -6px;
+        right: -6px;
+    }
+}
+
+.header__content {
+    max-width: 1660px;
+    padding: 0 24px;
+    margin: 0 auto;
+}
+
+.login_expander__button {
+    border: none;
+    padding: 0 24px;
+    border-radius: 32px;
+    cursor: pointer;
+}
+
+@media (max-width: 768.98px) {
+    .login_expander__button {
+        padding: 0 16px;
+    }
+}
+
+.login_expander__button {
+    background: var(--yellow);
+    color: var(--black);
+    transition: 0.2s ease;
+}
+
+.login_expander__button:hover {
+    background: var(--yellow-hover);
+}
+
+.login_expander__button:disabled,
+.login_expander__button[disabled] {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.login_expander__button {
+    height: 56px;
+}
+
+.header {
+    height: 80px;
+    z-index: 100;
+    position: fixed;
+    left: 4px;
+    right: 4px;
+    top: 4px;
+    margin: auto;
+    max-width: 1920px;
+}
+
+@media (max-width: 1440.98px) {
+    .header {
+        height: 64px;
+    }
+}
+
+@media (max-width: 768.98px) {
+    .header {
+        height: 56px;
+    }
+}
+
+.header__wrapper {
+    height: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+.header__content {
+    height: 100%;
+    border-radius: 16px;
+    background-color: var(--white);
+    position: relative;
+}
+
+.header__content,
+.header__logo {
+    display: flex;
+    align-items: center;
+}
+
+.header__logo {
+    font-size: 24px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.header__navigation {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    margin-left: 32px;
+}
+
+@media (max-width: 1440.98px) {
+    .header__navigation {
+        margin-left: 20px;
+    }
+}
+
+@media (max-width: 1049.98px) {
+    .header__navigation {
+        display: none;
+    }
+}
+
+.header__link {
+    display: flex;
+    align-items: center;
+    height: 56px;
+    padding: 0 20px;
+    transition: 0.2s ease;
+    border-radius: 62px;
+    background: var(--white);
+}
+
+.header__link_text {
+    text-decoration: none;
+    color: var(--black);
+    font-weight: 500;
+}
+
+.header__link_arrow {
+    margin-left: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+@media (max-width: 1599.98px) {
+    .header__link {
+        padding: 0 12px;
+    }
+}
+
+@media (max-width: 1440.98px) {
+    .header__link {
+        font-size: 14px;
+    }
+}
+
+.header__link_menu {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.header__link_menu .icon {
+    transition: 0.2s ease;
+}
+
+.icon_rotated {
+    transform: rotate(180deg);
+}
+
+.header__link_menu:hover .icon {
+    transform: rotate(180deg);
+}
+
+.header__link:hover {
+    background: var(--black-8);
+}
+
+.header__social {
+    margin-left: 20px;
+}
+
+@media (max-width: 1440.98px) {
+    .header__social {
+        display: none;
+    }
+}
+
+.header__social_link {
+    color: var(--white-50);
+    transition: 0.2s ease;
+}
+
+.header__social_link:hover {
+    color: var(--white);
+}
+
+.header__social_link:not(:last-of-type) {
+    margin-right: 16px;
+}
+
+.header__info {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    position: relative;
+}
+
+.header__info_phone {
+    height: 56px;
+    margin-right: 16px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.header__info_phone .icon {
+    color: var(--black-50);
+    margin-right: 8px;
+}
+
+@media (max-width: 1440.98px) {
+    .header__info_phone {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .header__info_phone {
+        margin-right: 16px;
+        width: 40px;
+        border-radius: 8px;
+        height: 40px;
+        background: var(--black-4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .header__info_phone .header__info_title {
+        display: none;
+    }
+
+    .header__info_phone .header__info_link .icon {
+        margin-right: 0;
+    }
+}
+
+@media (max-width: 859.98px) {
+    .header__info_phone {
+        margin-right: 8px;
+        border-radius: 8px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .header__info_phone {
+        margin-right: 4px;
+        border-radius: 8px;
+    }
+}
+
+.header__info_favorite {
+    margin-right: 16px;
+    position: relative;
+    border-radius: 16px;
+}
+
+.header__info_favorite .header__info_link {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 859.98px) {
+    .header__info_favorite {
+        margin-right: 8px;
+        border-radius: 8px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .header__info_favorite {
+        margin-right: 4px;
+        border-radius: 8px;
+    }
+}
+
+.header__info_cart,
+.header__info_favorite,
+.header__info_phone {
+    position: relative;
+}
+
+@media (max-width: 768.98px) {
+
+    .header__info_cart,
+    .header__info_favorite,
+    .header__info_phone {
+        position: static;
+        border-radius: 8px;
+    }
+}
+
+.header__info_favorite {
+    transition: 0.2s ease;
+}
+
+.header__info_favorite:hover {
+    background: #f1f1f1;
+}
+
+.header__info_favorite:hover .header__info_link .icon {
+    color: var(--white);
+}
+
+.header__info_cart,
+.header__info_favorite {
+    width: 56px;
+    height: 56px;
+    background: var(--black-4);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 1199.98px) {
+
+    .header__info_cart,
+    .header__info_favorite {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+    }
+}
+
+.header__info_cart .icon,
+.header__info_favorite .icon {
+    color: var(--black-50);
+}
+
+.header__info_cart {
+    background: var(--yellow);
+}
+
+.header__info_cart .icon {
+    color: var(--black);
+}
+
+.header__info_cart .header__info_link {
+    height: 100%;
+    width: 100%;
+    cursor: pointer;
+}
+
+@media (max-width: 1049.98px) {
+    .header__info_cart {
+        margin-right: 16px;
+    }
+}
+
+@media (max-width: 859.98px) {
+    .header__info_cart {
+        margin-right: 8px;
+        border-radius: 8px;
+    }
+}
+
+.header__info_link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.header__expander {
+    position: absolute;
+    top: 56px;
+    right: 0;
+    padding-top: 20px;
+    z-index: 2;
+}
+
+.header__link_menu .header__expander {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+}
+
+@media (max-width: 1199.98px) {
+    .header__expander {
+        padding-top: 0;
+    }
+}
+
+@media (max-width: 768.98px) {
+    .header__expander {
+        top: 60px;
+        right: -16px;
+    }
+
+    .mat_badge_content {
+        top: 3px !important;
+        right: 20px !important;
+    }
+}
+
+.header__info_small {
+    color: var(--white-50);
+    line-height: 1;
+}
+
+.header__info_arrow {
+    color: var(--white);
+    margin-left: 8px;
+    transition: 0.2s ease;
+}
+
+.header__info_arrow_active {
+    transform: rotate(180deg);
+}
+
+.header__info_menu {
+    display: none;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 1049.98px) {
+    .header__info_menu {
+        display: flex;
+    }
+}
+
+.header__overlay {
+    position: fixed;
+    top: 0;
+    height: 100vh;
+    left: 0;
+    right: 0;
+    background: var(--black-40);
+    z-index: 0;
+}
+
+.expander {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 8px;
+    margin-top: 10px;
+}
+
+.expander__small {
+    color: var(--black-40);
+    margin-bottom: 16px;
+    width: 100%;
+}
+
+.phone_expander {
+    width: 300px;
+}
+
+.phone_expander__links {
+    display: flex;
+    flex-direction: column;
+}
+
+.phone_expander__link {
+    display: flex;
+    font-size: 14px;
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+    margin-bottom: 8px;
+}
+
+.phone_expander__link .icon {}
+
+.phone_expander__link.kyivstar .icon {
+    color: #00a0ff;
+}
+
+.phone_expander__link.vodafone .icon {
+    color: var(--red);
+}
+
+.phone_expander__link.lifecell .icon {
+    color: var(--yellow);
+}
+
+.phone_expander .expander__small {
+    margin-bottom: 0;
+}
+
+/* Стили для выпадающего меню с картинками категорий */
+.menu_expander {
+    width: auto;
+}
+
+.menu_expander__content {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+}
+
+.menu_expander__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 20px;
+    color: var(--black);
+    text-decoration: none;
+    border-radius: 16px;
+    transition: 0.2s ease;
+    font-size: 14px;
+    font-weight: 500;
+    min-width: 160px;
+    text-align: center;
+}
+
+.menu_expander__item:nth-child(1) {
+    background: #fef3e2;
+}
+
+.menu_expander__item:nth-child(2) {
+    background: #e8f5e9;
+}
+
+.menu_expander__item:nth-child(3) {
+    background: #fff3e0;
+}
+
+.menu_expander__item:hover {
+    transform: translateY(-4px);
+}
+
+.menu_expander__image {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    margin-bottom: 8px;
+    mix-blend-mode: multiply;
+}
+
+.menu_expander__button {
+    display: inline-block;
+    padding: 16px 24px;
+    background: var(--white);
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--black);
+    transition: 0.2s ease;
+    margin-top: 8px;
+}
+
+.menu_expander__item:hover .menu_expander__button {
+    background: var(--black);
+    color: var(--white);
+}
+
+@media (max-width: 768.98px) {
+    .menu_expander {
+        display: none;
+    }
+}
+
+.favorite_expander {
+    width: 300px;
+}
+
+.favorite_expander__message {
+    padding: 16px;
+    background: var(--yellow-10);
+    border-radius: 8px;
+}
+
+.favorite_expander__message .expander__small {
+    color: var(--yellow);
+}
+
+.favorite_expander .login_expander {
+    margin-top: 16px;
+}
+
+.login_expander__social {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: 16px;
+}
+
+.login_expander__social_link {
+    margin: 0 12px;
+}
+
+.login_expander__button {
+    height: 52px;
+    width: 100%;
+}
+
+.login_expander__auth {
+    color: var(--yellow);
+    margin-top: 16px;
+    display: block;
+    text-align: center;
+}
+
+.cart_expander {
+    padding: 0;
+}
+
+@media (max-width: 768.98px) {
+    .logo__ninja {
+        display: none;
+    }
+}
+
+.logo__mobile {
+    display: none;
+}
+
+@media (max-width: 768.98px) {
+    .logo__mobile {
+        display: block;
+    }
+}
+
+.header_nav {
+    position: fixed;
+    top: 80px;
+    border-radius: 24px;
+    left: 4px;
+    right: 4px;
+    background: var(--white);
+    z-index: 5;
+    max-width: 1920px;
+    margin: 0 auto;
+}
+
+@media (max-width: 1440.98px) {
+    .header_nav {
+        top: 64px;
+    }
+}
+
+@media (max-width: 768.98px) {
+    .header_nav {
+        top: 64px;
+    }
+}
+
+.mobile_menu {
+    border-radius: 24px;
+    padding: 24px;
+}
+
+.mobile_menu__item {
+    margin-bottom: 16px;
+}
+
+.mobile_menu__link {
+    display: block;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--black);
+    text-decoration: none;
+    padding: 8px 0;
+}
+
+.mobile_menu__submenu {
+    padding-left: 16px;
+    margin-top: 8px;
+}
+
+.mobile_menu__sublink {
+    display: block;
+    font-size: 16px;
+    color: var(--black-50);
+    text-decoration: none;
+    padding: 8px 0;
+}
+
+.menu_btn {
+    width: 24px;
+    height: 24px;
+    position: relative;
+    cursor: pointer;
+}
+
+.menu_btn__span {
+    display: block;
+    position: absolute;
+    height: 2px;
+    width: 100%;
+    background: var(--black);
+    opacity: 1;
+    left: 0;
+    transform: rotate(0deg);
+    transition: 0.25s ease-in-out;
+}
+
+.menu_btn__span:nth-child(1) {
+    top: 6px;
+}
+
+.menu_btn__span:nth-child(2) {
+    top: 12px;
+}
+
+.menu_btn__span:nth-child(3) {
+    top: 18px;
+}
+
+.menu_btn_active .menu_btn__span:nth-child(1) {
+    top: 12px;
+    transform: rotate(45deg);
+}
+
+.menu_btn_active .menu_btn__span:nth-child(2) {
+    opacity: 0;
+}
+
+.menu_btn_active .menu_btn__span:nth-child(3) {
+    top: 12px;
+    transform: rotate(-45deg);
+}
+
+/* Icon styles */
+.icon {
+    font-size: 24px;
+    line-height: 1;
+    display: inline-block;
+}
+
+/* Badge styles */
+.mat_badge {
+    position: relative;
+}
+
+.mat_badge_hidden {
+    display: none;
+}
+
+
+@media (max-width: 575.98px) {
+    .header__info_cart {
+        margin-right: 24px;
+    }
+
+    .mat_badge_content {
+        top: 3px !important;
+        right: 40px !important;
+    }
+}
+
+/* Уменьшаем размер иконок на очень маленьких экранах */
+@media (max-width: 359.98px) {
+
+    .header__info_cart,
+    .header__info_favorite {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+    }
+
+    .header__info_cart .icon,
+    .header__info_favorite .icon {
+        font-size: 20px;
+    }
+
+    .mat_badge_content {
+        width: 18px;
+        top: 5px !important;
+        right: 40px !important;
+        height: 18px;
+        font-size: 10px;
+    }
+}

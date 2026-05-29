@@ -1,0 +1,346 @@
+.checkoutSection {
+  background: white;
+  border-radius: 12px;
+  padding: 32px 28px 28px 28px;
+  margin-top: 32px;
+}
+
+.sectionTitle {
+  font-size: 1.4rem;
+  font-weight: 400;
+  margin-bottom: 24px;
+  color: #23272f;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.field label,
+.labelOutside {
+  font-size: 1rem;
+  font-weight: 400;
+  color: #23272f;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.input,
+.select {
+  padding: 12px 14px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 1rem;
+  background-color: #FAFAFA;
+  color: #000000;
+  transition: border 0.2s, background-color 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.input:focus,
+.select:focus {
+  border: 1.5px solid #1a73e8;
+  outline: none;
+  background-color: #fff;
+}
+
+.input::placeholder {
+  color: #999;
+}
+
+.select option {
+  color: #000000;
+  background-color: #ffffff;
+}
+
+.error {
+  color: #ff4d4f;
+  font-size: 0.95rem;
+  margin-top: 2px;
+}
+
+/* Стили для статусов отправки */
+.submitStatus {
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.submitStatus.success {
+  background-color: #d1fae5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.submitStatus.error {
+  background-color: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.retryButton {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid currentColor;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85em;
+  margin-left: 10px;
+  color: inherit;
+  transition: background 0.2s;
+}
+
+.retryButton:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.infoNote {
+  font-size: 0.97rem;
+  color: #888;
+  margin-bottom: 16px;
+}
+
+.deliveryTabs {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.deliveryDescription {
+  font-size: 0.98rem;
+  color: #666;
+  background: #f7f9fa;
+  border-radius: 8px;
+  padding: 12px 14px;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+/* --- Стили для экрана успеха заказа --- */
+.successContainer {
+  max-width: 900px;
+  margin: 60px auto;
+  text-align: center;
+  padding: 0 15px;
+}
+
+.successTop {
+  margin-bottom: 40px;
+}
+
+.successIcon {
+  width: 80px;
+  height: 80px;
+  background: #e7fcf0;
+  color: #059669;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+}
+
+.successIcon svg {
+  width: 40px;
+  height: 40px;
+}
+
+.successTitle {
+  font-size: 2.2rem;
+  font-weight: 400;
+  color: #111;
+  margin-bottom: 12px;
+}
+
+.successSubtitle {
+  font-size: 1.1rem;
+  color: #666;
+  line-height: 1.6;
+}
+
+.successCard {
+  background: #fafbfc;
+  border: 1px solid #eef0f2;
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 40px;
+  text-align: left;
+}
+
+.successDetailRow {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  font-size: 1.05rem;
+}
+
+.successDetailRow strong {
+  color: #111;
+  font-weight: 400;
+}
+
+.successDivider {
+  height: 1px;
+  background: #eef0f2;
+  margin: 24px 0;
+}
+
+.successMessage {
+  font-size: 1rem;
+  color: #444;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.successMessage strong {
+  color: #111;
+  font-weight: 400;
+}
+
+.successActions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.successItemsList {
+  margin-top: 24px;
+  text-align: left;
+}
+
+.successItemsTitle {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #111;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #eef0f2;
+  padding-bottom: 12px;
+}
+
+.successItemsList .cartProductRow {
+  margin-bottom: 16px;
+}
+
+.successItemsList .cartProductRow:last-child {
+  margin-bottom: 0;
+}
+
+/* Copied Cart Item Styles for Success Page */
+.cartItemsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.cartProductRow {
+  display: flex;
+  background: #fff;
+  border-radius: 14px;
+  padding: 12px;
+  gap: 32px;
+  align-items: stretch;
+  position: relative;
+  border: 1px solid #eee; /* Added border for context in success page */
+}
+
+.cartProductImage {
+  width: 80px; /* Smaller in success page */
+  height: 80px;
+  min-width: 80px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f7f7f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cartProductImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cartProductInfo {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cartProductHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.cartProductName {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #23272f;
+  margin-bottom: 4px;
+}
+
+.cartProductPriceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.cartProductPrice {
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: #111;
+}
+
+.cartProductParam {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 2px;
+}
+
+.cartProductValue {
+  font-weight: 400;
+  color: #23272f;
+  margin-left: 4px;
+}
+
+@media (max-width: 768px) {
+  .checkoutSection {
+    padding: 20px;
+  }
+  
+  .successTitle {
+    font-size: 1.8rem;
+  }
+
+  .successCard {
+    padding: 24px 20px;
+  }
+  
+  .successItemsList .cartProductRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+  }
+
+  .cartProductImage {
+    width: 100%;
+    max-width: 100%;
+    height: 180px;
+  }
+}

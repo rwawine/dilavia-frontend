@@ -1,0 +1,38 @@
+/* Wrapper for positioning the badge */
+.filterToggleWrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Button overrides - let Button component handle base styles */
+.filterToggle {
+  gap: 8px;
+}
+
+/* Active filters badge - only positioning, Badge handles appearance */
+.filterBadge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+}
+
+@media (max-width: 768px) {
+  .filterToggle {
+    font-size: 15px;
+    padding: 14px 20px;
+    min-height: 48px;
+  }
+
+  .filterBadge {
+    top: -6px;
+    right: -6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .filterToggle {
+    font-size: 14px;
+    padding: 12px 18px;
+    min-height: 44px;
+  }
+}
