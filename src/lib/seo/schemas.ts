@@ -1,5 +1,6 @@
 import type { Product } from "@/entities/product";
 import { APP_CONFIG } from "@/config/app.config";
+import { getProductUrl } from "@/lib/catalog/product-url";
 
 const baseUrl = APP_CONFIG.baseUrl.endsWith("/")
   ? APP_CONFIG.baseUrl.slice(0, -1)
@@ -51,7 +52,10 @@ export function generateProductStructuredData(product: Product) {
       availability: delivery?.available !== false
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
-      url: `${baseUrl}/catalog/${product.slug}`,
+      // Канонический URL товара через единый builder: /catalog/<category>/<slug>.
+      // Должен совпадать с <link rel=canonical> страницы, иначе Google получает
+      // рассогласованные сигналы. Fallback (без категории) — плоский /catalog/<slug>.
+      url: `${baseUrl}${getProductUrl(product)}`,
       seller: {
         "@type": "Organization",
         name: "Dilavia",

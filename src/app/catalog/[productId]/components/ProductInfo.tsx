@@ -52,7 +52,7 @@ export const ProductInfo = ({
           <span>Категории: </span>
           {product.category && product.subcategory && (
             <Link
-              href={`/catalog?category=${product.category.code}&subcategory=${product.subcategory.code}`}
+              href={`/catalog/${product.category.code}/${product.subcategory.code}`}
               className={styles.categoryLink}
             >
               {product.subcategory.name}

@@ -44,14 +44,3 @@ export {
   generateBreadcrumbSchema,
   generateVideoObjectSchema,
 } from "./schemas";
-
-// SEO Manager utilities
-export {
-  generatePageMetadata as generateSeoMetadata,
-  generateStructuredData,
-  createSeoHook,
-  validateSeoData,
-} from "../seo-manager";
-
-// SEO types
-export type { SeoData, PageSeoData } from "../seo-manager";

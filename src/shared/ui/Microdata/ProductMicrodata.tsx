@@ -1,6 +1,7 @@
 import React from "react";
 import { Product } from "@/entities/product";
 import { APP_CONFIG } from "@/config/app.config";
+import { getProductUrl } from "@/lib/catalog/product-url";
 
 interface ProductMicrodataProps {
     product: Product;
@@ -9,8 +10,9 @@ interface ProductMicrodataProps {
 
 export function ProductMicrodata({ product, absoluteImageUrl }: ProductMicrodataProps): React.JSX.Element {
     const name = product.name || "Без названия";
-    const slug = product.slug || "";
-    const canonicalUrl = `${APP_CONFIG.baseUrl}/catalog/${slug}`;
+    // Единый builder URL товара (/catalog/<category>/<slug>), чтобы микроразметка
+    // совпадала с canonical страницы. Fallback без категории — плоский /catalog/<slug>.
+    const canonicalUrl = `${APP_CONFIG.baseUrl}${getProductUrl(product)}`;
 
     return (
         <>

@@ -20,6 +20,7 @@ import ProductOptions from "@/entities/product/ui/ProductOptions";
 import styles from "./ProductDetail.module.css";
 import { Breadcrumbs } from "@/shared/ui/Breadcrumbs/Breadcrumbs";
 import { generateProductStructuredData } from "@/lib/seo-utils";
+import { getProductUrl } from "@/lib/catalog/product-url";
 import { ProductInfo } from "./components/ProductInfo";
 import { ProductShortSpecs } from "./components/ProductShortSpecs";
 import { ProductActions } from "./components/ProductActions";
@@ -79,20 +80,23 @@ export default function ProductDetail({
     ...(product.category
       ? [
         {
+          // Каноническая category-landing, а не filter-catalog (?category=).
+          // Совпадает с JSON-LD BreadcrumbList и mega-menu — единая URL-структура.
           label: product.category.name,
-          href: `/catalog?category=${product.category.code}`,
+          href: `/catalog/${product.category.code}`,
         },
       ]
       : []),
-    ...(product.subcategory
+    ...(product.subcategory && product.category
       ? [
         {
+          // Вложенная подкатегория: /catalog/<category>/<subcategory>.
           label: product.subcategory.name,
-          href: `/catalog?category=${product.category?.code}&subcategory=${product.subcategory.code}`,
+          href: `/catalog/${product.category.code}/${product.subcategory.code}`,
         },
       ]
       : []),
-    { label: product.name, href: `/catalog/${product.slug}` },
+    { label: product.name, href: getProductUrl(product) },
   ];
 
   // Fancybox binding is no longer needed as we use programmatic opening
