@@ -4,6 +4,7 @@ import { useCartPage } from "./hooks/useCartPage";
 import styles from "./page.module.css";
 import type { CartItem } from "@/entities/cart";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { Breadcrumbs } from "@/shared/ui/Breadcrumbs/Breadcrumbs";
 import { CheckoutForm, OrderSuccess } from "@/features/checkout";
 import { AlertDialog, Button } from "@/shared/ui";
 import { CartItemRow } from "./components/CartItemRow";
@@ -31,18 +32,18 @@ export default function CartPage() {
   if (state.orderSubmitted) {
     return (
       <div className={styles.container}>
-        <PageHeader
-          breadcrumbs={[
+        <Breadcrumbs
+          items={[
             { label: s.breadcrumbHome, href: "/" },
             { label: s.breadcrumbCart, href: "/cart" },
             { label: s.breadcrumbOrderPlaced, href: "" },
           ]}
-          title={s.breadcrumbOrderPlaced}
         />
         <OrderSuccess
           orderId={state.orderId}
           totalAmount={state.orderTotal}
           items={state.orderItems}
+          onReset={actions.handleResetOrder}
         />
       </div>
     );

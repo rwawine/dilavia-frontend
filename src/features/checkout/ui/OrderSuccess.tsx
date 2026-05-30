@@ -16,12 +16,14 @@ interface OrderSuccessProps {
     orderId: string;
     totalAmount: number;
     items?: CartItem[];
+    onReset?: () => void;
 }
 
 export function OrderSuccess({
     orderId,
     totalAmount,
     items = [],
+    onReset,
 }: OrderSuccessProps) {
     const s = useCheckoutStrings();
     const c = useCommonStrings();
@@ -154,10 +156,10 @@ export function OrderSuccess({
 
             <div className={styles.successActions}>
                 <Button.Root asChild variant="primary" mode="filled">
-                    <Link href="/catalog">{s.successContinueButton}</Link>
+                    <Link href="/catalog" onClick={onReset}>{s.successContinueButton}</Link>
                 </Button.Root>
                 <Button.Root asChild variant="neutral" mode="lighter">
-                    <Link href="/">{s.successHomeButton}</Link>
+                    <Link href="/" onClick={onReset}>{s.successHomeButton}</Link>
                 </Button.Root>
             </div>
         </motion.div>

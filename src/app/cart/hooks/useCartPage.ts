@@ -162,6 +162,21 @@ export function useCartPage() {
         toast(cartStrings.promoToastCancelled);
     }, [resetPromo, cartStrings]);
 
+    // Полный сброс экрана успешного заказа и корзины
+    const handleResetOrder = useCallback(() => {
+        setOrderSubmitted(false, 0, [], "");
+        clearCart();
+    }, [setOrderSubmitted, clearCart]);
+
+    // Автоматический сброс экрана успеха через 60 секунд
+    useEffect(() => {
+        if (!orderSubmitted) return;
+        const timer = setTimeout(() => {
+            handleResetOrder();
+        }, 60_000);
+        return () => clearTimeout(timer);
+    }, [orderSubmitted, handleResetOrder]);
+
     return {
         state: {
             isHydrated: isMounted, // Zustand persist handles hydration, but mounting check is good for UI
@@ -197,6 +212,7 @@ export function useCartPage() {
             handleOrderSuccess,
             togglePromoInput,
             cancelPromo,
+            handleResetOrder,
         },
     };
 }
