@@ -82,6 +82,26 @@ const initialState: CartState = {
     showClearCartDialog: false,
 };
 
+let revalidateTimer: ReturnType<typeof setTimeout> | null = null;
+
+function revalidatePromoIfNeeded(get: () => CartStore) {
+    const state = get();
+    if (!state.promoApplied || !state.promo) return;
+
+    if (state.items.length === 0) {
+        state.resetPromo();
+        return;
+    }
+
+    if (revalidateTimer) clearTimeout(revalidateTimer);
+    revalidateTimer = setTimeout(() => {
+        const current = get();
+        if (current.promoApplied && current.promo) {
+            current.applyPromo(current.promo);
+        }
+    }, 500);
+}
+
 export const useCartStore = create<CartStore>()(
     persist(
         (set, get) => ({
@@ -122,6 +142,8 @@ export const useCartStore = create<CartStore>()(
                 // GA4 add_to_cart — единая точка для всех кнопок «В корзину»
                 // (карточка + страница товара). Цена варианта приоритетнее базовой.
                 trackAddToCart(product, quantity, dimension?.price);
+
+                revalidatePromoIfNeeded(get);
             },
 
 
@@ -143,6 +165,8 @@ export const useCartStore = create<CartStore>()(
                         totalItems: newItems.reduce((acc, item) => acc + item.quantity, 0),
                     };
                 });
+                
+                revalidatePromoIfNeeded(get);
             },
 
 
@@ -167,6 +191,8 @@ export const useCartStore = create<CartStore>()(
                         totalItems: newItems.reduce((acc, item) => acc + item.quantity, 0),
                     };
                 });
+                
+                revalidatePromoIfNeeded(get);
             },
 
 
