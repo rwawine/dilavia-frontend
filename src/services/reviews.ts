@@ -1,3 +1,5 @@
+"use server";
+
 /**
  * Отзывы — источник истины Strapi (content-type `review`).
  * Заменяет прямой доступ к Firebase Firestore.

@@ -42,7 +42,7 @@ export function Reviews({ hideHeader = false }: { hideHeader?: boolean } = {}) {
       .then(([strapiRev, yandexRev]) => {
         if (!cancelled) setReviews([...strapiRev, ...yandexRev]);
       })
-      .catch(() => {
+      .catch((err) => {
         if (!cancelled) setReviews([]);
       });
     return () => {
@@ -56,7 +56,8 @@ export function Reviews({ hideHeader = false }: { hideHeader?: boolean } = {}) {
       {/* New Testimonials Slider Block */}
       <div className="mx-auto flex w-full max-w-[1780px] flex-col gap-6 px-6 lg:gap-12 lg:px-20 mt-16 mb-16">
         {!hideHeader && (
-          <div className="flex flex-col gap-8 lg:gap-12">
+          <div className="flex flex-col gap-8 items-center">
+            <iframe className="w-[150px] h-[50px]" src="https://yandex.ru/sprav/widget/rating-badge/224622524576?type=rating" width="150" height="50" frameBorder="0"></iframe>
             <div className="flex flex-col">
               <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap px-2 text-label-sm text-text-sub-600 shadow-custom-input-2 bg-bg-white-0 mb-3 h-7 w-fit rounded-[9px] pr-2.5 pl-1.75 normal-case has-[>.dot]:gap-1 lg:mx-auto">
                 <div className="dot flex items-center justify-center before:rounded-full before:bg-current text-primary-base mx-0 size-4 before:size-1.5"></div>
