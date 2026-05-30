@@ -1,10 +1,16 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { getApprovedReviews, submitReview } from "@/services/reviews";
-import styles from "./Reviews.module.css";
-import { Button, Textarea, Input } from "@/shared/ui";
+import { useState, useEffect } from "react";
+import { getApprovedReviews } from "@/services/reviews";
 import { useReviewsStrings } from "@/app/providers/UiStringsProvider";
+
+import "swiper/css";
+import { Swiper, SwiperSlide } from "swiper/react";
+import type { Swiper as SwiperType } from "swiper";
+import { getYandexReviews } from "@/services/getYandexReviews";
+import * as Modal from "@/shared/ui/Modal/Dialog";
+import { ReviewFormModal } from "./ReviewFormModal";
+import { toast } from "sonner";
 
 interface Review {
   id: string;
@@ -15,77 +21,25 @@ interface Review {
     seconds: number;
     nanoseconds: number;
   };
+  source?: string;
+  dateString?: string;
 }
 
-function StarRating({
-  rating,
-  setRating,
-}: {
-  rating: number;
-  setRating: (r: number) => void;
-}) {
-  const [hoverRating, setHoverRating] = React.useState(0);
 
-  return (
-    <div className={styles.starRating} onMouseLeave={() => setHoverRating(0)}>
-      {[1, 2, 3, 4, 5].map((value) => {
-        const isFilled = value <= (hoverRating || rating);
-        return (
-          <Button.Root
-            key={value}
-            type="button"
-            className={`${styles.star} ${isFilled ? styles.starFilled : ""}`}
-            onMouseEnter={() => setHoverRating(value)}
-            onClick={() => setRating(value)}
-            aria-label={`Оценка ${value} из 5`}
-            variant="neutral"
-            mode="ghost"
-          >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill={isFilled ? "#F59E0B" : "transparent"}
-              stroke={isFilled ? "#F59E0B" : "#D1D5DB"}
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-            </svg>
-          </Button.Root>
-        );
-      })}
-    </div>
-  );
-}
-
-export function Reviews() {
+export function Reviews({ hideHeader = false }: { hideHeader?: boolean } = {}) {
   const s = useReviewsStrings();
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [username, setUsername] = useState("");
-  const [comment, setComment] = useState("");
-  const [rating, setRating] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<{
-    username?: string;
-    comment?: string;
-    rating?: string;
-  }>({});
-  const [showAllReviews, setShowAllReviews] = useState(false);
-  const ratingRef = React.useRef<HTMLDivElement>(null);
-
-  const displayedReviews = showAllReviews ? reviews : reviews.slice(0, 2);
-  const hasMoreReviews = reviews.length > 2;
-
-  const [submitNotice, setSubmitNotice] = useState<string | null>(null);
+  const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
+  const [isBeginning, setIsBeginning] = useState(true);
+  const [isEnd, setIsEnd] = useState(false);
+  const [selectedReview, setSelectedReview] = useState<Review | null>(null);
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    getApprovedReviews(50)
-      .then((fetched) => {
-        if (!cancelled) setReviews(fetched);
+    Promise.all([getApprovedReviews(50), getYandexReviews()])
+      .then(([strapiRev, yandexRev]) => {
+        if (!cancelled) setReviews([...strapiRev, ...yandexRev]);
       })
       .catch(() => {
         if (!cancelled) setReviews([]);
@@ -95,179 +49,195 @@ export function Reviews() {
     };
   }, []);
 
-  const validateForm = () => {
-    const errors: { username?: string; comment?: string; rating?: string } = {};
-    if (!username.trim()) errors.username = s.validationName;
-    else if (username.length < 2) errors.username = s.validationNameShort;
-    else if (username.length > 20) errors.username = s.validationNameLong;
-    else if (/https?:\/\//i.test(username))
-      errors.username = s.validationNameLinks;
-    else if (/[^a-zA-Zа-яА-ЯёЁ0-9 \-]/.test(username))
-      errors.username = s.validationNameChars;
-    if (!comment.trim()) errors.comment = s.validationComment;
-    else if (comment.length < 10) errors.comment = s.validationCommentShort;
-    else if (comment.length > 500) errors.comment = s.validationCommentLong;
-    else if (/https?:\/\//i.test(comment))
-      errors.comment = s.validationCommentLinks;
-    if (rating === 0) errors.rating = s.validationRating;
-    return errors;
-  };
-
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const errors = validateForm();
-    setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) {
-      if (errors.rating && ratingRef.current) {
-        ratingRef.current.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        });
-      }
-      return;
-    }
-    setFormError(null);
-    setSubmitNotice(null);
-    setFieldErrors({});
-    setIsSubmitting(true);
-    try {
-      const res = await submitReview({ authorName: username, rating, comment });
-      if (res.ok) {
-        setUsername("");
-        setComment("");
-        setRating(0);
-        // Отзыв уходит на модерацию — мгновенно на сайте не появляется.
-        setSubmitNotice(res.message);
-      } else {
-        setFormError(res.message || s.submitError);
-      }
-    } catch (error) {
-      console.error("Ошибка при добавлении отзыва:", error);
-      setFormError(s.submitError);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.formWrapper}>
-        <h2>{s.formTitle}</h2>
-        <form onSubmit={handleSubmit}>
-          <div className="mb-3 flex flex-col gap-1.5">
-            <label htmlFor="review-username" className="text-label-sm text-text-strong-950">
-              {s.nameLabel} <span aria-hidden="true">*</span>
-            </label>
-            <Input.Root hasError={!!fieldErrors.username}>
-              <Input.Wrapper>
-                <Input.Input
-                  id="review-username"
-                  name="review-username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  disabled={isSubmitting}
-                  maxLength={20}
-                  required
-                  aria-invalid={!!fieldErrors.username}
-                />
-              </Input.Wrapper>
-            </Input.Root>
-            {fieldErrors.username && (
-              <div className={styles.errorMessage}>{fieldErrors.username}</div>
-            )}
-          </div>
-
-          <div className={styles.textareaWrapper}>
-            <Textarea
-              id="review-comment"
-              label={s.commentLabel}
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              maxLength={500}
-              disabled={isSubmitting}
-              error={fieldErrors.comment}
-            />
-          </div>
-
-          <div className={styles.ratingWrapper} tabIndex={-1} ref={ratingRef}>
-            <span className={styles.ratingLabel}>{s.ratingLabel}</span>
-            <StarRating rating={rating} setRating={setRating} />
-            {fieldErrors.rating && (
-              <div className={styles.errorMessage}>{fieldErrors.rating}</div>
-            )}
-          </div>
-
-          {formError && <div className={styles.formError}>{formError}</div>}
-          {submitNotice && (
-            <div className={styles.formSuccess} role="status">
-              {submitNotice}
-            </div>
-          )}
-
-          <Button.Root
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full"
-          >
-            {isSubmitting ? s.submittingButton : s.submitButton}
-          </Button.Root>
-        </form>
-      </div>
-      <div className={styles.yandexReviews}>
-        <iframe
-          src="https://yandex.by/maps-reviews-widget/224622524576?comments"
-          width="100%"
-          height="600"
-          frameBorder="0"
-          title={s.yandexIframeTitle}
-          loading="lazy"
-        ></iframe>
-      </div>
-      <div className={styles.commentsSection}>
-        <h2>{s.listTitle}</h2>
-        <div className={styles.comments}>
-          {reviews.length > 0 ? (
-            <>
-              {displayedReviews.map((review) => (
-                <div key={review.id} className={styles.comment}>
-                  <div className={styles.avatar}>
-                    {review.username.charAt(0).toUpperCase()}
-                  </div>
-                  <div className={styles.commentContent}>
-                    <div className={styles.commentHeader}>
-                      <strong>{review.username}</strong>
-                      <small>
-                        {review.timestamp
-                          ? new Date(
-                            review.timestamp.seconds * 1000,
-                          ).toLocaleString("ru-RU")
-                          : s.recentTimeFallback}
-                      </small>
-                    </div>
-                    <div className={styles.rating}>
-                      {"★".repeat(review.rating)}
-                      {"☆".repeat(5 - review.rating)}
-                    </div>
-                    <p>{review.comment}</p>
-                  </div>
-                </div>
-              ))}
-              {hasMoreReviews && !showAllReviews && (
-                <Button.Root
-                  onClick={() => setShowAllReviews(true)}
-                  variant="neutral"
-                  mode="stroke"
-                  className="w-full"
+    <div className="w-full">
+      {/* New Testimonials Slider Block */}
+      <div className="mx-auto flex w-full max-w-[1780px] flex-col gap-6 px-6 lg:gap-12 lg:px-20 mt-16 mb-16">
+        {!hideHeader && (
+          <div className="flex flex-col gap-8 lg:gap-12">
+            <div className="flex flex-col">
+              <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap px-2 text-label-sm text-text-sub-600 shadow-custom-input-2 bg-bg-white-0 mb-3 h-7 w-fit rounded-[9px] pr-2.5 pl-1.75 normal-case has-[>.dot]:gap-1 lg:mx-auto">
+                <div className="dot flex items-center justify-center before:rounded-full before:bg-current text-primary-base mx-0 size-4 before:size-1.5"></div>
+                Отзывы
+              </div>
+              <p className="text-paragraph-md text-text-sub-600 lg:text-center">
+                Почитайте реальные отзывы покупателей о нашей мебели и сервисе.
+              </p>
+              <div className="mt-8 flex justify-start lg:justify-center">
+                <button
+                  onClick={() => setIsReviewModalOpen(true)}
+                  className="inline-flex h-11 items-center justify-center rounded-xl bg-primary-base px-6 text-label-md text-white transition-colors hover:bg-primary-darker focus:outline-none focus:ring-2 focus:ring-primary-base focus:ring-offset-2 shadow-button-primary"
                 >
-                  {s.showAllPrefix} ({reviews.length})
-                </Button.Root>
-              )}
-            </>
-          ) : (
-            <p>{s.emptyText}</p>
-          )}
-        </div>
+                  Оставить отзыв
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {reviews.length > 0 ? (
+          <div className="relative w-full pt-16 lg:pt-0">
+            <button
+              onClick={() => swiperInstance?.slidePrev()}
+              disabled={isBeginning}
+              className="border-stroke-soft-200 group disabled:bg-bg-weak-50 absolute top-0 left-0 flex h-10 w-[calc(50%-6px)] cursor-pointer items-center justify-center rounded-full border bg-white transition-all duration-300 disabled:cursor-not-allowed lg:top-1/2 lg:-left-16 lg:w-10 lg:-translate-y-1/2 z-10 hover:bg-bg-weak-50"
+            >
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="remixicon size-5 transition-all duration-300 text-text-soft-400">
+                <path d="M22.0003 13.0001L22.0004 11.0002L5.82845 11.0002L9.77817 7.05044L8.36396 5.63623L2 12.0002L8.36396 18.3642L9.77817 16.9499L5.8284 13.0002L22.0003 13.0001Z"></path>
+              </svg>
+            </button>
+
+            <Swiper
+              observer={true}
+              observeParents={true}
+              slidesPerView={3}
+              spaceBetween={24}
+              breakpoints={{
+                0: { slidesPerView: 1 },
+                768: { slidesPerView: 2 },
+                1024: { slidesPerView: 3 },
+              }}
+              onSwiper={(swiper) => {
+                setSwiperInstance(swiper);
+                setIsBeginning(swiper.isBeginning);
+                setIsEnd(swiper.isEnd);
+              }}
+              onSlideChange={(swiper) => {
+                setIsBeginning(swiper.isBeginning);
+                setIsEnd(swiper.isEnd);
+              }}
+              className="w-full rounded-t-3xl rounded-b-xl"
+            >
+              {reviews.map((review, i) => {
+                const bgLineClasses = ["bg-success-base", "bg-feature-base", "bg-away-base"];
+                const starClasses = ["text-success-base", "text-feature-base", "text-away-base"];
+
+                const lineBg = bgLineClasses[i % bgLineClasses.length];
+                const starColor = starClasses[i % starClasses.length];
+
+                const isLong = review.comment.length > 120;
+                const shortComment = isLong ? review.comment.slice(0, 120) + "..." : review.comment;
+
+                const dateText = review.dateString
+                  ? review.dateString
+                  : review.timestamp
+                    ? new Date(review.timestamp.seconds * 1000).toLocaleDateString("ru-RU", { day: 'numeric', month: 'long', year: 'numeric' })
+                    : (review.source === 'Yandex' ? '' : s.recentTimeFallback);
+
+                return (
+                  <SwiperSlide key={review.id} className="flex !h-auto">
+                    <div className="border-stroke-soft-200 bg-bg-white-0 shadow-regular-xs flex h-full w-full flex-col justify-between gap-8 rounded-[28px] border p-8 lg:gap-10 xl:p-10">
+                      {dateText ? (
+                        <div className="text-label-sm text-text-soft-400">
+                          {dateText}
+                        </div>
+                      ) : (
+                        <div className="text-label-sm text-text-soft-400 opacity-0 select-none">
+                          Hidden
+                        </div>
+                      )}
+
+                      <div className="flex flex-1 flex-col justify-start gap-6">
+                        <div className={`relative flex items-center gap-4 before:absolute before:top-1/2 before:-left-[33px] xl:before:-left-[41px] before:h-6 before:w-0.5 before:-translate-y-1/2 before:content-[''] before:${lineBg}`}>
+                          <div className={`flex gap-0.5 text-[32px] ${starColor} h-6 w-auto shrink-0 items-center`}>
+                            {"★".repeat(review.rating)}
+                            <span className="text-stroke-soft-200">{"★".repeat(5 - review.rating)}</span>
+                          </div>
+                          <p className="text-label-md text-text-soft-400">
+                            <span className="text-text-sub-600">{review.rating}/5</span> {review.source === 'Yandex' ? 'Яндекс Карты' : ''}
+                          </p>
+                        </div>
+
+                        <h5 className="text-title-h6 lg:text-title-h5 text-text-strong-950">
+                          {shortComment}
+                          {isLong && (
+                            <button
+                              onClick={() => setSelectedReview(review)}
+                              className="text-primary-base ml-2 text-label-md hover:underline cursor-pointer font-normal"
+                            >
+                              читать полностью
+                            </button>
+                          )}
+                        </h5>
+                      </div>
+
+                      <div className="flex flex-col gap-1 mt-auto">
+                        <div className="text-label-md text-text-strong-950">{review.username}</div>
+                        <div className="text-label-md text-text-sub-600/50 opacity-[.4]">
+                          {review.source === 'Yandex' ? "Из Яндекса" : "Покупатель"}
+                        </div>
+                      </div>
+                    </div>
+                  </SwiperSlide>
+                );
+              })}
+            </Swiper>
+
+            <button
+              onClick={() => swiperInstance?.slideNext()}
+              disabled={isEnd}
+              className="border-stroke-soft-200 group disabled:bg-bg-weak-50 absolute top-0 right-0 flex h-10 w-[calc(50%-6px)] cursor-pointer items-center justify-center rounded-full border bg-white transition-all duration-300 disabled:cursor-not-allowed lg:top-1/2 lg:-right-16 lg:w-10 lg:-translate-y-1/2 z-10 hover:bg-bg-weak-50"
+            >
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="remixicon size-5 transition-all duration-300 text-text-sub-600 group-hover:text-text-strong-950">
+                <path d="M1.99974 13.0001L1.9996 11.0002L18.1715 11.0002L14.2218 7.05044L15.636 5.63623L22 12.0002L15.636 18.3642L14.2218 16.9499L18.1716 13.0002L1.99974 13.0001Z"></path>
+              </svg>
+            </button>
+          </div>
+        ) : (
+          <div className="flex w-full items-center justify-center rounded-[28px] border border-stroke-soft-200 bg-bg-white-0 p-10 text-center shadow-regular-xs">
+            <p className="text-paragraph-md text-text-sub-600">
+              {s.emptyText || "Отзывов пока нет. Станьте первым!"}
+            </p>
+          </div>
+        )}
       </div>
+
+      <Modal.Root open={!!selectedReview} onOpenChange={(open) => !open && setSelectedReview(null)}>
+        <Modal.Content className="max-w-[500px]">
+          {selectedReview && (
+            <>
+              <Modal.Header title="Отзыв клиента" />
+              <Modal.Body>
+                <div className="flex flex-col gap-6 pt-2 pb-6">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between">
+                      <strong className="text-title-h6">{selectedReview.username}</strong>
+                      {selectedReview.dateString || (selectedReview.timestamp ? new Date(selectedReview.timestamp.seconds * 1000).toLocaleDateString("ru-RU") : null) ? (
+                        <span className="text-label-sm text-text-soft-400">
+                          {selectedReview.dateString || (selectedReview.timestamp ? new Date(selectedReview.timestamp.seconds * 1000).toLocaleDateString("ru-RU", { day: 'numeric', month: 'long', year: 'numeric' }) : "")}
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="flex gap-0.5 text-[18px] text-primary-base">
+                        {"★".repeat(selectedReview.rating)}
+                        <span className="text-stroke-soft-200">{"★".repeat(5 - selectedReview.rating)}</span>
+                      </div>
+                      <span className="text-label-sm text-text-sub-600 ml-1">{selectedReview.rating}/5</span>
+                    </div>
+                  </div>
+
+                  <p className="text-paragraph-lg text-text-strong-950 leading-relaxed whitespace-pre-wrap">
+                    {selectedReview.comment}
+                  </p>
+                </div>
+              </Modal.Body>
+              <Modal.Footer>
+                <div className="text-label-sm text-text-soft-400 w-full">
+                  {selectedReview.source === 'Yandex' ? "Источник: Яндекс Карты" : "Оставлен на сайте"}
+                </div>
+              </Modal.Footer>
+            </>
+          )}
+        </Modal.Content>
+      </Modal.Root>
+
+      <ReviewFormModal
+        isOpen={isReviewModalOpen}
+        onClose={() => setIsReviewModalOpen(false)}
+        onSuccess={() => toast.success("Спасибо! Ваш отзыв отправлен и появится после проверки модератором.")}
+      />
     </div>
   );
 }

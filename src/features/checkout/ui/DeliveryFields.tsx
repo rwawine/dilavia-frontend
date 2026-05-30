@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { Input, Tabs } from "@/shared/ui";
+import { Input, SegmentedControl } from "@/shared/ui";
 import styles from "./checkout.module.css";
 import { useDeliveryMethods } from "@/app/providers/CheckoutSettingsProvider";
 
@@ -31,42 +31,29 @@ export function DeliveryFields({
         <>
             <div className={styles.field}>
                 <label className={styles.labelOutside}>Способ доставки</label>
-                <Tabs
-                    tabs={tabs}
-                    activeTab={delivery}
-                    onTabChange={onDeliveryChange}
-                    variant="default"
-                    fullWidth
-                    renderContent={false}
-                />
+                <SegmentedControl.Root value={delivery} onValueChange={onDeliveryChange} className="w-full">
+                    <SegmentedControl.List>
+                        {tabs.map((tab) => (
+                            <SegmentedControl.Trigger key={tab.id} value={tab.id}>
+                                {tab.label}
+                            </SegmentedControl.Trigger>
+                        ))}
+                    </SegmentedControl.List>
+                </SegmentedControl.Root>
             </div>
 
             {delivery === "courier" && (
-                <div className={styles.field}>
-                    <label htmlFor="address" className={styles.labelOutside}>
-                        Адрес <span aria-hidden="true">*</span>
-                    </label>
-                    <Input.Root hasError={!!error}>
-                        <Input.Wrapper>
-                            <Input.Input
-                                id="address"
-                                name="address"
-                                value={address}
-                                onChange={(e) => onAddressChange(e.target.value)}
-                                disabled={loading}
-                                required
-                                autoComplete="address"
-                                aria-invalid={!!error}
-                                aria-describedby={error ? "address-error" : undefined}
-                            />
-                        </Input.Wrapper>
-                    </Input.Root>
-                    {error && (
-                        <span id="address-error" role="alert" className={styles.error}>
-                            {error}
-                        </span>
-                    )}
-                </div>
+                <Input
+                    id="address"
+                    name="address"
+                    label="Адрес"
+                    required
+                    value={address}
+                    onChange={(e) => onAddressChange(e.target.value)}
+                    disabled={loading}
+                    autoComplete="address"
+                    error={error}
+                />
             )}
 
             {activeDescription ? (

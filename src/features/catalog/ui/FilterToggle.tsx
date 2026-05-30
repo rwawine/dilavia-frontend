@@ -39,9 +39,9 @@ export function FilterToggle({
         Фильтры
       </Button.Root>
       {activeFiltersCount > 0 && (
-        <Badge variant="destructive" className={styles.filterBadge}>
+        <Badge.Root variant="filled" color="red" className={styles.filterBadge}>
           {activeFiltersCount}
-        </Badge>
+        </Badge.Root>
       )}
     </div>
   );

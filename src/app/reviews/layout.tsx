@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { generatePageMetadata } from "@/lib/metadata";
+import { JsonLd } from "@/shared/seo/JsonLd";
 
 export const metadata: Metadata = generatePageMetadata(
   {
@@ -35,15 +36,6 @@ export default async function ReviewsLayout({
       },
     ],
   };
-  // ItemList отзывов (пока без реальных отзывов)
-  const reviewsItemListSchema = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "Отзывы клиентов",
-    description: "Коллекция отзывов клиентов о мебели от Dilavia",
-    numberOfItems: 50,
-    itemListElement: [],
-  };
   // WebPage schema
   const structuredData = {
     "@context": "https://schema.org",
@@ -55,20 +47,8 @@ export default async function ReviewsLayout({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(reviewsItemListSchema),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+      <JsonLd data={breadcrumbSchema} />
+      <JsonLd data={structuredData} />
       {children}
     </>
   );

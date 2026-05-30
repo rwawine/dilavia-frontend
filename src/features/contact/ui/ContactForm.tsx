@@ -307,86 +307,48 @@ export function ContactForm({
       )}
 
       <form onSubmit={handleSubmit} className={styles.form}>
-        <div className={styles.field}>
-          <label htmlFor="name" className={styles.label}>
-            {s.nameLabel} <span aria-hidden="true">*</span>
-          </label>
-          <Input.Root hasError={!!(touched.name && errors.name)}>
-            <Input.Wrapper>
-              <Input.Input
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={(e) => handleFieldChange("name")(e.target.value)}
-                disabled={isSubmitting}
-                required
-                aria-invalid={!!(touched.name && errors.name)}
-              />
-            </Input.Wrapper>
-          </Input.Root>
-          {touched.name && errors.name && (
-            <span role="alert" className={styles.errorMessage}>
-              {errors.name}
-            </span>
-          )}
-        </div>
+        <Input
+          id="name"
+          name="name"
+          label={s.nameLabel}
+          required
+          value={formData.name}
+          onChange={(e) => handleFieldChange("name")(e.target.value)}
+          disabled={isSubmitting}
+          error={touched.name ? errors.name : undefined}
+        />
 
-        <div className={styles.field}>
-          <label htmlFor="email" className={styles.label}>
-            {s.emailLabel} <span aria-hidden="true">*</span>
-          </label>
-          <Input.Root hasError={!!(touched.email && errors.email)}>
-            <Input.Wrapper>
-              <Input.Input
-                id="email"
-                name="email"
-                type="email"
-                value={formData.email}
-                onChange={(e) => handleFieldChange("email")(e.target.value)}
-                disabled={isSubmitting}
-                required
-                aria-invalid={!!(touched.email && errors.email)}
-              />
-            </Input.Wrapper>
-          </Input.Root>
-          {touched.email && errors.email && (
-            <span role="alert" className={styles.errorMessage}>
-              {errors.email}
-            </span>
-          )}
-        </div>
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          label={s.emailLabel}
+          required
+          value={formData.email}
+          onChange={(e) => handleFieldChange("email")(e.target.value)}
+          disabled={isSubmitting}
+          error={touched.email ? errors.email : undefined}
+        />
 
         {showPhone && (
-          <div className={styles.field}>
-            <label htmlFor="phone" className={styles.label}>
-              {s.phoneLabel} <span aria-hidden="true">*</span>
-            </label>
-            <Input.Root hasError={!!(touched.phone && errors.phone)}>
-              <Input.Wrapper>
-                <Input.Input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  value={formData.phone || ""}
-                  onChange={(e) => handleFieldChange("phone")(e.target.value)}
-                  disabled={isSubmitting}
-                  required
-                  aria-invalid={!!(touched.phone && errors.phone)}
-                />
-              </Input.Wrapper>
-            </Input.Root>
-            {touched.phone && errors.phone && (
-              <span role="alert" className={styles.errorMessage}>
-                {errors.phone}
-              </span>
-            )}
-          </div>
+          <Input
+            id="phone"
+            name="phone"
+            type="tel"
+            label={s.phoneLabel}
+            required
+            value={formData.phone || ""}
+            onChange={(e) => handleFieldChange("phone")(e.target.value)}
+            disabled={isSubmitting}
+            error={touched.phone ? errors.phone : undefined}
+          />
         )}
 
         {showTopic && (
           <Select
             id="topic"
             label={s.topicLabel}
+            options={resolvedDropdown}
             value={formData.topic || ""}
             onChange={(value) => {
               setFormData((prev) => ({ ...prev, topic: value }));
@@ -398,10 +360,9 @@ export function ContactForm({
                 }));
               }
             }}
-            options={resolvedDropdown}
+            disabled={isSubmitting}
             placeholder={s.topicPlaceholder}
             error={touched.topic ? errors.topic : undefined}
-            disabled={isSubmitting}
           />
         )}
 

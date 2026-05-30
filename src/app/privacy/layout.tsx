@@ -3,6 +3,7 @@
  * Title/description — в page.tsx через generateMetadata из CMS.
  */
 import { APP_CONFIG } from "@/config/app.config";
+import { JsonLd } from "@/shared/seo/JsonLd";
 
 export default function PrivacyLayout({
   children,
@@ -26,10 +27,7 @@ export default function PrivacyLayout({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+      <JsonLd data={structuredData} />
       {children}
     </>
   );

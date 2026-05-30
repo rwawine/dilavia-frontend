@@ -27,12 +27,10 @@ export const CartSummary = ({
   totalPrice,
   discount,
   promo,
-  showPromoInput,
   promoApplied,
   promoError,
   loading,
   onSetPromo,
-  onTogglePromoInput,
   onApplyPromo,
   onCancelPromo,
   onCheckout,
@@ -79,32 +77,18 @@ export const CartSummary = ({
         )}
         <div className={styles.cartDivider}></div>
         <div className={styles.cartPromoBlock}>
-          <Button.Root
-            onClick={onTogglePromoInput}
-            type="button"
-            variant="neutral"
-            mode="ghost"
-            className="w-full"
-          >
-            {s.promoToggleLabel}
-          </Button.Root>
-          {showPromoInput && (
-            <>
               <div className={styles.cartPromoInputRow}>
-                <Input.Root hasError={!!promoError} className={styles.cartPromoInput}>
-                  <Input.Wrapper>
-                    <Input.Input
-                      id="promo-code"
-                      name="promo-code"
-                      placeholder={s.promoInputPlaceholder}
-                      aria-label={s.promoInputLabel}
-                      value={promo}
-                      onChange={(e) => onSetPromo(e.target.value)}
-                      disabled={promoApplied}
-                      aria-invalid={!!promoError}
-                    />
-                  </Input.Wrapper>
-                </Input.Root>
+                <Input
+                  id="promo-code"
+                  name="promo-code"
+                  placeholder={s.promoInputPlaceholder}
+                  aria-label={s.promoInputLabel}
+                  value={promo}
+                  onChange={(e) => onSetPromo(e.target.value)}
+                  disabled={promoApplied}
+                  error={promoError}
+                  className={styles.cartPromoInput}
+                />
                 {promoApplied ? (
                   <Button.Root variant="error" onClick={onCancelPromo} className="!h-12">
                     {s.promoCancelButton}
@@ -121,8 +105,6 @@ export const CartSummary = ({
                   </Button.Root>
                 )}
               </div>
-            </>
-          )}
           {promoApplied && (
             <div className={styles.cartPromoSuccess}>{s.promoSuccessText}</div>
           )}

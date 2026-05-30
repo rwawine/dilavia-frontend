@@ -425,25 +425,18 @@
 }
 
 .cartRemoveBtn {
-  background: none;
-  border: none;
-  color: #888;
-  font-size: 1rem;
-  cursor: pointer;
+  font-size: 0.9rem;
+  height: 44px;
+  padding: 0 16px;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 0;
-  transition: color 0.2s;
-}
-
-.cartRemoveBtn:hover {
-  color: #ff6b6b;
+  justify-content: center;
+  border-radius: 8px;
 }
 
 .cartRemoveIcon {
   font-size: 1.3em;
-  margin-left: 2px;
+  margin-left: 6px;
 }
 
 .cartProductPriceRow {
@@ -707,23 +700,7 @@
     width: auto;
   }
 
-  .cartRemoveBtn {
-    margin: 0;
-    padding: 8px 12px;
-    background-color: #fef2f2;
-    border-radius: 8px;
-    color: #d32f2f;
-    font-size: 0.9rem;
-    height: 44px;
-  }
 
-  .cartRemoveBtn:hover {
-    background-color: #fee2e2;
-  }
-
-  .cartRemoveIcon {
-    margin-left: 6px;
-  }
 }
 
 .clearCartBtn {

@@ -290,6 +290,10 @@
     position: relative;
 }
 
+.header__info_phone .expander {
+    margin-top: 0;
+}
+
 .header__info_phone .icon {
     color: var(--black-50);
     margin-right: 8px;

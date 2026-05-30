@@ -60,6 +60,7 @@ export const productSchema = z.object({
         metaRobots: z.string().nullable().optional(),
         preventIndexing: z.boolean().nullable().optional(),
         shareImage: z.object({ url: z.string() }).nullable().optional(),
+        structuredDataJson: z.record(z.string(), z.unknown()).nullable().optional(),
     }).nullable().optional(),
     category: z.object({
         code: z.string(),

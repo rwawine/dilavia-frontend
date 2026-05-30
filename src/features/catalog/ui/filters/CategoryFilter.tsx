@@ -1,5 +1,5 @@
 import React from "react";
-import { Checkbox } from "@/shared/ui/Checkbox/Checkbox";
+import { Checkbox } from "@/shared/ui";
 import styles from "../CatalogFilters.module.css";
 
 interface CategoryData {

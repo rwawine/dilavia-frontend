@@ -1,8 +1,13 @@
 import { BlogPost } from "../model/types";
 
+/** Минимальная форма медиа Strapi, нужная для выбора оптимального URL. */
+interface MediaLike {
+  url?: string | null;
+  formats?: Record<string, { url?: string | null } | undefined> | null;
+}
+
 export function getPostThumbnail(post: BlogPost): string | null {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const getOptimizedUrl = (image: any): string | null => {
+  const getOptimizedUrl = (image: MediaLike | null | undefined): string | null => {
     if (!image) return null;
     return (
       image.formats?.medium?.url ||

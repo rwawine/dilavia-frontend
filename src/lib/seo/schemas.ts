@@ -51,7 +51,7 @@ export function generateProductStructuredData(
 
   const hasReviews = !!reviewSummary && reviewSummary.reviewCount > 0;
 
-  return {
+  const base: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
     name,
@@ -178,6 +178,14 @@ export function generateProductStructuredData(
         }
       : {}),
   };
+
+  // Ручное переопределение/дополнение из CMS (shared.seo.structuredDataJson).
+  // Shallow merge: ключи верхнего уровня из админки перекрывают авторазметку.
+  // Пусто → возвращаем авторазметку как есть. Источник истины — поле в CMS.
+  const override = product.seo?.structuredDataJson;
+  return override && typeof override === "object"
+    ? { ...base, ...override }
+    : base;
 }
 
 /**

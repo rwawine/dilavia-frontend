@@ -40,6 +40,12 @@ export async function submitContactMessage(
     );
   } catch (err) {
     if (err instanceof StrapiError) {
+      if (err.status === 429) {
+        return {
+          ok: false,
+          message: "Слишком много попыток. Подождите минуту и попробуйте снова.",
+        };
+      }
       const details = err.details as { message?: string } | undefined;
       return {
         ok: false,

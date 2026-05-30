@@ -1,9 +1,11 @@
 "use client";
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import { ProductCard } from "@/entities/product";
 import { Product } from "@/entities/product";
 import styles from "./PopularProduct.module.css";
 import { usePopularProductStrings } from "@/app/providers/UiStringsProvider";
+import { Button } from "@/shared/ui";
+import dynamic from "next/dynamic";
 
 interface PopularProductSliderSSRProps {
   products: Product[];
@@ -13,8 +15,8 @@ interface PopularProductSliderSSRProps {
   priority?: boolean;
 }
 
-// Lazy-loaded Swiper component
-const LazySwiper = React.lazy(() => import("./PopularProductSwiperCore"));
+// Lazy-loaded Swiper component (disabling SSR to prevent hydration issues)
+const LazySwiper = dynamic(() => import("./PopularProductSwiperCore"), { ssr: false });
 
 export default function PopularProductSliderSSR({
   products,
@@ -26,9 +28,13 @@ export default function PopularProductSliderSSR({
   const s = usePopularProductStrings();
   const containerRef = useRef<HTMLDivElement>(null);
   const [shouldLoadSwiper, setShouldLoadSwiper] = useState(false);
-  const [isBeginning, setIsBeginning] = useState(true);
-  const [isEnd, setIsEnd] = useState(false);
+  const prevBtnRef = useRef<HTMLButtonElement>(null);
+  const nextBtnRef = useRef<HTMLButtonElement>(null);
   const TitleTag = titleTag;
+
+  // Store a reference to Swiper's slideNext/slidePrev via a mutable ref
+  // that gets set by the child SwiperCore component on mount.
+  const swiperRef = useRef<{ slideNext(): void; slidePrev(): void } | null>(null);
 
   // Use Intersection Observer to lazy load Swiper when component is near viewport
   useEffect(() => {
@@ -42,7 +48,7 @@ export default function PopularProductSliderSSR({
         }
       },
       {
-        rootMargin: "200px", // Start loading 200px before entering viewport
+        rootMargin: "200px",
         threshold: 0,
       },
     );
@@ -50,6 +56,41 @@ export default function PopularProductSliderSSR({
     observer.observe(containerRef.current);
 
     return () => observer.disconnect();
+  }, []);
+
+  const handleSwiperReady = useCallback((api: { slideNext(): void; slidePrev(): void }) => {
+    swiperRef.current = api;
+  }, []);
+
+  useEffect(() => {
+    const prevBtn = prevBtnRef.current;
+    const nextBtn = nextBtnRef.current;
+
+    const handlePrev = () => {
+      swiperRef.current?.slidePrev();
+    };
+    const handleNext = () => {
+      swiperRef.current?.slideNext();
+    };
+
+    if (prevBtn) prevBtn.addEventListener('click', handlePrev);
+    if (nextBtn) nextBtn.addEventListener('click', handleNext);
+
+    return () => {
+      if (prevBtn) prevBtn.removeEventListener('click', handlePrev);
+      if (nextBtn) nextBtn.removeEventListener('click', handleNext);
+    };
+  }, []);
+
+  const handleNavigationUpdate = useCallback((beginning: boolean, end: boolean) => {
+    if (prevBtnRef.current) {
+      prevBtnRef.current.disabled = beginning;
+      prevBtnRef.current.setAttribute("aria-disabled", String(beginning));
+    }
+    if (nextBtnRef.current) {
+      nextBtnRef.current.disabled = end;
+      nextBtnRef.current.setAttribute("aria-disabled", String(end));
+    }
   }, []);
 
   // Fallback grid for SSR and before Swiper loads
@@ -81,11 +122,13 @@ export default function PopularProductSliderSSR({
           </div>
         </div>
         <div className={styles.arrowGroup}>
-          <button
-            className={`${styles.arrowBtn} ${styles.arrowBtnInline} ${styles.left} popular-swiper-prev`}
+          <Button.Root
+            ref={prevBtnRef}
+            className={`${styles.arrowBtn} ${styles.arrowBtnInline} ${styles.left}`}
             aria-label={s.prevLabel}
-            disabled={isBeginning}
-            aria-disabled={isBeginning}
+            disabled={true}
+            aria-disabled={true}
+            size="none"
             suppressHydrationWarning
           >
             <svg
@@ -100,12 +143,14 @@ export default function PopularProductSliderSSR({
             >
               <path d="m15 18-6-6 6-6" />
             </svg>
-          </button>
-          <button
-            className={`${styles.arrowBtn} ${styles.arrowBtnInline} ${styles.right} popular-swiper-next`}
+          </Button.Root>
+          <Button.Root
+            ref={nextBtnRef}
+            className={`${styles.arrowBtn} ${styles.arrowBtnInline} ${styles.right}`}
             aria-label={s.nextLabel}
-            disabled={isEnd}
-            aria-disabled={isEnd}
+            disabled={false}
+            aria-disabled={false}
+            size="none"
             suppressHydrationWarning
           >
             <svg
@@ -120,21 +165,17 @@ export default function PopularProductSliderSSR({
             >
               <path d="m9 18 6-6-6-6" />
             </svg>
-          </button>
+          </Button.Root>
         </div>
       </div>
 
       {shouldLoadSwiper ? (
-        <React.Suspense fallback={<FallbackGrid />}>
-          <LazySwiper
-            products={products}
-            priority={priority}
-            onNavigationUpdate={(beginning: boolean, end: boolean) => {
-              setIsBeginning(beginning);
-              setIsEnd(end);
-            }}
-          />
-        </React.Suspense>
+        <LazySwiper
+          products={products}
+          priority={priority}
+          onSwiperReady={handleSwiperReady}
+          onNavigationUpdate={handleNavigationUpdate}
+        />
       ) : (
         <FallbackGrid />
       )}

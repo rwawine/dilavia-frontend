@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import styles from "./checkout.module.css";
+import { Button } from "@/shared/ui";
 
 interface CheckoutStatusProps {
     type: "success" | "error" | null;
@@ -15,8 +16,10 @@ export function CheckoutStatus({ type, message, onRetry }: CheckoutStatusProps) 
         <div className={`${styles.submitStatus} ${styles[type]} `}>
             <span>{message}</span>
             {type === "error" && (
-                <button
+                <Button.Root
                     type="button"
+                    variant="neutral"
+                    mode="stroke"
                     className={styles.retryButton}
                     onClick={(e) => {
                         e.preventDefault();
@@ -24,7 +27,7 @@ export function CheckoutStatus({ type, message, onRetry }: CheckoutStatusProps) 
                     }}
                 >
                     Повторить
-                </button>
+                </Button.Root>
             )}
         </div>
     );

@@ -1,12 +1,20 @@
 "use client";
 
-export { Input } from "./Input";
-export * from "./Select/Select";
+export { InputBase } from "./Input";
+import { InputWrapper } from "./Input/InputWrapper";
+import { Root as InputRoot, Wrapper as InputWrapperPart, Input as InputEl, Icon as InputIcon, Affix as InputAffix, InlineAffix as InputInlineAffix } from "./Input/Input";
+export const Input = Object.assign(InputWrapper, { Root: InputRoot, Wrapper: InputWrapperPart, Input: InputEl, Icon: InputIcon, Affix: InputAffix, InlineAffix: InputInlineAffix });
+
+import { Root as SelectRoot, Content as SelectContent, Group as SelectGroup, GroupLabel as SelectGroupLabel, Item as SelectItem, ItemIcon as SelectItemIcon, Separator as SelectSeparator, Trigger as SelectTrigger, TriggerIcon as SelectTriggerIcon, Value as SelectValue } from "./Select/Select";
+import { SelectWrapper } from "./Select/SelectWrapper";
+export const SelectBase = { Root: SelectRoot, Content: SelectContent, Group: SelectGroup, GroupLabel: SelectGroupLabel, Item: SelectItem, ItemIcon: SelectItemIcon, Separator: SelectSeparator, Trigger: SelectTrigger, TriggerIcon: SelectTriggerIcon, Value: SelectValue };
+export const Select = Object.assign(SelectWrapper, SelectBase);
 export * from "./Button";
-export * from "./Dropdown/Dropdown";
+export * from "./Dropdown";
 export * from "./MultiSelect/MultiSelect";
 export * from "./Alert/Alert";
-export * from "./Badge/Badge";
+import { Root as BadgeRoot, Icon as BadgeIcon, Dot as BadgeDot } from "./Badge/Badge";
+export const Badge = { Root: BadgeRoot, Icon: BadgeIcon, Dot: BadgeDot };
 export * from "./Toggle/Toggle";
 export * from "./Tooltip/Tooltip";
 export * from "./AlertDialog/AlertDialog";
@@ -15,11 +23,11 @@ export * from "./Tabs/Tabs";
 export * from "./Toast/Toast";
 export * from "./OptimizedImage/OptimizedImage";
 export * from "./Checkbox/Checkbox";
-export * from "./Textarea/Textarea";
+export { TextareaWrapper as Textarea } from "./Input/TextareaWrapper";
 export * from "./Skeleton/Skeleton";
 export * from "./Slider";
 import { Root as BreadcrumbRoot, Item as BreadcrumbItem, Icon as BreadcrumbIcon, ArrowIcon as BreadcrumbArrowIcon } from "./Breadcrumbs/Breadcrumb";
 export const Breadcrumb = { Root: BreadcrumbRoot, Item: BreadcrumbItem, Icon: BreadcrumbIcon, ArrowIcon: BreadcrumbArrowIcon };
 import { Root, Content, Header, Title, Body, Footer, Trigger, Close } from "./Drawer/Drawer";
 export const Drawer = { Root, Content, Header, Title, Body, Footer, Trigger, Close };
-
+export * from "./SegmentedControl";

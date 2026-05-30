@@ -6,7 +6,9 @@
 
 import { post, StrapiError } from "@/lib/strapi/client";
 
-export type PromoDiscountType = "percentage" | "fixed" | "free_shipping";
+// Значения соответствуют контракту Strapi `POST /promocodes/validate` (§6.4):
+// discountType ∈ "percent" | "fixed" | "free_shipping".
+export type PromoDiscountType = "percent" | "fixed" | "free_shipping";
 
 export interface PromoValidateInputItem {
   slug?: string;
@@ -43,6 +45,7 @@ export type PromoValidateFailure = {
     | "EXPIRED"
     | "LIMIT_REACHED"
     | "MIN_NOT_REACHED"
+    | "RATE_LIMITED"
     | "NETWORK";
   message: string;
   minOrderAmount?: number;
@@ -59,6 +62,14 @@ export async function validatePromocode(
       input,
     );
   } catch (err) {
+    // 429 — превышен per-IP лимит на /promocodes/validate (§0, §6).
+    if (err instanceof StrapiError && err.status === 429) {
+      return {
+        ok: false,
+        reason: "RATE_LIMITED",
+        message: "Слишком много проверок промокода. Подождите минуту.",
+      };
+    }
     // Strapi возвращает 400 с телом ошибки — отдадим его, если есть.
     if (err instanceof StrapiError && err.details) {
       const d = err.details as Partial<PromoValidateFailure>;

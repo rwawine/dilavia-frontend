@@ -1,10 +1,8 @@
 "use client";
 import React, { useRef } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
 import "swiper/css";
-import "swiper/css/navigation";
 import { ProductCard } from "@/entities/product";
 import { Product } from "@/entities/product";
 import styles from "./PopularProduct.module.css";
@@ -12,32 +10,46 @@ import styles from "./PopularProduct.module.css";
 interface PopularProductSwiperCoreProps {
   products: Product[];
   priority?: boolean;
+  onSwiperReady?: (api: { slideNext(): void; slidePrev(): void }) => void;
   onNavigationUpdate?: (isBeginning: boolean, isEnd: boolean) => void;
 }
 
-function PopularProductSwiperCore({
+function PopularProductSwiperCoreBase({
   products,
   priority,
+  onSwiperReady,
   onNavigationUpdate,
 }: PopularProductSwiperCoreProps) {
   const swiperRef = useRef<SwiperType | null>(null);
 
   const handleSwiper = (swiper: SwiperType) => {
     swiperRef.current = swiper;
+
+    // Report navigation state
     onNavigationUpdate?.(swiper.isBeginning, swiper.isEnd);
 
+    // Expose the swiper instance to the parent for programmatic control
+    onSwiperReady?.({
+      slideNext: () => swiper.slideNext(),
+      slidePrev: () => swiper.slidePrev(),
+    });
+
     swiper.on("slideChange", () => {
+      onNavigationUpdate?.(swiper.isBeginning, swiper.isEnd);
+    });
+    swiper.on("reachBeginning", () => {
+      onNavigationUpdate?.(true, swiper.isEnd);
+    });
+    swiper.on("reachEnd", () => {
+      onNavigationUpdate?.(swiper.isBeginning, true);
+    });
+    swiper.on("fromEdge", () => {
       onNavigationUpdate?.(swiper.isBeginning, swiper.isEnd);
     });
   };
 
   return (
     <Swiper
-      modules={[Navigation]}
-      navigation={{
-        nextEl: ".popular-swiper-next",
-        prevEl: ".popular-swiper-prev",
-      }}
       slidesPerView={4}
       spaceBetween={24}
       breakpoints={{
@@ -67,5 +79,5 @@ function PopularProductSwiperCore({
   );
 }
 
-export { PopularProductSwiperCore };
+export const PopularProductSwiperCore = React.memo(PopularProductSwiperCoreBase);
 export default PopularProductSwiperCore;

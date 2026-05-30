@@ -2,6 +2,8 @@ import React from "react";
 import styles from "./Delivery.module.css";
 import * as Accordion from "@/shared/ui/Accordion";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { DeliverySection } from "./components/DeliverySection";
+import { PaymentSection } from "./components/PaymentSection";
 
 import { seoFromCms } from "@/shared/lib/seo/fromCms";
 import { FAQSchema } from "@/shared/seo/FAQSchema";
@@ -86,56 +88,22 @@ export default async function DeliveryPage() {
         title={title}
       />
 
-      {deliveryBlock ? (
-        <section className={styles.contentSection}>
-          <h2 className={styles.sectionTitle}>
-            {deliveryBlock.heading ?? "Доставка"}
-          </h2>
-          {deliveryBlock.intro ? (
-            <p className={styles.subTitle}>{blocksToPlainText(deliveryBlock.intro)}</p>
-          ) : null}
-          {deliveryBlock.methods?.map((m, i) => (
-            <div key={i} className={styles.infoBlock}>
-              <h3 className={styles.listTitle}>{m.name}</h3>
-              {m.region ? <p>{m.region}</p> : null}
-              {m.price ? <p><strong>{m.price}</strong></p> : null}
-              {m.term ? <p>{m.term}</p> : null}
-              {m.description ? <p>{blocksToPlainText(m.description)}</p> : null}
-            </div>
-          ))}
-        </section>
-      ) : null}
+      {deliveryBlock ? <DeliverySection block={deliveryBlock} /> : null}
 
-      {paymentBlock ? (
-        <section className={styles.contentSection}>
-          <h2 className={styles.sectionTitle}>
-            {paymentBlock.heading ?? "Оплата"}
-          </h2>
-          {paymentBlock.intro ? (
-            <p className={styles.subTitle}>{blocksToPlainText(paymentBlock.intro)}</p>
-          ) : null}
-          {paymentBlock.methods?.map((m, i) => {
-            const banks = Array.isArray(m.partnerBanks)
-              ? (m.partnerBanks as unknown[])
-                  .map((b) => (typeof b === "string" ? b : (b as { name?: string })?.name))
-                  .filter(Boolean)
-                  .join(", ")
-              : "";
-            return (
-              <div key={i} className={styles.infoBlock}>
-                <h3 className={styles.listTitle}>{m.name}</h3>
-                {m.description ? <p>{blocksToPlainText(m.description)}</p> : null}
-                {banks ? <p>{banks}</p> : null}
-              </div>
-            );
-          })}
-        </section>
-      ) : null}
+      {paymentBlock ? <PaymentSection block={paymentBlock} /> : null}
 
-      <h2 className={styles.sectionTitle}>Часто задаваемые вопросы</h2>
+      <div className="flex flex-col mt-16 mb-6">
+        <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap px-2 text-label-sm text-text-sub-600 shadow-custom-input-2 bg-bg-white-0 mb-3 h-7 w-fit rounded-[9px] pr-2.5 pl-1.75 capitalize has-[>.dot]:gap-1 lg:mx-auto">
+          <div className="dot flex items-center justify-center before:rounded-full before:bg-current text-primary-base mx-0 size-4 before:size-1.5"></div>
+          FAQ
+        </div>
+        <h2 className="text-paragraph-md text-text-sub-600 lg:text-center max-w-2xl lg:mx-auto">
+          Ответы на самые популярные вопросы <span className="text-label-md text-text-sub-600 lg:flex lg:justify-center">о нашей мебели, оплате и доставке.</span>
+        </h2>
+      </div>
 
-      <div>
-        <Accordion.Root type="single" collapsible>
+      <div className="w-full max-w-4xl mx-auto">
+        <Accordion.Root type="single" collapsible className="flex flex-col gap-3">
           {faqItems.map((item, index) => (
             <Accordion.Item key={index} value={`item-${index}`}>
               <Accordion.Header>

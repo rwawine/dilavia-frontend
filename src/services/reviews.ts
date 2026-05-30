@@ -7,7 +7,7 @@
  *  - submitReview()       — POST /reviews/submit; отзыв уходит на модерацию.
  */
 
-import { get, getList, post } from "@/lib/strapi/client";
+import { get, getList, post, StrapiError } from "@/lib/strapi/client";
 import { REVALIDATE } from "@/shared/config/revalidate";
 
 /** Форма отзыва, совместимая с существующими UI-компонентами. */
@@ -55,7 +55,7 @@ export async function getApprovedReviews(limit = 50): Promise<ReviewItem[]> {
 
 /**
  * Агрегат отзывов товара для schema.org Product (aggregateRating + review[]).
- * Источник — Strapi endpoint GET /reviews/summary?productSlug=...:
+ * Источник — Strapi endpoint GET /reviews-summary?productSlug=...:
  * считает СРЕДНИЙ рейтинг и количество ТОЛЬКО по approved-отзывам и отдаёт
  * несколько примеров без PII (только authorName/rating/comment/date).
  */
@@ -139,7 +139,17 @@ export async function submitReview(
       input,
     );
     return { ok: res.ok, message: res.message ?? "Отзыв отправлен на модерацию." };
-  } catch {
+  } catch (err) {
+    if (err instanceof StrapiError && err.status === 429) {
+      return {
+        ok: false,
+        message: "Слишком много отзывов подряд. Подождите минуту и попробуйте снова.",
+      };
+    }
+    if (err instanceof StrapiError) {
+      const details = err.details as { message?: string } | undefined;
+      if (details?.message) return { ok: false, message: details.message };
+    }
     return { ok: false, message: "Не удалось отправить отзыв. Попробуйте позже." };
   }
 }

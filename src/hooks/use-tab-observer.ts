@@ -1,53 +1,72 @@
-// AlignUI useTabObserver v0.0.0
+import { useState, useRef, useEffect } from 'react';
 
-import * as React from 'react';
+export function useTabObserver({
+  onActiveTabChange,
+}: {
+  onActiveTabChange: (list: HTMLElement, activeTab: HTMLElement) => void;
+}) {
+  const [mounted, setMounted] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const callbackRef = useRef(onActiveTabChange);
 
-interface TabObserverOptions {
-  onActiveTabChange?: (index: number, element: HTMLElement) => void;
-}
-
-export function useTabObserver({ onActiveTabChange }: TabObserverOptions = {}) {
-  const [mounted, setMounted] = React.useState(false);
-  const listRef = React.useRef<HTMLDivElement>(null);
-  const onActiveTabChangeRef = React.useRef(onActiveTabChange);
-
-  React.useEffect(() => {
-    onActiveTabChangeRef.current = onActiveTabChange;
+  // Keep callback ref updated
+  useEffect(() => {
+    callbackRef.current = onActiveTabChange;
   }, [onActiveTabChange]);
 
-  const handleUpdate = React.useCallback(() => {
-    if (listRef.current) {
-      const tabs = listRef.current.querySelectorAll('[role="tab"]');
-      tabs.forEach((el, i) => {
-        if (el.getAttribute('data-state') === 'active') {
-          onActiveTabChangeRef.current?.(i, el as HTMLElement);
-        }
-      });
-    }
+  useEffect(() => {
+    setMounted(true);
   }, []);
 
-  React.useEffect(() => {
-    setMounted(true);
+  useEffect(() => {
+    if (!mounted || !listRef.current) return;
 
-    const resizeObserver = new ResizeObserver(handleUpdate);
-    const mutationObserver = new MutationObserver(handleUpdate);
+    const list = listRef.current;
+    
+    const updatePosition = () => {
+      const activeTab = list.querySelector('[data-state="active"]') as HTMLElement;
+      if (activeTab && callbackRef.current) {
+        callbackRef.current(list, activeTab);
+      }
+    };
 
-    if (listRef.current) {
-      resizeObserver.observe(listRef.current);
-      mutationObserver.observe(listRef.current, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-      });
-    }
+    // Initial call
+    updatePosition();
 
-    handleUpdate();
+    // Observe changes to the 'data-state' attribute on children
+    const observer = new MutationObserver((mutations) => {
+      let shouldUpdate = false;
+      for (const mutation of mutations) {
+        if (
+          mutation.type === 'attributes' &&
+          mutation.attributeName === 'data-state'
+        ) {
+          shouldUpdate = true;
+        }
+      }
+      if (shouldUpdate) {
+        updatePosition();
+      }
+    });
+
+    observer.observe(list, {
+      attributes: true,
+      attributeFilter: ['data-state'],
+      subtree: true,
+    });
+
+    // Handle resize
+    const resizeObserver = new ResizeObserver(() => {
+      updatePosition();
+    });
+    
+    resizeObserver.observe(list);
 
     return () => {
+      observer.disconnect();
       resizeObserver.disconnect();
-      mutationObserver.disconnect();
     };
-  }, []);
+  }, [mounted]); // Remove onActiveTabChange from dependencies
 
   return { mounted, listRef };
 }

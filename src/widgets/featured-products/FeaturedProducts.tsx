@@ -5,6 +5,7 @@
  */
 
 import Link from "next/link";
+import Image from "next/image";
 import type { FeaturedProductCard } from "@/services/strapi/types";
 import styles from "./FeaturedProducts.module.css";
 
@@ -42,12 +43,12 @@ export function FeaturedProducts({ products, title = "Хиты категори�
             <li key={p.slug} className={styles.card}>
               <Link href={productHref(p)} className={styles.link}>
                 <span className={styles.imageWrap}>
-                  <img
+                  <Image
                     src={img}
                     alt={p.name}
+                    fill
                     className={styles.image}
-                    loading="lazy"
-                    decoding="async"
+                    sizes="(max-width: 768px) 50vw, 180px"
                   />
                 </span>
                 <span className={styles.name}>{p.name}</span>

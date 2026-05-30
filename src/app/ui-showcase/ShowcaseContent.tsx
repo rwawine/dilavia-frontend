@@ -12,7 +12,7 @@ import {
     useToast,
     Input,
     Select,
-    Tabs,
+    SegmentedControl,
 } from "@/shared/ui";
 import * as Alert from "@/shared/ui/Alert";
 import styles from "./page.module.css";
@@ -173,23 +173,32 @@ export default function ShowcaseContent() {
                     <h2 className={styles.sectionTitle}>Badge</h2>
 
                     <div className={styles.subsection}>
-                        <h3>Variants</h3>
+                        <h3>Variants (Filled)</h3>
                         <div className={styles.demoRow}>
-                            <Badge variant="default">Default</Badge>
-                            <Badge variant="primary">Primary</Badge>
-                            <Badge variant="secondary">Secondary</Badge>
-                            <Badge variant="success">Success</Badge>
-                            <Badge variant="warning">Warning</Badge>
-                            <Badge variant="error">Error</Badge>
+                            <Badge.Root variant="filled" color="gray">Default</Badge.Root>
+                            <Badge.Root variant="filled" color="blue">Blue</Badge.Root>
+                            <Badge.Root variant="filled" color="green">Success</Badge.Root>
+                            <Badge.Root variant="filled" color="orange">Warning</Badge.Root>
+                            <Badge.Root variant="filled" color="red">Error</Badge.Root>
+                            <Badge.Root variant="filled" color="purple">Purple</Badge.Root>
+                        </div>
+                    </div>
+
+                    <div className={styles.subsection}>
+                        <h3>Variants (Light)</h3>
+                        <div className={styles.demoRow}>
+                            <Badge.Root variant="light" color="gray">Default</Badge.Root>
+                            <Badge.Root variant="light" color="blue">Blue</Badge.Root>
+                            <Badge.Root variant="light" color="green">Success</Badge.Root>
+                            <Badge.Root variant="light" color="red">Error</Badge.Root>
                         </div>
                     </div>
 
                     <div className={styles.subsection}>
                         <h3>Sizes</h3>
                         <div className={styles.demoRow}>
-                            <Badge>Small</Badge>
-                            <Badge>Medium</Badge>
-                            <Badge>Large</Badge>
+                            <Badge.Root size="small">Small</Badge.Root>
+                            <Badge.Root size="medium">Medium</Badge.Root>
                         </div>
                     </div>
                 </section>
@@ -259,54 +268,27 @@ export default function ShowcaseContent() {
                 <section className={styles.section}>
                     <h2 className={styles.sectionTitle}>Input</h2>
                     <div className={styles.demoColumn}>
-                        <div className="flex flex-col gap-1.5">
-                            <label htmlFor="demo-input" className="text-label-sm text-text-strong-950">
-                                Email
-                            </label>
-                            <Input.Root>
-                                <Input.Wrapper>
-                                    <Input.Input
-                                        id="demo-input"
-                                        placeholder="example@mail.com"
-                                        value={inputValue}
-                                        onChange={(e) => setInputValue(e.target.value)}
-                                    />
-                                </Input.Wrapper>
-                            </Input.Root>
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                            <label htmlFor="demo-input-error" className="text-label-sm text-text-strong-950">
-                                С ошибкой
-                            </label>
-                            <Input.Root hasError>
-                                <Input.Wrapper>
-                                    <Input.Input
-                                        id="demo-input-error"
-                                        value=""
-                                        onChange={() => { }}
-                                        aria-invalid
-                                    />
-                                </Input.Wrapper>
-                            </Input.Root>
-                            <span role="alert" className="text-paragraph-xs text-error-base">
-                                Это поле обязательно
-                            </span>
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                            <label htmlFor="demo-input-disabled" className="text-label-sm text-text-strong-950">
-                                Disabled
-                            </label>
-                            <Input.Root>
-                                <Input.Wrapper>
-                                    <Input.Input
-                                        id="demo-input-disabled"
-                                        value="Недоступно"
-                                        onChange={() => { }}
-                                        disabled
-                                    />
-                                </Input.Wrapper>
-                            </Input.Root>
-                        </div>
+                        <Input
+                            id="demo-input"
+                            label="Email"
+                            placeholder="example@mail.com"
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
+                        />
+                        <Input
+                            id="demo-input-error"
+                            label="С ошибкой"
+                            value=""
+                            onChange={() => { }}
+                            error="Это поле обязательно"
+                        />
+                        <Input
+                            id="demo-input-disabled"
+                            label="Disabled"
+                            value="Недоступно"
+                            onChange={() => { }}
+                            disabled
+                        />
                     </div>
                 </section>
 
@@ -332,19 +314,24 @@ export default function ShowcaseContent() {
                 {/* Tabs */}
                 <section className={styles.section}>
                     <h2 className={styles.sectionTitle}>Tabs</h2>
-                    <Tabs
-                        tabs={[
-                            { id: "tab1", label: "Вкладка 1" },
-                            { id: "tab2", label: "Вкладка 2" },
-                            { id: "tab3", label: "Вкладка 3" },
-                        ]}
-                        activeTab={activeTab}
-                        onTabChange={setActiveTab}
-                    >
-                        {activeTab === "tab1" && <p>Содержимое первой вкладки</p>}
-                        {activeTab === "tab2" && <p>Содержимое второй вкладки</p>}
-                        {activeTab === "tab3" && <p>Содержимое третьей вкладки</p>}
-                    </Tabs>
+                    <SegmentedControl.Root value={activeTab} onValueChange={setActiveTab}>
+                        <SegmentedControl.List>
+                            <SegmentedControl.Trigger value="tab1">Вкладка 1</SegmentedControl.Trigger>
+                            <SegmentedControl.Trigger value="tab2">Вкладка 2</SegmentedControl.Trigger>
+                            <SegmentedControl.Trigger value="tab3">Вкладка 3</SegmentedControl.Trigger>
+                        </SegmentedControl.List>
+                        <div className="mt-4">
+                            <SegmentedControl.Content value="tab1">
+                                <p>Содержимое первой вкладки</p>
+                            </SegmentedControl.Content>
+                            <SegmentedControl.Content value="tab2">
+                                <p>Содержимое второй вкладки</p>
+                            </SegmentedControl.Content>
+                            <SegmentedControl.Content value="tab3">
+                                <p>Содержимое третьей вкладки</p>
+                            </SegmentedControl.Content>
+                        </div>
+                    </SegmentedControl.Root>
                 </section>
             </div>
         </ToastProvider>

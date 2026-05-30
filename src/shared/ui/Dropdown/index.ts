@@ -1,1 +1,2 @@
-export { Dropdown } from "./Dropdown";
+import * as DropdownParts from "./Dropdown";
+export const Dropdown = DropdownParts;

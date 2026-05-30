@@ -1,10 +1,10 @@
 "use client";
 
 import React, { forwardRef } from "react";
-import styles from "./Checkbox.module.css";
+import { Root as CheckboxRoot } from "./CheckboxBase";
 
 export interface CheckboxProps extends Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
   "onChange"
 > {
   label?: React.ReactNode;
@@ -13,59 +13,30 @@ export interface CheckboxProps extends Omit<
   className?: string;
 }
 
-const CheckIcon = () => (
-  <svg
-    className={styles.checkIcon}
-    viewBox="0 0 24 24"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path
-      d="M20 6L9 17L4 12"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
+const CheckboxWrapper = forwardRef<HTMLButtonElement, CheckboxProps>(
   (
     { label, checked = false, onCheckedChange, disabled, className, ...props },
     ref,
   ) => {
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      onCheckedChange?.(e.target.checked);
-    };
-
     return (
       <label
-        className={`${styles.wrapper} ${disabled ? styles.wrapperDisabled : ""} ${
+        className={`flex items-start gap-2.5 cursor-pointer ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${
           className || ""
         }`}
       >
-        <input
-          type="checkbox"
-          className={styles.input}
+        <CheckboxRoot
           checked={checked}
-          onChange={handleChange}
+          onCheckedChange={(c) => onCheckedChange?.(c === true)}
           disabled={disabled}
           ref={ref}
           {...props}
         />
-        <span
-          className={`${styles.checkbox} ${
-            checked ? styles.checkboxChecked : ""
-          }`}
-          aria-hidden="true"
-        >
-          {checked && <CheckIcon />}
-        </span>
-        {label && <span className={styles.label}>{label}</span>}
+        {label && <span className="text-paragraph-sm text-text-strong-950 mt-0.5 select-none">{label}</span>}
       </label>
     );
   },
 );
 
-Checkbox.displayName = "Checkbox";
+CheckboxWrapper.displayName = "Checkbox";
+
+export const Checkbox = Object.assign(CheckboxWrapper, { Root: CheckboxRoot });

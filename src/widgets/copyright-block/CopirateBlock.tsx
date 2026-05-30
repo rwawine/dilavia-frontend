@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import styles from "./CopirateBlock.module.css";
-import ModalWindow, { ModalContent } from "@/shared/ui/Modal/ModalWindow";
+import { ContactFormModal } from "./ContactFormModal";
 import { Button } from "@/shared/ui/Button";
 import { Container } from "@/shared/ui/Container";
 import { useDesignersStrings } from "@/app/providers/UiStringsProvider";
@@ -44,11 +44,6 @@ export default function CopirateBlock() {
   const s = useDesignersStrings();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const modalContent: ModalContent = {
-    type: "form",
-    title: s.modalTitle,
-    buttonText: s.modalSubmitButton,
-  };
 
   return (
     <section className={styles.copirate}>
@@ -86,10 +81,11 @@ export default function CopirateBlock() {
         </div>
       </Container>
 
-      <ModalWindow
+      <ContactFormModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        content={modalContent}
+        title={s.modalTitle}
+        buttonText={s.modalSubmitButton}
       />
     </section>
   );

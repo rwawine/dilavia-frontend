@@ -6,6 +6,7 @@ import { APP_CONFIG } from "@/config/app.config";
 import { getSiteSettings } from "@/services/siteSettings";
 import { getPageByType } from "@/services/page";
 import { findBlock } from "@/services/strapi/blocks";
+import { JsonLd } from "@/shared/seo/JsonLd";
 
 export default async function ContactsPage() {
   // Тянем данные из CMS параллельно. При любой ошибке используем fallback из APP_CONFIG.
@@ -85,10 +86,7 @@ export default async function ContactsPage() {
 
   return (
     <div className={styles.pageContainer}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }}
-      />
+      <JsonLd data={contactSchema} />
 
       <PageHeader
         breadcrumbs={[

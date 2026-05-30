@@ -144,8 +144,9 @@ export const CartItemRow = ({
           </Button.Root>
         </div>
         <Button.Root
-          variant="neutral"
-          mode="ghost"
+          variant="error"
+          mode="lighter"
+          size="none"
           onClick={() =>
             onRemove(
               item.product.id,

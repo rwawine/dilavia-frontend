@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/app/sw.ts!",
+    "next.config.ts",
+    "vitest.config.ts",
+    "src/tests/**/*.{test,spec}.{ts,tsx}"
+  ],
+  "ignore": ["src/app/ui-showcase/**"],
+  "ignoreDependencies": [
+    "sharp",
+    "@serwist/precaching",
+    "@serwist/sw"
+  ],
+  "ignoreBinaries": ["lighthouse"]
+}

@@ -1,0 +1,158 @@
+/* Общие стили блоков главной страницы (categories-grid, advantages,
+   promo-banner, about-teaser, cta-block). Серверные компоненты, без JS. */
+
+.section {
+  margin: 48px 0;
+}
+
+.heading {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  margin: 0 0 24px;
+  color: var(--text-strong-950, #0e121b);
+}
+
+/* ───────── CTA ───────── */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+  cursor: pointer;
+}
+.ctaPrimary {
+  background: var(--primary-base, #0e121b);
+  color: #fff;
+}
+.ctaPrimary:hover { opacity: 0.88; }
+.ctaSecondary {
+  background: transparent;
+  color: var(--text-strong-950, #0e121b);
+  border: 1px solid var(--stroke-soft-200, #e1e4ea);
+}
+.ctaSecondary:hover { background: var(--bg-weak-50, #f5f7fa); }
+.ctaMuted {
+  background: var(--bg-weak-50, #f5f7fa);
+  color: var(--text-sub-600, #525866);
+}
+
+/* ───────── categories-grid ───────── */
+.catGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.catCard {
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg-white-0, #fff);
+  border: 1px solid var(--stroke-soft-200, #e1e4ea);
+}
+.catLink {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+.catImageWrap {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--bg-weak-50, #f5f7fa);
+}
+.catImage {
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.catCard:hover .catImage { transform: scale(1.04); }
+.catBody { padding: 14px 16px; }
+.catName { display: block; font-weight: 600; font-size: 1rem; }
+.catDesc {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--text-sub-600, #525866);
+}
+
+/* ───────── advantages ───────── */
+.advGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+}
+.advItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.advIcon {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+.advTitle { font-weight: 600; font-size: 1.05rem; margin: 0; }
+.advText { margin: 0; font-size: 0.9rem; color: var(--text-sub-600, #525866); }
+
+/* ───────── promo-banner ───────── */
+.promo {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 32px;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .promo.hasImage { grid-template-columns: 1.2fr 1fr; }
+}
+.promoTitle { font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 700; margin: 0 0 12px; }
+.promoText { margin: 0 0 20px; font-size: 1rem; line-height: 1.5; }
+.promoImageWrap {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.promoImage { object-fit: cover; }
+
+/* ───────── about-teaser ───────── */
+.about {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .about.hasImage { grid-template-columns: 1fr 1fr; }
+}
+.aboutImageWrap {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.aboutImage { object-fit: cover; }
+.aboutBody :global(p) { margin: 0 0 12px; line-height: 1.6; color: var(--text-sub-600, #525866); }
+
+/* ───────── cta-block ───────── */
+.ctaBlock {
+  text-align: center;
+  padding: 40px 24px;
+  border-radius: 18px;
+  background: var(--bg-weak-50, #f5f7fa);
+}
+.ctaBlockTitle { font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 700; margin: 0 0 12px; }
+.ctaBlockText { margin: 0 auto 24px; max-width: 640px; color: var(--text-sub-600, #525866); }

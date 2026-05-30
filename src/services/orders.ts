@@ -105,6 +105,12 @@ export async function submitOrder(
     );
   } catch (err) {
     if (err instanceof StrapiError) {
+      if (err.status === 429) {
+        return {
+          ok: false,
+          message: "Слишком много попыток оформления. Подождите минуту и повторите.",
+        };
+      }
       const details = err.details as { message?: string } | undefined;
       return {
         ok: false,

@@ -42,10 +42,12 @@ export default function ProductDetail({
     setMounted(true);
   }, []);
 
-  // GA4 view_item — при открытии карточки товара (по смене товара).
+  // GA4 view_item — при открытии карточки товара. `product` стабилен в рамках
+  // страницы (серверный prop) и меняется только при переходе на другой товар,
+  // поэтому зависимость от него корректна и не вызывает лишних срабатываний.
   React.useEffect(() => {
     trackViewItem(product);
-  }, [product.slug]);
+  }, [product]);
 
   // Use specialized hooks from the entity layer
   const pricing = useProductPricing(product);

@@ -7,19 +7,29 @@ import { HomeSchema } from "@/shared/seo/GlobalSchema";
 import { getSiteSettings } from "@/services/siteSettings";
 import { getHomePage } from "@/services/homePage";
 import type { HomeSection } from "@/services/strapi/types";
+import { mapProduct } from "@/entities/product";
+import type { ApiProduct } from "@/shared/lib/validation/strapiSchemas";
 import { RichTextRenderer } from "@/shared/ui/RichTextRenderer";
 import styles from "./page.module.css";
 
 // FSD Widgets
 import { HeroBannerWidget } from "@/widgets/hero-banner";
 import { ProductShowcaseWidget } from "@/widgets/product-showcase";
+import {
+  CategoriesGridSection,
+  AdvantagesSection,
+  PromoBannerSection,
+  AboutTeaserSection,
+  CtaBlockSection,
+  HomeFaqSection,
+} from "@/widgets/home-sections";
 
 // Dynamic Widgets
 const BenefitsBlock = dynamic(
   () => import("@/widgets/benefits-block/BenefitsBlock"),
 );
-const ReviewsBlock = dynamic(() =>
-  import("@/features/reviews/ui/ReviewsBlock").then((mod) => mod.ReviewsBlock),
+const Reviews = dynamic(() =>
+  import("@/features/reviews/ui/Reviews").then((mod) => mod.Reviews),
 );
 const MarqueeBlock = dynamic(
   () => import("@/widgets/marquee-block/MarqueeBlock"),
@@ -85,12 +95,22 @@ function renderSection(section: HomeSection, h1: string): React.ReactNode {
       );
 
     case "sections.product-slider": {
-      // Источник истины — relation category.slug (через category-page).
+      // Способ отбора товаров (CMS): manual → готовый список, by_badge → по бейджу,
+      // by_category (по умолчанию) → relation category.slug через category-page.
       const sliderCategory = section.category?.slug;
+      const manual =
+        section.selectionType === "manual" && section.products?.length
+          ? (section.products as ApiProduct[]).map(mapProduct)
+          : undefined;
+      const badge =
+        section.selectionType === "by_badge" ? section.badge ?? undefined : undefined;
       return (
         <Suspense key={key} fallback={<ProductSliderSkeleton count={4} />}>
           <ProductShowcaseWidget
             category={sliderCategory ? [sliderCategory] : undefined}
+            products={manual}
+            badge={badge ?? undefined}
+            limit={section.limit}
             title={section.title}
             description={section.description}
             titleTag={section.titleTag ?? "h2"}
@@ -101,11 +121,78 @@ function renderSection(section: HomeSection, h1: string): React.ReactNode {
       );
     }
 
+    case "sections.categories-grid":
+      return (
+        <CategoriesGridSection
+          key={key}
+          title={section.title}
+          categories={section.categories}
+          anchor={section.anchor}
+        />
+      );
+
+    case "sections.advantages":
+      return (
+        <AdvantagesSection
+          key={key}
+          title={section.title}
+          items={section.items}
+          anchor={section.anchor}
+        />
+      );
+
+    case "sections.promo-banner":
+      return (
+        <PromoBannerSection
+          key={key}
+          title={section.title}
+          text={section.text}
+          bgColor={section.bgColor}
+          showUntil={section.showUntil}
+          image={section.image}
+          cta={section.cta}
+          anchor={section.anchor}
+        />
+      );
+
+    case "sections.about-teaser":
+      return (
+        <AboutTeaserSection
+          key={key}
+          title={section.title}
+          text={section.text}
+          image={section.image}
+          cta={section.cta}
+          anchor={section.anchor}
+        />
+      );
+
+    case "sections.faq":
+      return (
+        <HomeFaqSection
+          key={key}
+          title={section.title}
+          items={section.items}
+          anchor={section.anchor}
+        />
+      );
+
+    case "sections.cta-block":
+      return (
+        <CtaBlockSection
+          key={key}
+          title={section.title}
+          text={section.text}
+          cta={section.cta}
+          anchor={section.anchor}
+        />
+      );
+
     case "sections.benefits":
       return <BenefitsBlock key={key} />;
 
     case "sections.reviews":
-      return <ReviewsBlock key={key} />;
+      return <Reviews key={key} hideHeader />;
 
     case "sections.marquee":
       return <MarqueeBlock key={key} />;
@@ -195,7 +282,7 @@ export default async function HomePage() {
       </Suspense>
 
       <BenefitsBlock />
-      <ReviewsBlock />
+      <Reviews hideHeader />
       <MarqueeBlock />
 
       <Suspense fallback={<ProductSliderSkeleton count={4} />}>

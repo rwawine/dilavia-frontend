@@ -7,6 +7,7 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { getAboutData } from "@/services";
 
 import { APP_CONFIG } from "@/config/app.config";
+import { JsonLd } from "@/shared/seo/JsonLd";
 
 export async function generateMetadata(): Promise<Metadata> {
   const data = await getAboutData();
@@ -38,10 +39,7 @@ export default async function AboutPage() {
 
   return (
     <div className={styles.pageContainer}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
-      />
+      <JsonLd data={aboutSchema} />
       <PageHeader
         breadcrumbs={[
           { label: "Главная", href: "/" },

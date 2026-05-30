@@ -1,7 +1,6 @@
 "use client";
 import React from "react";
 import { Select } from "@/shared/ui";
-import styles from "./checkout.module.css";
 import { usePaymentMethods } from "@/app/providers/CheckoutSettingsProvider";
 
 interface PaymentFieldsProps {
@@ -17,15 +16,15 @@ export function PaymentFields({ value, loading, onChange }: PaymentFieldsProps) 
     const options = methods.map((m) => ({ value: m.value, label: m.label }));
 
     return (
-        <div className={styles.field}>
-            <Select
-                id="payment"
-                label="Способ оплаты"
-                value={value}
-                onChange={onChange}
-                options={options}
-                disabled={loading}
-            />
-        </div>
+        <Select
+            id="payment"
+            label="Способ оплаты"
+            options={options}
+            value={value}
+            onChange={onChange}
+            disabled={loading}
+            placeholder="Выберите способ оплаты"
+        />
     );
 }
+

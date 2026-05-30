@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { JsonLd } from "@/shared/seo/JsonLd";
 
 export const metadata: Metadata = {
   title: "404 — Страница не найдена | Dilavia",
@@ -74,10 +75,7 @@ export default function NotFoundLayout({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+      <JsonLd data={structuredData} />
       {children}
     </>
   );

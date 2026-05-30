@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { JsonLd } from "@/shared/seo/JsonLd";
 
 // Убираем дублирующиеся метаданные - они будут в page.tsx
 export const metadata: Metadata = {
@@ -59,10 +60,7 @@ export default async function CartLayout({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+      <JsonLd data={structuredData} />
       {children}
     </>
   );

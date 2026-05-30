@@ -8,6 +8,7 @@
  */
 
 import Link from "next/link";
+import Image from "next/image";
 import type { RelatedCategoryCard } from "@/services/strapi/types";
 import styles from "./RelatedCategories.module.css";
 
@@ -40,12 +41,12 @@ export function RelatedCategories({
               <Link href={categoryHref(c)} className={styles.link}>
                 {img && (
                   <span className={styles.imageWrap}>
-                    <img
+                    <Image
                       src={img}
                       alt={c.title}
+                      fill
                       className={styles.image}
-                      loading="lazy"
-                      decoding="async"
+                      sizes="(max-width: 768px) 50vw, 220px"
                     />
                   </span>
                 )}

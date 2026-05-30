@@ -49,7 +49,7 @@ export const buttonVariants = tv({
     },
     size: {
       lg: {
-        root: 'h-[56px] px-8',
+        root: 'h-12 px-6',
         icon: '',
       },
       none: {

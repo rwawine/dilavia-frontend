@@ -3,6 +3,7 @@
 import React from "react";
 import styles from "./FAQ.module.css";
 import { useFaqStrings } from "@/app/providers/UiStringsProvider";
+import { JsonLd } from "@/shared/seo/JsonLd";
 
 interface FAQItem {
   question: string;
@@ -37,10 +38,7 @@ export function FAQ({ items, title, className }: FAQProps) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+      <JsonLd data={structuredData} />
       <div className={`${styles.faq} ${className || ""}`}>
         <h2 className={styles.title}>{resolvedTitle}</h2>
 

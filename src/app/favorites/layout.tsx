@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { JsonLd } from "@/shared/seo/JsonLd";
 // import { generatePageMetadata } from "@/lib/metadata";
 
 // Убираем дублирующиеся метаданные - они будут в page.tsx
@@ -66,10 +67,7 @@ export default async function FavoritesLayout({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+      <JsonLd data={structuredData} />
       {children}
     </>
   );

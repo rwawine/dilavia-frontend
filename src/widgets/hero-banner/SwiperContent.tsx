@@ -91,9 +91,10 @@ export default function SwiperContent({ slides, onLoaded }: SwiperContentProps) 
       {validSlides.length > 1 && (
         <div className={styles.navigationWrapper}>
           <div className={styles.navigationButtons}>
-            <button
+            <Button.Root
               className={`${styles.navButton} ${styles.navButtonPrev}`}
               aria-label="Previous slide"
+              size="none"
             >
               <svg
                 width="24"
@@ -107,10 +108,11 @@ export default function SwiperContent({ slides, onLoaded }: SwiperContentProps) 
               >
                 <path d="m15 18-6-6 6-6" />
               </svg>
-            </button>
-            <button
+            </Button.Root>
+            <Button.Root
               className={`${styles.navButton} ${styles.navButtonNext}`}
               aria-label="Next slide"
+              size="none"
             >
               <svg
                 width="24"
@@ -124,7 +126,7 @@ export default function SwiperContent({ slides, onLoaded }: SwiperContentProps) 
               >
                 <path d="m9 18 6-6-6-6" />
               </svg>
-            </button>
+            </Button.Root>
           </div>
         </div>
       )}

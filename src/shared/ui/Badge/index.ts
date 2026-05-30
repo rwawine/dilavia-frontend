@@ -1,1 +1,1 @@
-export * from "./Badge";
+export { Root, Icon, Dot, badgeVariants } from "./Badge";

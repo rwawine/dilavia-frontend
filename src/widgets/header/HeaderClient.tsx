@@ -220,16 +220,8 @@ const Header: React.FC<HeaderProps> = ({
               </Link>
               <div
                 className={styles.header__link_menu}
-                onMouseEnter={
-                  isHydrated
-                    ? () => !isMobile && setIsNavMenuExpanded(true)
-                    : undefined
-                }
-                onMouseLeave={
-                  isHydrated
-                    ? () => !isMobile && setIsNavMenuExpanded(false)
-                    : undefined
-                }
+                onMouseEnter={() => setIsNavMenuExpanded(true)}
+                onMouseLeave={() => setIsNavMenuExpanded(false)}
               >
                 <div className={styles.header__link}>
                   <Link

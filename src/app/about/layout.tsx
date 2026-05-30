@@ -3,6 +3,7 @@
  * Title/description берётся в page.tsx через generateMetadata из CMS (about.seo).
  */
 import { APP_CONFIG } from "@/config/app.config";
+import { JsonLd } from "@/shared/seo/JsonLd";
 
 export default function AboutLayout({
   children,
@@ -36,14 +37,8 @@ export default function AboutLayout({
   };
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+      <JsonLd data={breadcrumbSchema} />
+      <JsonLd data={structuredData} />
       {children}
     </>
   );

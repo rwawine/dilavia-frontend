@@ -76,6 +76,7 @@ export function mapProduct(item: ApiProduct): Product {
             metaRobots?: string | null;
             preventIndexing?: boolean | null;
             shareImage?: { url?: string } | { url: string }[] | null;
+            structuredDataJson?: Record<string, unknown> | null;
           }
         | null
         | undefined;
@@ -93,6 +94,12 @@ export function mapProduct(item: ApiProduct): Product {
             metaRobots: seoRaw.metaRobots ?? undefined,
             preventIndexing: seoRaw.preventIndexing ?? undefined,
             shareImage: shareImageUrl ? { url: shareImageUrl } : undefined,
+            structuredDataJson:
+                seoRaw.structuredDataJson &&
+                typeof seoRaw.structuredDataJson === "object" &&
+                !Array.isArray(seoRaw.structuredDataJson)
+                    ? seoRaw.structuredDataJson
+                    : undefined,
         }
         : undefined;
 
@@ -306,6 +313,50 @@ export async function fetchProductsByCategorySlug(
     );
     return [first.products, ...rest.map((r) => r.products)].flat();
 }
+
+/** Бейдж главной (CMS) → серверный фильтр Strapi. */
+export type ProductBadge = "Хит" | "Новинка" | "Скидка";
+const BADGE_FILTERS: Record<ProductBadge, Record<string, unknown>> = {
+    "Хит": { isHit: { $eq: true } },
+    "Новинка": { isNew: { $eq: true } },
+    // «Скидка» — есть старая цена (price.old заполнен).
+    "Скидка": { price: { old: { $notNull: true } } },
+};
+
+/**
+ * Товары по бейджу (для product-slider selectionType=by_badge на главной).
+ * СЕРВЕРНАЯ фильтрация; до 24 карточек (слайдер не нуждается в большем).
+ */
+export async function fetchProductsByBadge(
+    badge: ProductBadge,
+    limit = 24,
+): Promise<Product[]> {
+    const filters = BADGE_FILTERS[badge];
+    if (!filters) return [];
+    try {
+        const json = await get<unknown>("/products", {
+            params: {
+                fields: LIST_FIELDS,
+                populate: LIST_POPULATE,
+                filters,
+                pagination: { page: 1, pageSize: limit },
+            },
+            next: { revalidate: REVALIDATE.LONG, tags: ["products"] },
+        });
+        const { items } = parseStrapiList(ProductSchema, json);
+        return items.map(mapProduct);
+    } catch (error) {
+        logger.error(`Error fetching products by badge ${badge}`, error);
+        return [];
+    }
+}
+
+/** Cached: товары по бейджу. */
+export const getProductsByBadge = cache(
+    async (badge: ProductBadge, limit?: number): Promise<Product[]> => {
+        return fetchProductsByBadge(badge, limit);
+    },
+);
 
 /**
  * Fetches products with OPTIMIZED payload for lists/cards.

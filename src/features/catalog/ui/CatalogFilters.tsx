@@ -5,10 +5,10 @@ import { Product } from "@/entities/product";
 import { FilterState, CategoryData } from "@/types/catalog";
 import styles from "./CatalogFilters.module.css";
 import { Button } from "@/shared/ui/Button";
+import { Select } from "@/shared/ui";
 import { useCatalogFilters } from "../hooks";
 import { FilterSection } from "./filters/FilterSection";
 import { PriceFilter } from "./filters/PriceFilter";
-import { CategoryFilter } from "./filters/CategoryFilter";
 
 interface CatalogFiltersProps {
   products: Product[];
@@ -147,10 +147,22 @@ export function CatalogFilters({
               isOpen={openSections.includes("category")}
               onToggle={() => toggleSection("category")}
             >
-              <CategoryFilter
-                categories={categories}
-                selectedCategories={filters.category || []}
-                onChange={handleCategoryChange}
+              <Select
+                id="categories-filter"
+                multiple
+                placeholder="Выберите категории"
+                options={categories.map((c) => ({
+                  value: c.code,
+                  label: `${c.name} (${c.count})`,
+                }))}
+                value={filters.category || []}
+                onChange={(newSelected: string[]) => {
+                  const current = filters.category || [];
+                  const toggled =
+                    newSelected.find((x) => !current.includes(x)) ||
+                    current.find((x) => !newSelected.includes(x));
+                  if (toggled) handleCategoryChange(toggled);
+                }}
               />
             </FilterSection>
           )}
@@ -162,10 +174,22 @@ export function CatalogFilters({
               isOpen={openSections.includes("subcategory")}
               onToggle={() => toggleSection("subcategory")}
             >
-              <CategoryFilter
-                categories={allSubcategories}
-                selectedCategories={filters.subcategory || []}
-                onChange={handleSubcategoryChange}
+              <Select
+                id="subcategories-filter"
+                multiple
+                placeholder="Выберите подкатегории"
+                options={allSubcategories.map((s) => ({
+                  value: s.code,
+                  label: `${s.name} (${s.count})`,
+                }))}
+                value={filters.subcategory || []}
+                onChange={(newSelected: string[]) => {
+                  const current = filters.subcategory || [];
+                  const toggled =
+                    newSelected.find((x) => !current.includes(x)) ||
+                    current.find((x) => !newSelected.includes(x));
+                  if (toggled) handleSubcategoryChange(toggled);
+                }}
               />
             </FilterSection>
           )}

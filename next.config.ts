@@ -73,7 +73,6 @@ const nextConfig: NextConfig = {
     optimizePackageImports: [
       '@next/font',
       'framer-motion',
-      'swiper',
       '@fancyapps/ui',
       'firebase',
       'zod',
@@ -110,6 +109,12 @@ const nextConfig: NextConfig = {
           {
             key: 'X-DNS-Prefetch-Control',
             value: 'on'
+          },
+          {
+            // HSTS: форсируем HTTPS на 2 года + preload. Дублирует возможную
+            // настройку nginx, но гарантирует заголовок независимо от инфраструктуры.
+            key: 'Strict-Transport-Security',
+            value: 'max-age=63072000; includeSubDomains; preload'
           },
           {
             key: 'X-Frame-Options',

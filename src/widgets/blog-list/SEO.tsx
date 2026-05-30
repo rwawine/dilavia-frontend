@@ -3,6 +3,7 @@ import { seoFromCms } from "@/shared/lib/seo/fromCms";
 import { APP_CONFIG } from "@/config/app.config";
 import type { SeoComponent } from "@/services/strapi/types";
 import { Metadata } from "next";
+import { JsonLd } from "@/shared/seo/JsonLd";
 
 /**
  * Превращает post.seo (Strapi shared.seo) в Next Metadata.
@@ -57,12 +58,7 @@ export function BlogSchema({ post }: { post: BlogPost }) {
     },
   };
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-    />
-  );
+  return <JsonLd data={articleSchema} />;
 }
 
 export function BlogListSchema({ posts }: { posts: BlogPost[] }) {
@@ -81,10 +77,5 @@ export function BlogListSchema({ posts }: { posts: BlogPost[] }) {
     })),
   };
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(listSchema) }}
-    />
-  );
+  return <JsonLd data={listSchema} />;
 }

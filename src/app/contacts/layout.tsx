@@ -3,6 +3,7 @@
  * через generateMetadata из CMS (page.seo).
  */
 import { APP_CONFIG } from "@/config/app.config";
+import { JsonLd } from "@/shared/seo/JsonLd";
 
 export default function ContactsLayout({
   children,
@@ -26,10 +27,7 @@ export default function ContactsLayout({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+      <JsonLd data={structuredData} />
       {children}
     </>
   );

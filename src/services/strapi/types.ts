@@ -1,5 +1,8 @@
 import type { StrapiMedia } from "./client";
 
+// Реэкспорт, чтобы секции/виджеты импортировали media-тип из единого места (types).
+export type { StrapiMedia } from "./client";
+
 /* ───────── Компоненты ───────── */
 
 export interface SeoComponent {
@@ -16,6 +19,11 @@ export interface SeoComponent {
     description: string;
     image?: StrapiMedia | null;
   }>;
+  /**
+   * Ручное переопределение/дополнение JSON-LD из CMS (shared.seo.structuredDataJson).
+   * Поля верхнего уровня перекрывают авто-сгенерированную разметку (shallow merge).
+   */
+  structuredDataJson?: Record<string, unknown> | null;
 }
 
 export interface PhoneComponent {
@@ -236,6 +244,24 @@ export interface PageData {
 
 /* ───────── Home Page (dynamic zone секций) ───────── */
 
+/** CTA-кнопка секции (layout.link-подобный компонент в CMS). */
+export interface HomeCta {
+  label: string;
+  url: string;
+  isExternal?: boolean;
+  /** Визуальный вариант, если задан в CMS. */
+  variant?: "primary" | "secondary" | "muted";
+}
+
+/** Лёгкая карточка категории для блока categories-grid (relation на category-page). */
+export interface HomeCategoryCard {
+  slug: string;
+  title?: string;
+  shortDescription?: string | null;
+  coverImage?: { url?: string } | null;
+  parent?: { slug?: string } | null;
+}
+
 export type HomeSection =
   | { __component: "sections.hero-banner"; id?: number; enabled?: boolean; anchor?: string }
   | {
@@ -246,11 +272,74 @@ export type HomeSection =
       title?: string;
       description?: string;
       titleTag?: "h2" | "h3";
-      /** Источник истины — relation на category-page (slug используется для фильтра). */
+      /** Способ отбора товаров. by_category — по relation `category`; manual — список `products`; by_badge — по `badge`. */
+      selectionType?: "by_category" | "manual" | "by_badge";
+      /** Источник истины для by_category — relation на category-page (slug используется для фильтра). */
       category?: { slug: string; title?: string } | null;
+      /** Готовые товары для selectionType=manual (raw Strapi product — мапятся через mapProduct). */
+      products?: unknown[] | null;
+      /** Бейдж для selectionType=by_badge. */
+      badge?: "Хит" | "Новинка" | "Скидка" | null;
       limit?: number;
       sortBy?: "popularity" | "new" | "price-asc" | "price-desc";
       priority?: boolean;
+    }
+  | {
+      __component: "sections.categories-grid";
+      id?: number;
+      enabled?: boolean;
+      anchor?: string;
+      title?: string;
+      layout?: "grid" | "carousel" | "masonry";
+      categories?: HomeCategoryCard[] | null;
+    }
+  | {
+      __component: "sections.advantages";
+      id?: number;
+      enabled?: boolean;
+      anchor?: string;
+      title?: string;
+      items?: Array<{ icon?: StrapiMedia | null; title: string; text?: string }> | null;
+    }
+  | {
+      __component: "sections.promo-banner";
+      id?: number;
+      enabled?: boolean;
+      anchor?: string;
+      title?: string;
+      text?: string;
+      bgColor?: string | null;
+      /** ISO-дата окончания показа. Если < now — баннер скрыть на фронте. */
+      showUntil?: string | null;
+      image?: StrapiMedia | null;
+      cta?: HomeCta | null;
+    }
+  | {
+      __component: "sections.about-teaser";
+      id?: number;
+      enabled?: boolean;
+      anchor?: string;
+      title?: string;
+      text?: unknown; // blocks (rich text)
+      image?: StrapiMedia | null;
+      cta?: HomeCta | null;
+    }
+  | {
+      __component: "sections.faq";
+      id?: number;
+      enabled?: boolean;
+      anchor?: string;
+      title?: string;
+      items?: Array<{ question: string; answer: unknown }> | null;
+    }
+  | {
+      __component: "sections.cta-block";
+      id?: number;
+      enabled?: boolean;
+      anchor?: string;
+      title?: string;
+      text?: string;
+      cta?: HomeCta | null;
     }
   | { __component: "sections.benefits"; id?: number; enabled?: boolean; anchor?: string }
   | { __component: "sections.reviews"; id?: number; enabled?: boolean; anchor?: string }
