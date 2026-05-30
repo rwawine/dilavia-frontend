@@ -42,7 +42,7 @@ export function Reviews({ hideHeader = false }: { hideHeader?: boolean } = {}) {
       .then(([strapiRev, yandexRev]) => {
         if (!cancelled) setReviews([...strapiRev, ...yandexRev]);
       })
-      .catch((err) => {
+      .catch(() => {
         if (!cancelled) setReviews([]);
       });
     return () => {

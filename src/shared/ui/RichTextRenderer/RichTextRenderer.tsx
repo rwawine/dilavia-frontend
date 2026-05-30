@@ -113,6 +113,7 @@ function renderBlock(
     }
     case "image":
       return (
+        /* eslint-disable-next-line @next/next/no-img-element */
         <img
           key={key}
           src={block.image.url}
