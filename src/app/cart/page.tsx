@@ -32,12 +32,13 @@ export default function CartPage() {
   if (state.orderSubmitted) {
     return (
       <div className={styles.container}>
-        <Breadcrumbs
-          items={[
+        <PageHeader
+          breadcrumbs={[
             { label: s.breadcrumbHome, href: "/" },
             { label: s.breadcrumbCart, href: "/cart" },
             { label: s.breadcrumbOrderPlaced, href: "" },
           ]}
+          title=""
         />
         <OrderSuccess
           orderId={state.orderId}
