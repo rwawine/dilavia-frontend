@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { getApprovedReviews } from "@/services/reviews";
+import { Button } from "@/shared/ui";
 import { useReviewsStrings } from "@/app/providers/UiStringsProvider";
 
 import "swiper/css";
@@ -65,12 +66,14 @@ export function Reviews({ hideHeader = false }: { hideHeader?: boolean } = {}) {
                 Почитайте реальные отзывы покупателей о нашей мебели и сервисе.
               </p>
               <div className="mt-8 flex justify-start lg:justify-center">
-                <button
+                <Button.Root
+                  type="button"
+                  variant="accent"
+                  className="rounded-xl shadow-button-primary"
                   onClick={() => setIsReviewModalOpen(true)}
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-primary-base px-6 text-label-md text-white transition-colors hover:bg-primary-darker focus:outline-none focus:ring-2 focus:ring-primary-base focus:ring-offset-2 shadow-button-primary"
                 >
                   Оставить отзыв
-                </button>
+                </Button.Root>
               </div>
             </div>
           </div>

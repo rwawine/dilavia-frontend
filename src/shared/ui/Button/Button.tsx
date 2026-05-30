@@ -34,6 +34,7 @@ export const buttonVariants = tv({
       primary: {},
       neutral: {},
       error: {},
+      accent: {},
     },
     mode: {
       filled: {},
@@ -231,6 +232,65 @@ export const buttonVariants = tv({
           'hover:bg-red-alpha-10',
           // focus
           'focus-visible:bg-bg-white-0 focus-visible:shadow-button-error-focus focus-visible:ring-error-base',
+        ],
+      },
+    },
+    //#endregion
+
+    //#region variant=accent (brand)
+    {
+      variant: 'accent',
+      mode: 'filled',
+      class: {
+        root: [
+          // base
+          'bg-primary-base text-white',
+          // hover
+          'hover:bg-primary-darker',
+          // focus
+          'focus-visible:shadow-button-primary-focus',
+        ],
+      },
+    },
+    {
+      variant: 'accent',
+      mode: 'stroke',
+      class: {
+        root: [
+          // base
+          'bg-bg-white-0 text-primary-base ring-primary-base',
+          // hover
+          'hover:bg-primary-alpha-10 hover:ring-transparent',
+          // focus
+          'focus-visible:shadow-button-primary-focus',
+        ],
+      },
+    },
+    {
+      variant: 'accent',
+      mode: 'lighter',
+      class: {
+        root: [
+          // base
+          'bg-primary-alpha-10 text-primary-base ring-transparent',
+          // hover
+          'hover:bg-bg-white-0 hover:ring-primary-base',
+          // focus
+          'focus-visible:bg-bg-white-0 focus-visible:shadow-button-primary-focus focus-visible:ring-primary-base',
+        ],
+      },
+    },
+    {
+      variant: 'accent',
+      mode: 'ghost',
+      class: {
+        root: [
+          // base
+          'bg-transparent text-primary-base ring-transparent',
+          // hover
+          'hover:bg-primary-alpha-10',
+          // focus
+          'focus-visible:bg-bg-white-0 focus-visible:shadow-button-primary-focus focus-visible:ring-primary-base',
         ],
       },
     },

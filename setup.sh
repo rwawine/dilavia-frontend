@@ -38,10 +38,7 @@ NEXT_PUBLIC_BASE_URL=https://dilavia.by
 
 # ──── On-demand revalidation ──────────────────────────────────
 REVALIDATE_SECRET=JK7xD1nP1tD-HGhsrCggJTFG_20ADLZ8xQacaDEXlP4
-
-# ──── Email (отправка форм через Gmail SMTP) ──────────────────
-GMAIL_USER=
-GMAIL_APP_PASSWORD=
+# Примечание: отправка писем живёт в Strapi (GMAIL_* в dilavia-strapi/.env), не здесь.
 ENV_EOF
   chmod 600 "$PROJECT_DIR/.env"
 else

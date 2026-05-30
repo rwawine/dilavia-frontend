@@ -33,8 +33,7 @@ if [ ! -f ".env" ]; then
 NEXT_PUBLIC_STRAPI_URL=https://admin.dilavia.by/api
 NEXT_PUBLIC_BASE_URL=https://dilavia.by
 REVALIDATE_SECRET=JK7xD1nP1tD-HGhsrCggJTFG_20ADLZ8xQacaDEXlP4
-GMAIL_USER=
-GMAIL_APP_PASSWORD=
+# Примечание: отправка писем живёт в Strapi (GMAIL_* в dilavia-strapi/.env), не здесь.
 ENV_EOF
   chmod 600 .env
 fi
