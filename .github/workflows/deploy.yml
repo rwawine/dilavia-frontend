@@ -1,0 +1,35 @@
+name: Deploy to production
+
+# Деплой запускается автоматически при пуше в master,
+# а также вручную через вкладку Actions (Run workflow).
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# Не запускать два деплоя одновременно; новый ждёт завершения текущего.
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -t ed25519 "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          # На сервере этот ключ жёстко привязан к /root/ci-deploy.sh
+          # (git reset --hard origin/master + сборка + перезапуск pm2),
+          # поэтому достаточно просто подключиться.
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes \
+              -o ServerAliveInterval=30 -o ServerAliveCountMax=10 \
+              "$SSH_USER@$SSH_HOST"
