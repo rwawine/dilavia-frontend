@@ -48,6 +48,41 @@ export function useCartPage() {
         setIsMounted(true);
     }, []);
 
+    // Перевалидация промокода при изменении суммы корзины
+    const prevTotalRef = useRef<number | null>(null);
+    
+    useEffect(() => {
+        if (!isMounted) return; // Ждём гидратации
+        
+        // Устанавливаем изначальное значение после монтирования
+        if (prevTotalRef.current === null) {
+            prevTotalRef.current = totalPrice;
+            return;
+        }
+
+        // Если сумма не изменилась, ничего не делаем
+        if (prevTotalRef.current === totalPrice) return;
+        
+        // Обновляем реф
+        prevTotalRef.current = totalPrice;
+
+        // Если промокод не применён, перевалидировать нечего
+        if (!promoApplied || !promo) return;
+
+        // Если корзина пуста — мгновенно сбрасываем промокод
+        if (items.length === 0) {
+            resetPromo();
+            return;
+        }
+
+        // Debounce: пересчитываем через 500мс после последнего изменения корзины
+        const timer = setTimeout(() => {
+            applyPromo(promo);
+        }, 500);
+        
+        return () => clearTimeout(timer);
+    }, [totalPrice, isMounted, promoApplied, promo, items.length, resetPromo, applyPromo]);
+
     // Сброс состояния загрузки при изменении формы
     useEffect(() => {
         const handleFormChange = () => {
