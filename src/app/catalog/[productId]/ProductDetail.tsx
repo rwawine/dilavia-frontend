@@ -40,7 +40,10 @@ export default function ProductDetail({
 
   React.useEffect(() => {
     setMounted(true);
-  }, []);
+    // Принудительно скроллим наверх при монтировании компонента нового товара.
+    // Это исправляет баг Next.js App Router с сохранением скролла между динамическими роутами.
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [product.id]);
 
   // GA4 view_item — при открытии карточки товара. `product` стабилен в рамках
   // страницы (серверный prop) и меняется только при переходе на другой товар,

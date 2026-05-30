@@ -4,7 +4,6 @@ import { useCartPage } from "./hooks/useCartPage";
 import styles from "./page.module.css";
 import type { CartItem } from "@/entities/cart";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { Breadcrumbs } from "@/shared/ui/Breadcrumbs/Breadcrumbs";
 import { CheckoutForm, OrderSuccess } from "@/features/checkout";
 import { AlertDialog, Button } from "@/shared/ui";
 import { CartItemRow } from "./components/CartItemRow";

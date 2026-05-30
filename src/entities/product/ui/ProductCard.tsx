@@ -2,7 +2,6 @@
 
 import React, { memo, useMemo } from "react";
 import { motion } from "framer-motion";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Product } from "@/entities/product";
 import styles from "./ProductCard.module.css";
