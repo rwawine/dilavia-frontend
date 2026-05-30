@@ -12,7 +12,11 @@ export function ProductCardInfo({ children }: { children?: React.ReactNode }) {
     return (
         <div className={styles.cardContent}>
             <h3 className={styles.title}>
-                <Link href={getProductUrl(product)} itemProp="url">
+                <Link 
+                    href={getProductUrl(product)} 
+                    itemProp="url"
+                    onClick={() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })}
+                >
                     {product.name}
                 </Link>
             </h3>

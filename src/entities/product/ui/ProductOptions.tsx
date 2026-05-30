@@ -50,7 +50,7 @@ export default function ProductOptions({
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" style={{ position: "relative", zIndex: 2 }}>
       {dimensions.length > 1 && (
         <Select
           id="dimension-select"

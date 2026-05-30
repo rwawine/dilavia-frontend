@@ -24,11 +24,6 @@ export function ProductCardImage() {
                 className={styles.imageWrapper}
                 onMouseMove={handlers.handleMouseMove}
             >
-                <Link 
-                    href={getProductUrl(product)} 
-                    style={{ position: 'absolute', inset: 0, zIndex: 1 }} 
-                    aria-label={product.name} 
-                />
                 {hoverImages.map((imageSrc, index) => {
                     // Only render the image if it's the current one (default 0) 
                     // or if it's the first image (for LCP/SSR consistency)
@@ -55,6 +50,12 @@ export function ProductCardImage() {
                         />
                     );
                 })}
+                <Link 
+                    href={getProductUrl(product)} 
+                    style={{ position: 'absolute', inset: 0, zIndex: 1 }} 
+                    aria-label={product.name} 
+                    onClick={() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })}
+                />
                 {isBestseller && <BestsellerBadge />}
                 <FavoritesButton product={product} />
                 {showPagination && (

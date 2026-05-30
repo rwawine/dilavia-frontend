@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { Button } from "@/shared/ui/Button";
 import { CartItem } from "@/entities/cart";
 import { AdditionalOption } from "@/entities/product";
@@ -27,8 +28,22 @@ export const CartItemRow = ({
   onQuantityChange,
   onRemove,
 }: CartItemRowProps) => {
+  const router = useRouter();
+
+  const handleRowClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Не переходим, если клик был по интерактивным элементам (включая кастомные dropdown/select)
+    if ((e.target as HTMLElement).closest("button, a, input, select, [role='button'], [role='combobox'], [role='listbox']")) {
+      return;
+    }
+    router.push(`/catalog/${item.product.slug}`);
+  };
+
   return (
-    <div className={styles.cartProductRow}>
+    <div 
+      className={styles.cartProductRow} 
+      onClick={handleRowClick}
+      style={{ cursor: "pointer" }}
+    >
       <Link
         href={`/catalog/${item.product.slug}`}
         className={styles.cartProductImage}
