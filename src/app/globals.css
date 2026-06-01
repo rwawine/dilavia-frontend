@@ -646,3 +646,14 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--text-sub-600, #6b7280);
 }
+
+/* Скрываем виджет Telegram при открытых drawer или modal, чтобы он не перекрывал интерфейс */
+body[style*="overflow: hidden"] #telegram-feedback-root,
+body[data-scroll-locked] #telegram-feedback-root,
+body:has([data-state="open"]) #telegram-feedback-root,
+body:has([role="dialog"]) #telegram-feedback-root {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease, visibility 0.2s ease !important;
+}
