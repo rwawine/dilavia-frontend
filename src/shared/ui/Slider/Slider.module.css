@@ -31,6 +31,7 @@
 }
 
 .thumb {
+    position: relative;
     display: block;
     height: 1.25rem;
     /* h-5 */
@@ -42,10 +43,24 @@
     /* border-primary */
     background-color: #ffffff;
     /* bg-background */
+    /* На тач-устройствах жест по ползунку не должен скроллить drawer. */
+    touch-action: none;
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
     /* transition-colors */
+}
+
+/* Невидимая увеличенная зона захвата (44×44) — комфортный тап на мобильном,
+   визуальный размер ползунка не меняется. */
+.thumb::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
 }
 
 .thumb:focus-visible {

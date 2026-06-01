@@ -56,7 +56,6 @@ export const PriceFilter = ({
 
       <div className={styles.rangeSliderContainer}>
         <Slider
-          defaultValue={[priceRangeData[0], priceRangeData[1]]}
           min={priceRangeData[0]}
           max={priceRangeData[1]}
           step={100}

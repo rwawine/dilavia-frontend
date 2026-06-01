@@ -97,7 +97,10 @@ export const ProductSchema = z.object({
   features: z
     .array(
       z.object({
-        features: z.array(z.string()).optional(),
+        // Strapi отдаёт null для пустого поля компонента (не undefined).
+        // .optional() сам по себе null НЕ пропускает → товар с пустым
+        // компонентом «features» падал валидацию и отдавал 404. Допускаем null.
+        features: z.array(z.string()).nullable().optional(),
       }),
     )
     .nullable()

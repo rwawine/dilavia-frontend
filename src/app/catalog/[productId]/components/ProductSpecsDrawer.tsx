@@ -58,6 +58,32 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 /**
+ * Форматирует одно условие (рассрочка/кредит), включая ТОЛЬКО заполненные поля.
+ * Если ни срок, ни ставка не заданы администратором — возвращает null (часть скрывается).
+ */
+function formatTerm(
+  label: string,
+  term?: { durationMonths?: number | null; interest?: string | null },
+): string | null {
+  if (!term) return null;
+  const parts: string[] = [];
+  if (typeof term.durationMonths === "number" && Number.isFinite(term.durationMonths)) {
+    parts.push(`${term.durationMonths} мес`);
+  }
+  if (typeof term.interest === "string" && term.interest.trim() !== "") {
+    parts.push(term.interest.trim());
+  }
+  return parts.length > 0 ? `${label}: ${parts.join(", ")}` : null;
+}
+
+/** Строка одного банка: склеивает заполненные части (рассрочка/кредит) через « | ». */
+function formatInstallmentPlan(plan: InstallmentPlan): string {
+  return [formatTerm("Рассрочка", plan.installment), formatTerm("Кредит", plan.credit)]
+    .filter((s): s is string => Boolean(s))
+    .join(" | ");
+}
+
+/**
  * Full-screen drawer showing detailed product specifications
  */
 export function ProductSpecsDrawer({
@@ -66,6 +92,12 @@ export function ProductSpecsDrawer({
   isOpen,
   onClose,
 }: ProductSpecsDrawerProps) {
+  // Банки с хотя бы одним заполненным условием. Пустые (рассрочка/кредит не
+  // заданы администратором) полностью отбрасываем, чтобы не было "undefined".
+  const installmentRows = (product.installmentPlans ?? [])
+    .map((plan) => ({ bank: plan.bank, value: formatInstallmentPlan(plan) }))
+    .filter((r) => r.value !== "");
+
   return (
     <Drawer.Root open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
       <Drawer.Content>
@@ -147,14 +179,10 @@ export function ProductSpecsDrawer({
             )}
 
             {/* Рассрочка и кредит */}
-            {product.installmentPlans && product.installmentPlans.length > 0 && (
+            {installmentRows.length > 0 && (
               <Section title="Рассрочка и кредит">
-                {product.installmentPlans.map((plan: InstallmentPlan, idx: number) => (
-                  <Row
-                    key={idx}
-                    label={plan.bank}
-                    value={`Рассрочка: ${plan.installment.durationMonths} мес, ${plan.installment.interest} | Кредит: ${plan.credit.durationMonths} мес, ${plan.credit.interest}`}
-                  />
+                {installmentRows.map((row, idx) => (
+                  <Row key={idx} label={row.bank} value={row.value} />
                 ))}
               </Section>
             )}
