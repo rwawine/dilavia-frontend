@@ -201,6 +201,7 @@ export function MobileMenu({
     categoryCards && categoryCards.length > 0
       ? categoryCards
       : DEFAULT_CATEGORY_CARDS;
+  const isGrid = cards.length > 3;
 
   return (
     <>
@@ -235,7 +236,7 @@ export function MobileMenu({
 
         {/* Category Cards */}
         <div className={styles.categorySection}>
-          <div className={styles.categoryCards}>
+          <div className={`${styles.categoryCards} ${isGrid ? styles.categoryCards_grid : ""}`}>
             {cards.map((category) => (
               <Link
                 key={category.url}

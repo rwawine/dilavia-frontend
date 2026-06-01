@@ -24,18 +24,20 @@ export const ProductActions = ({
 }: ProductActionsProps) => {
   return (
     <>
-      <Button.Root variant="neutral" mode="stroke" className="w-full" onClick={onOpenDrawer}>
+      <Button.Root variant="neutral" mode="stroke" className="w-full !h-[56px] !min-h-[56px] !max-h-[56px]" onClick={onOpenDrawer}>
         Характеристики и описание
       </Button.Root>
       <div suppressHydrationWarning>
         {!inCart ? (
-          <Button.Root variant="primary" mode="filled" className="w-full" onClick={onAddToCart}>
+          <Button.Root variant="primary" mode="filled" className={`${productCardStyles.addToCartButton} w-full`} onClick={onAddToCart}>
             В корзину
           </Button.Root>
         ) : (
           <div className={productCardStyles.inCartActions}>
-            <Button.Root variant="primary" mode="filled" className="w-full" onClick={onGoToCart}>
-              В корзине <NumberFlow value={cartQuantity} locales="ru-RU" respectMotionPreference={false} /> шт.
+            <Button.Root variant="primary" mode="filled" className={`${productCardStyles.inCartButton} w-full gap-1`} onClick={onGoToCart}>
+              {"В корзине "}
+              <NumberFlow value={cartQuantity} locales="ru-RU" respectMotionPreference={false} />
+              {" шт."}
             </Button.Root>
             <div className={productCardStyles.cartCounter}>
               <Button.Root

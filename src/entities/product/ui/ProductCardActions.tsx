@@ -41,7 +41,9 @@ export function ProductCardActions() {
                         mode="filled"
                         onClick={handlers.navigateToCart}
                     >
-                        В корзине <NumberFlow value={cartQuantity} locales="ru-RU" respectMotionPreference={false} /> шт.
+                        {"В корзине "}
+                        <NumberFlow value={cartQuantity} locales="ru-RU" respectMotionPreference={false} />
+                        {" шт."}
                     </Button.Root>
                     <div className={styles.cartCounter}>
                         <Button.Root

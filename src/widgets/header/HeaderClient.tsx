@@ -125,6 +125,8 @@ const Header: React.FC<HeaderProps> = ({
       ? categoryCards
       : DEFAULT_CATEGORY_CARDS;
 
+  const hasManyCategories = navMenuItems.length > 3;
+
   // Мобильное меню
   // const mobileMenuItems = [
   //   { title: "Главная", url: "/" },
@@ -218,8 +220,8 @@ const Header: React.FC<HeaderProps> = ({
               >
                 <span>{h.homeLinkLabel}</span>
               </Link>
-              <div
-                className={styles.header__link_menu}
+               <div
+                className={`${styles.header__link_menu} ${hasManyCategories ? styles.header__link_menu_static : ""}`}
                 onMouseEnter={() => setIsNavMenuExpanded(true)}
                 onMouseLeave={() => setIsNavMenuExpanded(false)}
               >
@@ -245,7 +247,7 @@ const Header: React.FC<HeaderProps> = ({
                   </div>
                 </div>
                 {isNavMenuExpanded && (
-                  <div className={styles.header__expander}>
+                  <div className={`${styles.header__expander} ${hasManyCategories ? styles.header__expander_alignLeft : ""}`}>
                     <div
                       className={`${styles.expander} ${styles.menu_expander}`}
                     >

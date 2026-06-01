@@ -469,6 +469,16 @@
     transform: translateX(-50%);
 }
 
+.header__link_menu_static {
+    position: static !important;
+}
+
+.header__expander_alignLeft {
+    left: 24px !important;
+    right: auto !important;
+    transform: none !important;
+}
+
 @media (max-width: 1199.98px) {
     .header__expander {
         padding-top: 0;

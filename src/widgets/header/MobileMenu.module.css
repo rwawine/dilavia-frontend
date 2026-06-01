@@ -69,6 +69,21 @@
     -ms-overflow-style: none;
 }
 
+.categoryCards_grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    overflow-x: visible;
+}
+
+.categoryCards_grid .categoryCard {
+    min-width: 0;
+}
+
+.categoryCards_grid .categoryTitle {
+    white-space: normal;
+}
+
 .categoryCards::-webkit-scrollbar {
     display: none;
 }
