@@ -1,3 +1,5 @@
+import type { BlogCategory } from "./categories";
+
 export interface StrapiImage {
     id: number;
     documentId: string;
@@ -127,6 +129,7 @@ export interface BlogPost {
     coverImage?: StrapiImage | null;
     og_image?: StrapiImage[];
     author?: string;
+    category?: BlogCategory | null;
     tags?: string[];
     seo?: BlogPostSeo;
     ai_generated?: boolean;

@@ -172,6 +172,7 @@ export const BlogPostSchema = z.object({
   readTime: z.number().nullable().optional(),
   featured: z.boolean().nullable().optional(),
   author: z.string().nullable().optional(),
+  category: z.string().nullable().optional(),
   tags: z.any().nullable().optional(),
   seo: SeoComponentSchema.nullable().optional(),
   ai_generated: z.boolean().nullable().optional(),

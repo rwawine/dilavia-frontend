@@ -6,6 +6,7 @@
 import { cache } from "react";
 import { get } from "@/lib/strapi/client";
 import { BlogPost, StrapiResponse } from "../model/types";
+import type { BlogCategory } from "../model/categories";
 import {
     StrapiListResponseSchema,
     BlogPostSchema,
@@ -40,6 +41,7 @@ function validateBlogList(json: unknown, url: string): StrapiResponse<BlogPost> 
 export async function fetchBlogPosts(
     page = 1,
     pageSize = 25,
+    category?: BlogCategory,
 ): Promise<StrapiResponse<BlogPost>> {
     const params = new URLSearchParams({
         "pagination[page]": page.toString(),
@@ -47,6 +49,7 @@ export async function fetchBlogPosts(
         sort: "publishedAt:desc",
         ...BLOG_POPULATE,
     });
+    if (category) params.set("filters[category][$eq]", category);
 
     const path = `/blog-posts?${params.toString()}`;
 
@@ -55,6 +58,26 @@ export async function fetchBlogPosts(
     });
 
     return validateBlogList(json, path);
+}
+
+/**
+ * Рубрики, в которых есть хотя бы одна опубликованная статья.
+ * При ошибке запроса возвращает null — тогда показываем все рубрики.
+ */
+export async function fetchUsedBlogCategories(): Promise<Set<string> | null> {
+    try {
+        const json = await get<{ category?: string | null }[]>(
+            "/blog-posts?fields[0]=category&pagination[pageSize]=100",
+            { next: { revalidate: REVALIDATE.MEDIUM, tags: ["blog-posts"] } },
+        );
+        if (!json?.data) return null;
+        return new Set(
+            json.data.map((post) => post.category).filter((c): c is string => !!c),
+        );
+    } catch (error) {
+        logger.warn("[blogApi] failed to fetch blog categories", error);
+        return null;
+    }
 }
 
 /**

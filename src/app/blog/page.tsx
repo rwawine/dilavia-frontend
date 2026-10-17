@@ -1,4 +1,11 @@
-import { fetchBlogPosts, BlogPost, getPostThumbnail } from "@/entities/blog";
+import {
+  fetchBlogPosts,
+  fetchUsedBlogCategories,
+  BlogPost,
+  getPostThumbnail,
+  BLOG_CATEGORIES,
+  isBlogCategory,
+} from "@/entities/blog";
 import { BlogListSchema } from "@/widgets/blog-list/SEO";
 import Link from "next/link";
 import Image from "next/image";
@@ -13,7 +20,16 @@ import { getUiStrings } from "@/services/uiStrings";
 export const revalidate = 3600; // Cache for 1 hour
 
 interface BlogPageProps {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; category?: string }>;
+}
+
+/** URL списка блога с сохранением рубрики и страницы. */
+function blogHref(category?: string, page = 1): string {
+  const params = new URLSearchParams();
+  if (category) params.set("category", category);
+  if (page > 1) params.set("page", String(page));
+  const query = params.toString();
+  return query ? `/blog?${query}` : "/blog";
 }
 
 export async function generateMetadata(
@@ -78,14 +94,23 @@ export async function generateMetadata(
 export default async function BlogListPage(props: BlogPageProps) {
   const searchParams = await props.searchParams;
   const currentPage = Number(searchParams.page) || 1;
+  const category = isBlogCategory(searchParams.category)
+    ? searchParams.category
+    : undefined;
   const pageSize = 12;
   const { blog: s } = await getUiStrings();
+
+  // Кнопки рубрик без статей скрываем (активную оставляем, чтобы был виден выбор).
+  const usedCategories = await fetchUsedBlogCategories();
+  const visibleCategories = BLOG_CATEGORIES.filter(
+    (c) => !usedCategories || usedCategories.has(c.value) || c.value === category,
+  );
 
   let posts: BlogPost[] = [];
   let totalPages = 0;
 
   try {
-    const { data, meta } = await fetchBlogPosts(currentPage, pageSize);
+    const { data, meta } = await fetchBlogPosts(currentPage, pageSize, category);
     posts = data;
     totalPages = meta?.pagination?.pageCount || 0;
   } catch (error) {
@@ -104,6 +129,22 @@ export default async function BlogListPage(props: BlogPageProps) {
         ]}
         title={s.listTitle}
       />
+
+      <nav className={styles.filters} aria-label="Рубрики блога">
+        {[{ value: undefined, label: "Все" }, ...visibleCategories].map(
+          ({ value, label }) => (
+            <Link
+              key={label}
+              href={blogHref(value)}
+              scroll={false}
+              aria-current={value === category ? "page" : undefined}
+              className={`${styles.filters__item} ${value === category ? styles["filters__item--active"] : ""}`}
+            >
+              {label}
+            </Link>
+          ),
+        )}
+      </nav>
 
       {posts.length > 0 ? (
         <div className={styles.blog__grid}>
@@ -146,7 +187,7 @@ export default async function BlogListPage(props: BlogPageProps) {
           <div className={styles.blog__empty_icon}>{s.emptyIcon}</div>
           <h2 className={styles.blog__empty_title}>{s.emptyTitle}</h2>
           <p className={styles.blog__empty_text}>
-            {posts.length === 0 && totalPages === 0
+            {posts.length === 0 && totalPages === 0 && !category
               ? s.emptyTextLoadFailed
               : s.emptyTextPreparing}
           </p>
@@ -159,7 +200,7 @@ export default async function BlogListPage(props: BlogPageProps) {
             (pageNum) => (
               <Link
                 key={pageNum}
-                href={`/blog?page=${pageNum}`}
+                href={blogHref(category, pageNum)}
                 className={`${styles.pagination__item} ${pageNum === currentPage
                   ? styles["pagination__item--active"]
                   : ""
