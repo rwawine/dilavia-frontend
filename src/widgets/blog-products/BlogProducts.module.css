@@ -1,0 +1,12 @@
+.wrap {
+  max-width: 900px;
+  margin: 40px auto 0;
+  padding: 0 16px;
+}
+
+.more {
+  display: inline-block;
+  margin-top: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+}

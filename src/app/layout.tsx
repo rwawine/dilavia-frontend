@@ -46,9 +46,6 @@ export default async function RootLayout({
         <link rel="alternate" hrefLang="ru" href="https://dilavia.by" />
         <link rel="alternate" hrefLang="x-default" href="https://dilavia.by" />
 
-        {/* SEO - specific robots tag for Yandex */}
-        <meta name="robots" content="noyaca" />
-
         {/* DNS Prefetch & Preconnect for performance */}
         <link rel="dns-prefetch" href="https://admin.dilavia.by" />
         <link

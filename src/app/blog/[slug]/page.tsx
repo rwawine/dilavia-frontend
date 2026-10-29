@@ -7,6 +7,7 @@ import styles from "../BlogPost.module.css";
 import { Metadata } from "next";
 import { BackToBlogButton } from "./BackToBlogButton";
 import { LatestBlogPosts } from "@/widgets/blog-list";
+import { BlogProducts } from "@/widgets/blog-products/BlogProducts";
 
 // ISR: статичная генерация + on-demand revalidation через /api/revalidate.
 // Если приходит slug, не закрытый generateStaticParams, рендерим на лету.
@@ -309,6 +310,8 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
         )} */}
         {post.content && renderNodes(processedBlocks)}
       </div>
+
+      <BlogProducts postTitle={post.title} />
 
       <footer className={styles.post__footer}>
         <BackToBlogButton />

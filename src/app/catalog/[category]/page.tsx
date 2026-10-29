@@ -18,7 +18,10 @@ import { getFilterStateFromParams } from "@/lib/catalog/page-helpers";
 import { generateBreadcrumbSchema } from "@/lib/seo/schemas";
 import { generatePageMetadata } from "@/lib/metadata";
 import { seoFromCms } from "@/shared/lib/seo/fromCms";
-import { fetchCategoryPageBySlug } from "@/services/categoryPage";
+import {
+  fetchCategoryPageBySlug,
+  fetchCategoryPages,
+} from "@/services/categoryPage";
 import { permanentRedirect } from "next/navigation";
 import { blocksToPlainText } from "@/services/strapi/blocks";
 import { RichTextRenderer } from "@/shared/ui/RichTextRenderer";
@@ -100,6 +103,16 @@ export default async function CategoryPage({
   //    (/catalog/<product-slug>). 308-редиректим на каноническую форму
   //    /catalog/<category-slug>/<product-slug>.
   if (!cmsPage) {
+    // Slug в другом регистре (/catalog/pufiki вместо /catalog/Pufiki) — иначе
+    // это URL-дубль/soft 404. 308 на каноническую запись из CMS.
+    const allCategories = await fetchCategoryPages();
+    const sameSlugOtherCase = allCategories.find(
+      (c) => !c.parent?.slug && c.slug.toLowerCase() === categorySlug.toLowerCase(),
+    );
+    if (sameSlugOtherCase && sameSlugOtherCase.slug !== categorySlug) {
+      permanentRedirect(`/catalog/${sameSlugOtherCase.slug}`);
+    }
+
     const product = await getProductBySlug(categorySlug);
     if (product) {
       // product.category.code теперь = slug корневой category-page (relation).
