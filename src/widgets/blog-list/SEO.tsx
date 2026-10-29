@@ -11,8 +11,17 @@ import { JsonLd } from "@/shared/seo/JsonLd";
  */
 export function generateBlogMetadata(post: BlogPost): Metadata {
   const coverUrl = getPostThumbnail(post) || undefined;
+  const postPath = `/blog/${post.slug}`;
+  const cmsSeo = (post.seo as SeoComponent | null) ?? null;
+  // Ручной canonicalURL из CMS бывает ошибочным (напр. без «/blog/») — тогда
+  // страница указывает на несуществующий URL и выпадает из индекса. Принимаем
+  // только override, ведущий на саму статью.
+  const seo =
+    cmsSeo?.canonicalURL && !cmsSeo.canonicalURL.replace(/\/$/, "").endsWith(postPath)
+      ? { ...cmsSeo, canonicalURL: null }
+      : cmsSeo;
   return seoFromCms(
-    (post.seo as SeoComponent | null) ?? null,
+    seo,
     `/blog/${post.slug}`,
     {
       title: post.title,

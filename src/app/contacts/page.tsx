@@ -1,4 +1,6 @@
 import React from "react";
+import type { Metadata } from "next";
+import { seoFromCms } from "@/shared/lib/seo/fromCms";
 import styles from "./ContactsPage.module.css";
 import { ContactForm } from "@/features/contact";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -7,6 +9,13 @@ import { getSiteSettings } from "@/services/siteSettings";
 import { getPageByType } from "@/services/page";
 import { findBlock } from "@/services/strapi/blocks";
 import { JsonLd } from "@/shared/seo/JsonLd";
+
+// Без собственных метаданных страница наследовала canonical главной («/»):
+// Google склеивал /contacts с главной и не индексировал отдельно.
+export const metadata: Metadata = seoFromCms(null, "/contacts", {
+  title: `Контакты — ${APP_CONFIG.name}, мебельная фабрика в Минске`,
+  description: `Адрес, телефоны и режим работы мебельной фабрики ${APP_CONFIG.name} в Минске. Свяжитесь с нами или оставьте заявку на консультацию.`,
+});
 
 export default async function ContactsPage() {
   // Тянем данные из CMS параллельно. При любой ошибке используем fallback из APP_CONFIG.
