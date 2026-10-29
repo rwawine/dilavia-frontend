@@ -7,11 +7,20 @@
  *
  * /catalog — полноценная хаб-страница каталога (список корневых категорий),
  *   индексируется и служит точкой входа для internal linking (НЕ редирект).
+ *
+ * lastModified — реальная дата изменения записи в CMS (updatedAt). У страниц
+ * без собственной даты (about/contacts/delivery/reviews) поле опущено: лучше
+ * не указывать lastmod, чем отдавать Google ложный «обновлено сейчас».
  */
 import type { MetadataRoute } from "next";
 import { fetchProducts } from "@/entities/product";
 import { fetchBlogPosts } from "@/entities/blog";
 import { fetchCategoryPages } from "@/services/categoryPage";
+import {
+  fetchCategoryDates,
+  fetchProductDates,
+  latestDate,
+} from "@/services/sitemapDates";
 import { APP_CONFIG } from "@/config/app.config";
 
 const BASE_URL = APP_CONFIG.baseUrl.replace(/\/$/, "");
@@ -22,20 +31,43 @@ export const revalidate = 3600;
 export const fetchCache = "default-cache";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
+  const [productDates, categoryDates] = await Promise.all([
+    fetchProductDates().catch(() => new Map<string, Date>()),
+    fetchCategoryDates().catch(() => new Map<string, Date>()),
+  ]);
 
-  // 1) Статические маршруты. /catalog — индексируемый хаб каталога (включаем).
+  // 1) Блог-посты (нужны раньше остальных: от них зависит lastmod хаба /blog).
+  let blogRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const { data: posts } = await fetchBlogPosts(1, 100);
+    blogRoutes = posts.map((post) => ({
+      url: `${BASE_URL}/blog/${post.slug}`,
+      lastModified: post.updatedAt ? new Date(post.updatedAt) : undefined,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    }));
+  } catch (error) {
+    console.error("[sitemap] blog fetch failed:", error);
+  }
+
+  const blogLatest = latestDate(blogRoutes.map((r) => r.lastModified as Date | undefined));
+  const catalogLatest = latestDate([
+    ...productDates.values(),
+    ...categoryDates.values(),
+  ]);
+
+  // 2) Статические маршруты. /catalog — индексируемый хаб каталога (включаем).
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${BASE_URL}/`,         lastModified: now, changeFrequency: "weekly",  priority: 1.0 },
-    { url: `${BASE_URL}/catalog`,  lastModified: now, changeFrequency: "weekly",  priority: 0.9 },
-    { url: `${BASE_URL}/about`,    lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${BASE_URL}/contacts`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${BASE_URL}/delivery`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${BASE_URL}/reviews`,  lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${BASE_URL}/blog`,     lastModified: now, changeFrequency: "weekly",  priority: 0.7 },
+    { url: `${BASE_URL}/`,         lastModified: latestDate([catalogLatest, blogLatest]), changeFrequency: "weekly",  priority: 1.0 },
+    { url: `${BASE_URL}/catalog`,  lastModified: catalogLatest, changeFrequency: "weekly",  priority: 0.9 },
+    { url: `${BASE_URL}/about`,    changeFrequency: "monthly", priority: 0.7 },
+    { url: `${BASE_URL}/contacts`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${BASE_URL}/delivery`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${BASE_URL}/reviews`,  changeFrequency: "monthly", priority: 0.6 },
+    { url: `${BASE_URL}/blog`,     lastModified: blogLatest, changeFrequency: "weekly",  priority: 0.7 },
   ];
 
-  // 2) Категории и подкатегории из CMS.
+  // 3) Категории и подкатегории из CMS.
   let categoryRoutes: MetadataRoute.Sitemap = [];
   try {
     const categoryPages = await fetchCategoryPages();
@@ -45,7 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         : `/catalog/${cp.slug}`;
       return {
         url: `${BASE_URL}${path}`,
-        lastModified: now,
+        lastModified: categoryDates.get(cp.slug),
         changeFrequency: "weekly" as const,
         // Корневые — выше приоритетом, подкатегории — чуть ниже.
         priority: cp.parent ? 0.8 : 0.9,
@@ -55,7 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("[sitemap] category-pages fetch failed:", error);
   }
 
-  // 3) Товары: product.category.code = slug категории (relation на category-page).
+  // 4) Товары: product.category.code = slug категории (relation на category-page).
   let productRoutes: MetadataRoute.Sitemap = [];
   try {
     const products = await fetchProducts();
@@ -63,26 +95,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((p) => !!p.slug && !!p.category?.code)
       .map((p) => ({
         url: `${BASE_URL}/catalog/${p.category!.code}/${p.slug}`,
-        lastModified: now,
+        lastModified: productDates.get(p.slug),
         changeFrequency: "weekly" as const,
         priority: 0.7,
       }));
   } catch (error) {
     console.error("[sitemap] products fetch failed:", error);
-  }
-
-  // 4) Блог-посты
-  let blogRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const { data: posts } = await fetchBlogPosts(1, 100);
-    blogRoutes = posts.map((post) => ({
-      url: `${BASE_URL}/blog/${post.slug}`,
-      lastModified: post.updatedAt ? new Date(post.updatedAt) : now,
-      changeFrequency: "weekly",
-      priority: 0.6,
-    }));
-  } catch (error) {
-    console.error("[sitemap] blog fetch failed:", error);
   }
 
   return [
