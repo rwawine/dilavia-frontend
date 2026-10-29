@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import CatalogClientV2 from "../../CatalogClientV2";
 import ProductDetail from "../../[productId]/ProductDetail";
@@ -309,6 +309,15 @@ export default async function SlugPage({
   // иначе 404 — чтобы не плодить мусорные URL.
   const parentPage = await fetchCategoryPageBySlug(categorySlug);
   if (!parentPage) {
+    // Тот же slug категории в другом регистре (/catalog/Pufiki/x ↔ /catalog/pufiki/x)
+    // — 308 на каноническую запись из CMS, чтобы проиндексированные URL не 404-лись.
+    const allCategories = await fetchCategoryPages();
+    const sameSlugOtherCase = allCategories.find(
+      (c) => !c.parent?.slug && c.slug.toLowerCase() === categorySlug.toLowerCase(),
+    );
+    if (sameSlugOtherCase && sameSlugOtherCase.slug !== categorySlug) {
+      permanentRedirect(`/catalog/${sameSlugOtherCase.slug}/${slug}`);
+    }
     notFound();
   }
 
