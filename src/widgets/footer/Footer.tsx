@@ -18,11 +18,13 @@ const defaultFurnitureLinks: LinkComponent[] = [
   { label: "Диваны в Минске", url: "/catalog/divany" },
   { label: "Кровати для спальни", url: "/catalog/krovati" },
   { label: "Мягкие кресла", url: "/catalog/armchairs" },
+  { label: "Мебель на заказ", url: "/mebel-na-zakaz" },
 ];
 
 const defaultSiteLinks: LinkComponent[] = [
   { label: "Главная", url: "/" },
   { label: "Каталог мебели", url: "/catalog" },
+  { label: "Мебель на заказ", url: "/mebel-na-zakaz" },
   { label: "Доставка и оплата", url: "/delivery" },
   { label: "Отзывы клиентов", url: "/reviews" },
   { label: "О компании", url: "/about" },
@@ -133,8 +135,11 @@ export async function Footer() {
 
   const clientLinks =
     pickColumn(footer.columns, [/^Покупателю$/i, /^Клиентам$/i]) ?? defaultClientLinks;
-  const furnitureLinks =
+  const furnitureBase =
     pickColumn(footer.columns, [/^Каталог$/i, /^Мебель$/i]) ?? defaultFurnitureLinks;
+  const furnitureLinks = furnitureBase.some((l) => l.url === "/mebel-na-zakaz")
+    ? furnitureBase
+    : [...furnitureBase, { label: "Мебель на заказ", url: "/mebel-na-zakaz" }];
   const siteLinks =
     pickColumn(footer.columns, [/^Разделы сайта$/i, /^Навигация$/i]) ?? defaultSiteLinks;
 

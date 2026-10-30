@@ -39,6 +39,12 @@ const REVIEWS_LINK: NavLink = {
   navTitle: "Отзывы клиентов",
 };
 
+const CUSTOM_LINK: NavLink = {
+  title: "Мебель на заказ",
+  url: "/mebel-na-zakaz",
+  navTitle: "Мягкая мебель на заказ",
+};
+
 /**
  * Из CMS-меню убираем «Каталог» (он рендерится отдельным мега-меню с картинками
  * и завязан на фиксированный набор категорий) и берём только верхние пункты-ссылки.
@@ -74,6 +80,11 @@ function buildNavLinks(
     } else {
       filtered.push(REVIEWS_LINK);
     }
+  }
+
+  if (!filtered.some((l) => l.url.toLowerCase() === CUSTOM_LINK.url)) {
+    // Ссылка на страницу «Мебель на заказ» — сразу после «Главной».
+    filtered.splice(Math.min(1, filtered.length), 0, CUSTOM_LINK);
   }
 
   return filtered;

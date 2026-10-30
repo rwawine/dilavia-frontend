@@ -18,6 +18,7 @@ import Image from "next/image";
 // Дефолтные навигационные ссылки (используются как fallback, если CMS недоступен).
 const DEFAULT_NAV_LINKS = [
   { title: "Главная", url: "/", navTitle: "Главная страница" },
+  { title: "Мебель на заказ", url: "/mebel-na-zakaz", navTitle: "Мягкая мебель на заказ" },
   {
     title: "Доставка и оплата",
     url: "/delivery",
