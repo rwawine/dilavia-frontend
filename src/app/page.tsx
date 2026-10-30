@@ -277,7 +277,9 @@ export default async function HomePage() {
           title={sofasTitle}
           description={sofasDesc}
           titleTag="h2"
-          priority={true}
+          // Блок ниже баннера: предзагрузка 4 фото с высшим приоритетом отнимала
+          // канал у картинки баннера (LCP), особенно на телефоне.
+          priority={false}
         />
       </Suspense>
 

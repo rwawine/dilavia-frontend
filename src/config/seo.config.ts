@@ -52,8 +52,8 @@ export const DEFAULT_VIEWPORT: Viewport = {
     themeColor: "#ffffff",
     width: "device-width",
     initialScale: 1,
-    maximumScale: 1,
-    userScalable: false,
+    // Масштабирование разрешено (доступность: maximum-scale=1 / user-scalable=no
+    // мешают людям с плохим зрением и помечаются Lighthouse как ошибка).
 };
 
 export const DEFAULT_METADATA: Metadata = {

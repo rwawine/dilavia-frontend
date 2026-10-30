@@ -51,5 +51,6 @@ export async function fetchHeroSlides(): Promise<Slide[]> {
           formats: s.image!.formats as Slide["image"][number]["formats"],
         },
       ],
+      ...(s.mobileImage?.url ? { mobileImageUrl: s.mobileImage.url } : {}),
     }));
 }

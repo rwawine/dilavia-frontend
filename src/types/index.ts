@@ -142,6 +142,8 @@ export interface Slide {
       [key: string]: { url: string };
     };
   }[];
+  /** Отдельная картинка для телефона (поле mobileImage в CMS). Необязательна. */
+  mobileImageUrl?: string;
 }
 
 export interface SliderHeroBannerProps {

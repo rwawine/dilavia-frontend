@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/shared/ui/Button";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Autoplay } from "swiper/modules";
+import { Navigation, Autoplay, Pagination } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
 import "swiper/css";
 import "swiper/css/navigation";
+import "swiper/css/pagination";
 
 import type { SliderHeroBannerProps } from "@/types";
 import { OptimizedImage } from "@/shared/ui/OptimizedImage/OptimizedImage";
@@ -17,8 +18,25 @@ interface SwiperContentProps extends SliderHeroBannerProps {
   onLoaded?: () => void;
 }
 
+/** Кадр 4:3 для телефона из Cloudinary-картинки; null, если URL не Cloudinary. */
+function cloudinaryMobileCrop(url: string): string | null {
+  if (!/^https:\/\/res\.cloudinary\.com\/.+\/image\/upload\//.test(url)) return null;
+  return url.replace("/image/upload/", "/image/upload/c_fill,ar_4:3,g_auto,w_1080/");
+}
+
 export default function SwiperContent({ slides, onLoaded }: SwiperContentProps) {
   const swiperRef = useRef<SwiperType>(null);
+
+  // Компонент грузится только на клиенте (ssr:false), поэтому window доступен сразу.
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 768px)");
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
 
 
@@ -27,10 +45,15 @@ export default function SwiperContent({ slides, onLoaded }: SwiperContentProps) 
   return (
     <>
       <Swiper
-        modules={[Autoplay, Navigation]}
+        modules={[Autoplay, Navigation, Pagination]}
         speed={500}
         loop={true}
         grabCursor={true}
+        // На телефоне высота слайдера подстраивается под текущий слайд (без пустого
+        // места под коротким текстом); на десктопе блок фиксированной высоты.
+        // key перемонтирует Swiper при переходе между мобильным и десктопным режимом.
+        key={isMobile ? "mobile" : "desktop"}
+        autoHeight={isMobile}
         autoplay={{
           delay: 6000,
           disableOnInteraction: false,
@@ -40,6 +63,11 @@ export default function SwiperContent({ slides, onLoaded }: SwiperContentProps) 
           prevEl: `.${styles.navButtonPrev}`,
           nextEl: `.${styles.navButtonNext}`,
         }}
+        pagination={
+          isMobile && validSlides.length > 1
+            ? { el: `.${styles.mobileDots}`, clickable: true }
+            : false
+        }
         onAfterInit={(swiper) => {
           swiperRef.current = swiper;
           // Small timeout to ensure first frame is rendered
@@ -52,12 +80,22 @@ export default function SwiperContent({ slides, onLoaded }: SwiperContentProps) 
         }}
         className={styles.swiperContainer}
       >
-        {validSlides.map((slide, index) => (
+        {validSlides.map((slide, index) => {
+          // На телефоне: mobileImage из CMS, а если её нет — кадр 4:3, который
+          // Cloudinary сам вырезает вокруг главного объекта (g_auto). Для картинок
+          // не из Cloudinary остаётся широкая картинка целиком.
+          const mobileSrc = slide.mobileImageUrl ?? cloudinaryMobileCrop(slide.image[0].url);
+          const useMobileImage = isMobile && !!mobileSrc;
+          return (
           <SwiperSlide key={slide.id || index} className={styles.swiperSlide}>
             <div className={styles.slideContentWrapper}>
-              <div className={styles.backgroundImageWrapper}>
+              <div
+                className={`${styles.backgroundImageWrapper} ${
+                  useMobileImage ? styles.mobilePhoto : ""
+                }`}
+              >
                 <OptimizedImage
-                  src={slide.image[0].url}
+                  src={useMobileImage ? (mobileSrc as string) : slide.image[0].url}
                   alt={slide.title}
                   fill={true}
                   className={styles.backgroundImage}
@@ -84,8 +122,12 @@ export default function SwiperContent({ slides, onLoaded }: SwiperContentProps) 
               </div>
             </div>
           </SwiperSlide>
-        ))}
+          );
+        })}
       </Swiper>
+
+      {/* Точки слайдов — только на телефоне (там стрелки скрыты) */}
+      <div className={styles.mobileDots} />
 
       {/* Custom Navigation */}
       {validSlides.length > 1 && (
