@@ -29,6 +29,7 @@ import { APP_CONFIG } from "@/config/app.config";
 import { JsonLd } from "@/shared/seo/JsonLd";
 import { Container } from "@/shared/ui/Container";
 import { FeaturedProducts } from "@/widgets/featured-products/FeaturedProducts";
+import { TopicChips } from "@/features/catalog-topics/TopicChips";
 import { RelatedCategories } from "@/widgets/related-categories/RelatedCategories";
 import { SubcategoryGrid } from "@/widgets/subcategory-grid/SubcategoryGrid";
 
@@ -251,6 +252,7 @@ export default async function CategoryPage({
               items={cmsPage.children}
               counts={subCounts}
             />
+            {categorySlug === "divany" ? <TopicChips /> : null}
             <FeaturedProducts products={cmsPage.featuredProducts} />
           </>
         }
