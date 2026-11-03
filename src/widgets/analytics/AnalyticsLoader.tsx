@@ -70,7 +70,14 @@ export function AnalyticsLoader({ analytics }: { analytics?: AnalyticsComponent 
       window.gtag = gtag;
       gtag('js', new Date());
       ${googleAdsId ? `gtag('config', ${JSON.stringify(googleAdsId)});` : ""}
-      ${ga4Id ? `gtag('config', ${JSON.stringify(ga4Id)});` : ""}
+      ${
+        ga4Id
+          ? // Если GA4 уже подключён через GTM (Google tag), page_view шлёт GTM —
+            // отключаем его здесь, иначе просмотры задваиваются. Нужен этот config,
+            // чтобы gtag('event', …) из кода сайта доходили до GA4 напрямую.
+            `gtag('config', ${JSON.stringify(ga4Id)}${gtmId ? ", {send_page_view: false}" : ""});`
+          : ""
+      }
     `);
   }
 
