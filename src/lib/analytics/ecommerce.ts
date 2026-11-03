@@ -34,17 +34,30 @@ export interface Ga4Item {
   index?: number;
 }
 
-function pushEvent(name: string, params: Record<string, unknown>): void {
-  if (typeof window === "undefined") return;
+/**
+ * Кладёт gtag-команду в dataLayer. GTM и gtag.js распознают ТОЛЬКО объект
+ * `arguments` (как это делает официальный `function gtag(){dataLayer.push(arguments)}`),
+ * а обычный массив игнорируют — раньше из-за этого события не доходили до GA4.
+ * Не зависит от `window.gtag`: загрузчик аналитики определяет gtag внутри
+ * своей функции, глобально его нет.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function gtagCommand(..._args: unknown[]): void {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const w = window as any;
-  if (typeof w.gtag === "function") {
-    w.gtag("event", name, params);
-    return;
-  }
   w.dataLayer = w.dataLayer || [];
-  // Формат идентичен gtag('event', name, params) — gtag.js разберёт при загрузке.
-  w.dataLayer.push(["event", name, params]);
+  // eslint-disable-next-line prefer-rest-params
+  w.dataLayer.push(arguments);
+}
+
+function pushEvent(name: string, params: Record<string, unknown>): void {
+  if (typeof window === "undefined") return;
+  gtagCommand("event", name, params);
+}
+
+/** Конверсия Google Ads (событие `conversion` с send_to вида AW-XXXX/label). */
+export function trackAdsConversion(sendTo: string): void {
+  pushEvent("conversion", { send_to: sendTo });
 }
 
 export function productToItem(

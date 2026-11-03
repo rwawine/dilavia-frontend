@@ -5,7 +5,7 @@ import { useCartStore } from "@/entities/cart";
 import type { AdditionalOption } from "@/entities/product";
 import type { CartItem } from "@/entities/cart";
 import { useCartStrings } from "@/app/providers/UiStringsProvider";
-import { trackBeginCheckout } from "@/lib/analytics/ecommerce";
+import { trackBeginCheckout, trackAdsConversion } from "@/lib/analytics/ecommerce";
 
 export function useCartPage() {
     const [isMounted, setIsMounted] = useState(false);
@@ -157,11 +157,7 @@ export function useCartPage() {
         setOrderSubmitted(true, currentTotal, allItems, orderNumber);
 
         // 4. Analytics
-        if (typeof window !== "undefined" && window.gtag) {
-            window.gtag("event", "conversion", {
-                send_to: "AW-17322570356/uHsmCIvMhfAaEPTkhcRA",
-            });
-        }
+        trackAdsConversion("AW-17322570356/uHsmCIvMhfAaEPTkhcRA");
 
         // 5. Visual feedback
         window.scrollTo({ top: 0, behavior: "smooth" });

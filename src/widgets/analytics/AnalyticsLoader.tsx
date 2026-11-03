@@ -67,6 +67,7 @@ export function AnalyticsLoader({ analytics }: { analytics?: AnalyticsComponent 
       document.head.appendChild(gtagScript);
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      window.gtag = gtag;
       gtag('js', new Date());
       ${googleAdsId ? `gtag('config', ${JSON.stringify(googleAdsId)});` : ""}
       ${ga4Id ? `gtag('config', ${JSON.stringify(ga4Id)});` : ""}
