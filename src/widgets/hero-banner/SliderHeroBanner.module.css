@@ -302,6 +302,26 @@
         height: auto;
     }
 
+    /* Смена заготовки на настоящий Swiper не должна менять высоту блока:
+       - пока Swiper не инициализирован, он лежит поверх невидимым (в потоке только заготовка);
+       - как только инициализирован, заготовка уходит под него (из потока), а высоту
+         задаёт слайдер (autoHeight) — она равна высоте заготовки. */
+    .swiperContainer:not(:global(.swiper-initialized)) {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .fallbackWrapper:has(+ :global(.swiper-initialized)) {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+
     .slideContentWrapper {
         display: flex;
         flex-direction: column;

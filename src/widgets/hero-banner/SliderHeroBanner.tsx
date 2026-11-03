@@ -3,10 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import { getImageProps } from "next/image";
 import { Button } from "@/shared/ui/Button";
 import type { SliderHeroBannerProps } from "@/types";
-import { OptimizedImage } from "@/shared/ui/OptimizedImage/OptimizedImage";
 import styles from "./SliderHeroBanner.module.css";
+import { cloudinaryMobileCrop } from "./mobileCrop";
 
 // Separate fallback component to use in loading prop
 const BannerFallback = ({ slides }: SliderHeroBannerProps) => {
@@ -14,18 +15,42 @@ const BannerFallback = ({ slides }: SliderHeroBannerProps) => {
   const slide = slides[0];
   if (!slide || !slide.image?.[0]?.url) return null;
 
+  // Заготовка должна быть копией мобильного слайдера (рамка 4:3 и та же картинка),
+  // иначе при подмене на настоящий Swiper высота баннера скачет (CLS). Картинку для
+  // телефона берём через <picture>: тот же URL, что у слайдера, поэтому второй раз
+  // она не скачивается.
+  const wide = slide.image[0].url;
+  const mobileSrc = slide.mobileImageUrl ?? cloudinaryMobileCrop(wide);
+  const common = { alt: slide.title, sizes: "100vw", fill: true } as const;
+  const desktop = getImageProps({ ...common, src: wide, priority: true, quality: 90 });
+  const mobile = mobileSrc ? getImageProps({ ...common, src: mobileSrc, quality: 80 }) : null;
+
   return (
     <div className={styles.slideContentWrapper}>
-      <div className={styles.backgroundImageWrapper}>
-        <OptimizedImage
-          src={slide.image[0].url}
-          alt={slide.title}
-          fill={true}
+      <div
+        className={`${styles.backgroundImageWrapper} ${mobile ? styles.mobilePhoto : ""}`}
+      >
+        <div
           className={styles.backgroundImage}
-          priority={true}
-          quality={90}
-          sizes="100vw"
-        />
+          style={{ position: "relative", display: "inline-block", overflow: "hidden", borderRadius: "0.375rem" }}
+        >
+          <picture>
+            {mobile && (
+              <source media="(max-width: 768px)" srcSet={mobile.props.srcSet} sizes="100vw" />
+            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              {...desktop.props}
+              alt={slide.title}
+              style={{
+                ...desktop.props.style,
+                objectFit: "cover",
+                objectPosition: "center",
+                backgroundColor: "#fff",
+              }}
+            />
+          </picture>
+        </div>
         <div className={styles.overlay} />
       </div>
       <div className={styles.contentContainer}>

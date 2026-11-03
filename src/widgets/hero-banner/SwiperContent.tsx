@@ -13,15 +13,10 @@ import "swiper/css/pagination";
 import type { SliderHeroBannerProps } from "@/types";
 import { OptimizedImage } from "@/shared/ui/OptimizedImage/OptimizedImage";
 import styles from "./SliderHeroBanner.module.css";
+import { cloudinaryMobileCrop } from "./mobileCrop";
 
 interface SwiperContentProps extends SliderHeroBannerProps {
   onLoaded?: () => void;
-}
-
-/** Кадр 4:3 для телефона из Cloudinary-картинки; null, если URL не Cloudinary. */
-function cloudinaryMobileCrop(url: string): string | null {
-  if (!/^https:\/\/res\.cloudinary\.com\/.+\/image\/upload\//.test(url)) return null;
-  return url.replace("/image/upload/", "/image/upload/c_fill,ar_4:3,g_auto,w_1080/");
 }
 
 export default function SwiperContent({ slides, onLoaded }: SwiperContentProps) {
