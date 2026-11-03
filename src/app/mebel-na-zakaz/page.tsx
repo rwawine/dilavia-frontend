@@ -33,7 +33,7 @@ const TYPES = [
   {
     title: "Кресла и пуфики",
     text: "Кресла, которые подходят по стилю к дивану или кровати. Можно заказать в той же обивке, чтобы собрать комплект.",
-    href: "/catalog/armchairs",
+    href: "/catalog/kresla",
   },
 ];
 
@@ -143,7 +143,7 @@ export default function CustomFurniturePage() {
           <p>
             Если вы уже присмотрели модель, откройте её в каталоге и напишите нам, что хотите изменить. Если не
             определились, посмотрите подборки: <Link href="/catalog/divany">диваны</Link>,{" "}
-            <Link href="/catalog/krovati">кровати</Link>, <Link href="/catalog/armchairs">кресла</Link>. А как не
+            <Link href="/catalog/krovati">кровати</Link>, <Link href="/catalog/kresla">кресла</Link>. А как не
             ошибиться с выбором, читайте в статье{" "}
             <Link href="/blog/myagkaya-mebel-na-zakaz">про мягкую мебель на заказ</Link>.
           </p>

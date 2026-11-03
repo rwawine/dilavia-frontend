@@ -17,7 +17,7 @@ const defaultClientLinks: LinkComponent[] = [
 const defaultFurnitureLinks: LinkComponent[] = [
   { label: "Диваны в Минске", url: "/catalog/divany" },
   { label: "Кровати для спальни", url: "/catalog/krovati" },
-  { label: "Мягкие кресла", url: "/catalog/armchairs" },
+  { label: "Мягкие кресла", url: "/catalog/kresla" },
   { label: "Мебель на заказ", url: "/mebel-na-zakaz" },
 ];
 
