@@ -41,10 +41,14 @@ export const SEO_CONFIG = {
         site: "@dilavia_by",
         creator: "@dilavia_by",
     },
+    // SVG + PNG ≥120×120: Яндекс Вебмастер не принимает значок меньше 120×120.
     icons: {
-        icon: "/favicon.ico",
-        shortcut: "/favicon.ico",
-        apple: "/favicon.ico",
+        icon: [
+            { url: "/icon.svg", type: "image/svg+xml" },
+            { url: "/icon-182.png", type: "image/png", sizes: "182x182" },
+        ],
+        shortcut: "/icon-182.png",
+        apple: "/icon-182.png",
     },
 } as const;
 
@@ -78,7 +82,7 @@ export const DEFAULT_METADATA: Metadata = {
         description: SEO_CONFIG.description,
         images: [...(SEO_CONFIG.openGraph.images || [])],
     },
-    icons: SEO_CONFIG.icons,
+    icons: { ...SEO_CONFIG.icons, icon: [...SEO_CONFIG.icons.icon] },
     robots: {
         index: true,
         follow: true,

@@ -34,7 +34,6 @@ export function rootMetadataFromCms(settings: SiteSettings): Metadata {
       ? seo.keywords.filter(Boolean).join(", ")
       : undefined;
 
-  const faviconUrl = absolutizeMedia(settings.favicon?.url);
   const ogImageUrl =
     absolutizeMedia(settings.ogDefaultImage?.url) ||
     absolutizeMedia(seo?.shareImage?.url);
@@ -50,9 +49,7 @@ export function rootMetadataFromCms(settings: SiteSettings): Metadata {
   if (keywords) {
     merged.keywords = keywords;
   }
-  if (faviconUrl) {
-    merged.icons = { icon: faviconUrl, shortcut: faviconUrl, apple: faviconUrl };
-  }
+  // favicon из CMS (32×32) не подходит для Яндекса — значки берутся из SEO_CONFIG.icons.
   if (ogImageUrl) {
     merged.openGraph = {
       ...DEFAULT_METADATA.openGraph,
