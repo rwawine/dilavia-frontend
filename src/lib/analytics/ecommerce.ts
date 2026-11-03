@@ -134,7 +134,10 @@ function mirrorToPixels(name: string, params: Record<string, unknown>): void {
 
 function pushEvent(name: string, params: Record<string, unknown>): void {
   if (typeof window === "undefined") return;
-  gtagCommand("event", name, params);
+  // Событие, пришедшее до загрузки аналитики (например, view_item при открытии
+  // страницы), gtag.js отбрасывает: на этот момент в нём нет ни одного config.
+  // Поэтому ждём, пока загрузчик подключит GA4/Ads, и только потом отправляем.
+  whenReady(() => gtagCommand("event", name, params));
   mirrorToPixels(name, params);
 }
 
