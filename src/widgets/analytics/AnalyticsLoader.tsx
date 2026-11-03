@@ -125,6 +125,11 @@ export function AnalyticsLoader({ analytics }: { analytics?: AnalyticsComponent 
           loaded = true;
           ${dntGuard}
           ${blocks.join("\n")}
+          // Отдаём события, накопленные до загрузки (Метрика / Facebook Pixel).
+          window.__aqReady = true;
+          var aq = window.__aq || [];
+          window.__aq = [];
+          for (var i = 0; i < aq.length; i++) { try { aq[i](); } catch (e) {} }
         }
         var events = ['scroll', 'click', 'touchstart', 'keydown'];
         events.forEach(function(e) {

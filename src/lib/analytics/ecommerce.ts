@@ -50,9 +50,92 @@ function gtagCommand(..._args: unknown[]): void {
   w.dataLayer.push(arguments);
 }
 
+/**
+ * Очередь для Метрики и Facebook Pixel: они грузятся отложенно (см. AnalyticsLoader),
+ * поэтому событие, пришедшее раньше загрузки, ждёт в `window.__aq`. Загрузчик
+ * выставляет `__aqReady` и вызывает накопленное. Размер очереди ограничен.
+ */
+type Hook = () => void;
+const MAX_QUEUE = 50;
+
+function whenReady(fn: Hook): void {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const w = window as any;
+  if (w.__aqReady) {
+    try {
+      fn();
+    } catch {
+      /* аналитика не должна ломать сайт */
+    }
+    return;
+  }
+  const q: Hook[] = (w.__aq = w.__aq || []);
+  if (q.length < MAX_QUEUE) q.push(fn);
+}
+
+/** Идентификаторы JS-целей в Метрике (их нужно создать в счётчике, тип «JavaScript-событие»). */
+const YM_GOALS: Record<string, string> = {
+  generate_lead: "lead",
+  begin_checkout: "begin_checkout",
+  purchase: "purchase",
+  add_to_cart: "add_to_cart",
+  contact_click: "contact_click",
+};
+
+/** Стандартные события Facebook Pixel для наших событий. */
+const FB_EVENTS: Record<string, string> = {
+  view_item: "ViewContent",
+  add_to_cart: "AddToCart",
+  begin_checkout: "InitiateCheckout",
+  purchase: "Purchase",
+  generate_lead: "Lead",
+  contact_click: "Contact",
+};
+
+function fbParams(params: Record<string, unknown>): Record<string, unknown> {
+  const items = Array.isArray(params.items)
+    ? (params.items as Array<{ item_id?: string; quantity?: number }>)
+    : [];
+  return {
+    ...(params.value != null ? { value: params.value } : {}),
+    ...(params.currency ? { currency: params.currency } : {}),
+    ...(items.length
+      ? {
+          content_ids: items.map((i) => i.item_id).filter(Boolean),
+          content_type: "product",
+          num_items: items.reduce((n, i) => n + (i.quantity ?? 1), 0),
+        }
+      : {}),
+  };
+}
+
+/** Дублирует событие в цели Яндекс.Метрики и в Facebook Pixel (если они подключены). */
+function mirrorToPixels(name: string, params: Record<string, unknown>): void {
+  const goal = YM_GOALS[name];
+  const fbEvent = FB_EVENTS[name];
+  if (!goal && !fbEvent) return;
+  whenReady(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const w = window as any;
+    if (goal && typeof w.ym === "function") {
+      const id = w.Ya?.Metrika2?.counters?.()?.[0]?.id;
+      if (id) {
+        // Список товаров в параметры цели не передаём (тяжёлый payload).
+        const goalParams = { ...params };
+        delete goalParams.items;
+        w.ym(id, "reachGoal", goal, goalParams);
+      }
+    }
+    if (fbEvent && typeof w.fbq === "function") {
+      w.fbq("track", fbEvent, fbParams(params));
+    }
+  });
+}
+
 function pushEvent(name: string, params: Record<string, unknown>): void {
   if (typeof window === "undefined") return;
   gtagCommand("event", name, params);
+  mirrorToPixels(name, params);
 }
 
 /** Конверсия Google Ads (событие `conversion` с send_to вида AW-XXXX/label). */
