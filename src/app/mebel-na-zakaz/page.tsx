@@ -166,6 +166,7 @@ export default function CustomFurniturePage() {
           <div className={styles.formBox}>
             <ContactForm
               title="Расскажите, что хотите заказать"
+              leadSource="custom_furniture"
               showPhone
               showTopic={false}
             />

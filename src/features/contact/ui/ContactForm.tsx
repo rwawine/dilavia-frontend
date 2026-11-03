@@ -13,6 +13,7 @@ import { Button } from "@/shared/ui/Button";
 import { Textarea } from "@/shared/ui/Textarea/Textarea";
 import { useContactFormStrings } from "@/app/providers/UiStringsProvider";
 import { useNotification } from "@/hooks/use-notification";
+import { trackGenerateLead } from "@/lib/analytics/ecommerce";
 
 interface ContactFormProps {
   // Настройки для выпадающего меню контактов
@@ -29,6 +30,8 @@ interface ContactFormProps {
 
   // Общие настройки
   title?: string;
+  /** Откуда заявка — уходит в GA4 как lead_source (generate_lead). */
+  leadSource?: string;
   showPhone?: boolean;
   showTopic?: boolean;
   customStyles?: string;
@@ -42,6 +45,7 @@ export function ContactForm({
   showModalFeatures = false,
   modalDescription,
   title,
+  leadSource = "contact_form",
   showPhone = false,
   showTopic = false,
   customStyles,
@@ -259,6 +263,8 @@ export function ContactForm({
             message: false,
             topic: false,
           });
+
+          trackGenerateLead({ source: leadSource });
 
           if (onSuccess) {
             onSuccess(response.data);

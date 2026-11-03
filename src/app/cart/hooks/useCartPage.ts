@@ -5,6 +5,7 @@ import { useCartStore } from "@/entities/cart";
 import type { AdditionalOption } from "@/entities/product";
 import type { CartItem } from "@/entities/cart";
 import { useCartStrings } from "@/app/providers/UiStringsProvider";
+import { trackBeginCheckout } from "@/lib/analytics/ecommerce";
 
 export function useCartPage() {
     const [isMounted, setIsMounted] = useState(false);
@@ -43,6 +44,15 @@ export function useCartPage() {
         applyPromo,
         resetPromo,
     } = store;
+
+    // GA4 begin_checkout: форма оформления показана на странице корзины сразу,
+    // поэтому событие отправляем один раз, когда корзина загружена и не пуста.
+    const checkoutTracked = useRef(false);
+    useEffect(() => {
+        if (!isMounted || checkoutTracked.current || items.length === 0) return;
+        checkoutTracked.current = true;
+        trackBeginCheckout(items, totalWithDiscount || totalPrice);
+    }, [isMounted, items, totalWithDiscount, totalPrice]);
 
     useEffect(() => {
         setIsMounted(true);

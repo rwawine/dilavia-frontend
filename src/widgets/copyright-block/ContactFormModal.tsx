@@ -5,6 +5,7 @@ import * as Modal from "@/shared/ui/Modal/Dialog";
 import { Input, Button, Checkbox } from "@/shared/ui";
 import { TextareaWrapper as Textarea } from "@/shared/ui/Input/TextareaWrapper";
 import { submitContactMessage } from "@/services/contactMessages";
+import { trackGenerateLead } from "@/lib/analytics/ecommerce";
 
 interface ContactFormModalProps {
   isOpen: boolean;
@@ -122,6 +123,7 @@ export function ContactFormModal({
       });
 
       if (result.ok) {
+        trackGenerateLead({ source: "modal" });
         setSubmitSuccess(true);
         setName("");
         setPhone("");
