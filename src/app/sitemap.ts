@@ -21,7 +21,7 @@ import {
   fetchProductDates,
   latestDate,
 } from "@/services/sitemapDates";
-import { getTopicSofas } from "@/features/catalog-topics/data";
+import { getTopicItems } from "@/features/catalog-topics/data";
 import { TOPICS, MIN_TOPIC_ITEMS } from "@/features/catalog-topics/topics";
 import { APP_CONFIG } from "@/config/app.config";
 
@@ -109,9 +109,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 5) Подборки диванов (только непустые — как и на самих страницах).
   let topicRoutes: MetadataRoute.Sitemap = [];
   try {
-    const counts = await Promise.all(TOPICS.map((t) => getTopicSofas(t)));
+    const counts = await Promise.all(TOPICS.map((t) => getTopicItems(t)));
     topicRoutes = TOPICS.filter((_, i) => counts[i].length >= MIN_TOPIC_ITEMS).map((t) => ({
-      url: `${BASE_URL}/catalog/divany/${t.key}`,
+      url: `${BASE_URL}/catalog/${t.category}/${t.key}`,
       lastModified: catalogLatest,
       changeFrequency: "weekly" as const,
       priority: 0.8,

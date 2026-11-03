@@ -6,7 +6,7 @@ import { APP_CONFIG } from "@/config/app.config";
 import type { Product } from "@/entities/product";
 import { TopicGrid } from "./TopicGrid";
 import { TopicChips } from "./TopicChips";
-import type { Topic, TopicSofa } from "./topics";
+import { CATEGORY_META, type Topic, type TopicSofa } from "./topics";
 import styles from "./TopicLanding.module.css";
 
 const fmt = (n: number) => `${Math.round(n).toLocaleString("ru-RU")} BYN`;
@@ -23,7 +23,9 @@ export function TopicLanding({
   const bySlug = new Map(products.map((p) => [p.slug, p]));
   const cards = sofas.map((s) => bySlug.get(s.slug)).filter((p): p is Product => !!p);
   const min = Math.min(...sofas.map((s) => s.price).filter((p) => p > 0));
-  const path = `/catalog/divany/${topic.key}`;
+  const meta = CATEGORY_META[topic.category];
+  const path = `/catalog/${topic.category}/${topic.key}`;
+  const note = topic.note?.(sofas);
   const url = `${APP_CONFIG.baseUrl}${path}`;
 
   const collectionLd = {
@@ -37,7 +39,7 @@ export function TopicLanding({
       itemListElement: sofas.map((s, i) => ({
         "@type": "ListItem",
         position: i + 1,
-        url: `${APP_CONFIG.baseUrl}/catalog/divany/${s.slug}`,
+        url: `${APP_CONFIG.baseUrl}/catalog/${topic.category}/${s.slug}`,
         name: s.name,
       })),
     },
@@ -61,7 +63,7 @@ export function TopicLanding({
           breadcrumbs={[
             { label: "Главная", href: "/" },
             { label: "Каталог", href: "/catalog" },
-            { label: "Диваны", href: "/catalog/divany" },
+            { label: meta.title, href: meta.path },
             { label: topic.navTitle, href: path },
           ]}
           title={topic.h1}
@@ -69,7 +71,9 @@ export function TopicLanding({
 
         <p className={styles.lead}>{topic.intro}</p>
 
-        <TopicChips activeHref={path} />
+        <TopicChips category={topic.category} activeHref={path} />
+
+        {note ? <p className={styles.note}>{note}</p> : null}
 
         <div className={styles.toolbar}>
           <span className={styles.count}>

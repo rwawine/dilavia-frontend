@@ -252,7 +252,9 @@ export default async function CategoryPage({
               items={cmsPage.children}
               counts={subCounts}
             />
-            {categorySlug === "divany" ? <TopicChips /> : null}
+            {categorySlug === "divany" || categorySlug === "krovati" ? (
+              <TopicChips category={categorySlug} />
+            ) : null}
             <FeaturedProducts products={cmsPage.featuredProducts} />
           </>
         }

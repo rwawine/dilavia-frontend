@@ -38,8 +38,8 @@ import { RelatedCategories } from "@/widgets/related-categories/RelatedCategorie
 import { SubcategoryGrid } from "@/widgets/subcategory-grid/SubcategoryGrid";
 import { TopicLanding } from "@/features/catalog-topics/TopicLanding";
 import { TopicChips } from "@/features/catalog-topics/TopicChips";
-import { getTopicSofas } from "@/features/catalog-topics/data";
-import { TOPICS, MIN_TOPIC_ITEMS } from "@/features/catalog-topics/topics";
+import { getTopicItems } from "@/features/catalog-topics/data";
+import { TOPICS, MIN_TOPIC_ITEMS, findTopic } from "@/features/catalog-topics/topics";
 
 
 // ISR: товарные страницы пре-рендерятся статически и переобновляются раз в час.
@@ -70,7 +70,7 @@ export async function generateStaticParams(): Promise<
       .filter((cp) => !!cp.parent?.slug && !!cp.slug)
       .map((cp) => ({ category: cp.parent!.slug as string, slug: cp.slug }));
 
-    const topicParams = TOPICS.map((t) => ({ category: "divany", slug: t.key }));
+    const topicParams = TOPICS.map((t) => ({ category: t.category, slug: t.key }));
 
     return [...productParams, ...subcategoryParams, ...topicParams];
   } catch (error) {
@@ -103,10 +103,10 @@ export async function generateMetadata({
     );
   }
 
-  // 2) Подборка диванов (/catalog/divany/<тема>)
-  const topic = category === "divany" ? TOPICS.find((t) => t.key === slug) : undefined;
+  // 2) Подборка (/catalog/<категория>/<тема>)
+  const topic = findTopic(category, slug);
   if (topic) {
-    return seoFromCms(null, `/catalog/divany/${topic.key}`, {
+    return seoFromCms(null, `/catalog/${topic.category}/${topic.key}`, {
       title: topic.metaTitle,
       description: topic.metaDescription,
     });
@@ -293,8 +293,11 @@ export default async function SlugPage({
               </>
             ) : (
               <>
-                {categorySlug === "divany" ? (
-                  <TopicChips activeHref={`/catalog/divany/${slug}`} />
+                {categorySlug === "divany" || categorySlug === "krovati" ? (
+                  <TopicChips
+                    category={categorySlug}
+                    activeHref={`/catalog/${categorySlug}/${slug}`}
+                  />
                 ) : null}
                 <FeaturedProducts products={subcategoryPage.featuredProducts} />
               </>
@@ -325,11 +328,11 @@ export default async function SlugPage({
   }
 
   // ── ВАРИАНТ 1б: подборка диванов под поисковый запрос ───────────
-  const topic = categorySlug === "divany" ? TOPICS.find((t) => t.key === slug) : undefined;
+  const topic = findTopic(categorySlug, slug);
   if (topic) {
     const [sofas, products] = await Promise.all([
-      getTopicSofas(topic),
-      getProductsByCategorySlug("divany"),
+      getTopicItems(topic),
+      getProductsByCategorySlug(topic.category),
     ]);
     // Пустая/слишком маленькая подборка — не плодим тонкие страницы.
     if (sofas.length < MIN_TOPIC_ITEMS) notFound();
