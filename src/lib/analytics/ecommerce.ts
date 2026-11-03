@@ -137,7 +137,17 @@ function pushEvent(name: string, params: Record<string, unknown>): void {
   // Событие, пришедшее до загрузки аналитики (например, view_item при открытии
   // страницы), gtag.js отбрасывает: на этот момент в нём нет ни одного config.
   // Поэтому ждём, пока загрузчик подключит GA4/Ads, и только потом отправляем.
-  whenReady(() => gtagCommand("event", name, params));
+  whenReady(() => {
+    // GA4 ставится через GTM, и без явного получателя gtag отправляет событие
+    // только в Google Ads (подтверждено по сетевым запросам). Указываем send_to.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const targets: string[] | undefined = (window as any).__gtagTargets;
+    const withTargets =
+      targets?.length && params.send_to === undefined
+        ? { ...params, send_to: targets }
+        : params;
+    gtagCommand("event", name, withTargets);
+  });
   mirrorToPixels(name, params);
 }
 

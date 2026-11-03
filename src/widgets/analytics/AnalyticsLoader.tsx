@@ -65,6 +65,8 @@ export function AnalyticsLoader({ analytics }: { analytics?: AnalyticsComponent 
       gtagScript.async = true;
       gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=${gtagId}';
       document.head.appendChild(gtagScript);
+      // Получатели событий из кода сайта (см. lib/analytics/ecommerce.ts → send_to).
+      window.__gtagTargets = ${JSON.stringify([ga4Id, googleAdsId].filter(Boolean))};
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       window.gtag = gtag;
