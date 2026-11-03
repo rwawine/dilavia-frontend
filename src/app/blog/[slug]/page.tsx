@@ -8,6 +8,7 @@ import { Metadata } from "next";
 import { BackToBlogButton } from "./BackToBlogButton";
 import { LatestBlogPosts } from "@/widgets/blog-list";
 import { BlogProducts } from "@/widgets/blog-products/BlogProducts";
+import { BlogCta } from "@/widgets/blog-cta/BlogCta";
 
 // ISR: статичная генерация + on-demand revalidation через /api/revalidate.
 // Если приходит slug, не закрытый generateStaticParams, рендерим на лету.
@@ -310,6 +311,8 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
         )} */}
         {post.content && renderNodes(processedBlocks)}
       </div>
+
+      <BlogCta title={post.title} slug={post.slug} />
 
       <BlogProducts postTitle={post.title} />
 
