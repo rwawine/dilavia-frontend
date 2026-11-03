@@ -40,6 +40,15 @@ export const APP_CONFIG = {
         instagram: "https://instagram.com/dilavia",
         telegram: "https://t.me/dilavia",
     },
+    /**
+     * Карточка компании в Google (Google Business Profile).
+     * reviewUrl — короткая ссылка «Оставить отзыв» (g.page), mapsUrl — сама карточка
+     * на Google Картах по place_id; она идёт в sameAs разметки организации.
+     */
+    google: {
+        reviewUrl: "https://g.page/r/CXBhwTOcRjGpEAI/review",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJXxmARgwG6UURcGHBM5xGMak",
+    },
     routes: {
         home: "/",
         catalog: "/catalog",

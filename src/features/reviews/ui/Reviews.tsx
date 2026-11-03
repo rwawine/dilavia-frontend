@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { getApprovedReviews } from "@/services/reviews";
 import { Button } from "@/shared/ui";
 import { useReviewsStrings } from "@/app/providers/UiStringsProvider";
+import { APP_CONFIG } from "@/config/app.config";
 
 import "swiper/css";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -66,7 +67,7 @@ export function Reviews({ hideHeader = false }: { hideHeader?: boolean } = {}) {
               <p className="text-paragraph-md text-text-sub-600 lg:text-center">
                 Почитайте реальные отзывы покупателей о нашей мебели и сервисе.
               </p>
-              <div className="mt-8 flex justify-start lg:justify-center">
+              <div className="mt-8 flex flex-wrap items-center justify-start gap-3 lg:justify-center">
                 <Button.Root
                   type="button"
                   variant="accent"
@@ -75,6 +76,14 @@ export function Reviews({ hideHeader = false }: { hideHeader?: boolean } = {}) {
                 >
                   Оставить отзыв
                 </Button.Root>
+                <a
+                  href={APP_CONFIG.google.reviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-stroke-soft-200 bg-bg-white-0 px-5 text-label-md text-text-strong-950 transition-colors hover:bg-bg-weak-50"
+                >
+                  Отзыв в Google
+                </a>
               </div>
             </div>
           </div>

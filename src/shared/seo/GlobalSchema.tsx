@@ -12,7 +12,10 @@ export async function GlobalSchema() {
   if (phones.length === 0) phones.push(APP_CONFIG.contacts.phone);
   const email = settings.emails?.[0] ?? APP_CONFIG.contacts.email;
   const addr = settings.addresses?.[0];
-  const sameAs = getEnabledSocials(settings).map((s) => s.url);
+  // Соцсети из CMS + карточка Google: так Google связывает сайт с Business Profile.
+  const sameAs = Array.from(
+    new Set([...getEnabledSocials(settings).map((s) => s.url), APP_CONFIG.google.mapsUrl]),
+  );
   // Объединенная схема организации (централизованная)
   const organizationSchema = {
     "@context": "https://schema.org",
@@ -53,9 +56,10 @@ export async function GlobalSchema() {
         areaServed: "BY",
       },
     ],
-    sameAs: sameAs.length
-      ? sameAs
-      : [APP_CONFIG.socials.telegram, APP_CONFIG.socials.instagram],
+    sameAs:
+      sameAs.length > 1
+        ? sameAs
+        : [APP_CONFIG.socials.telegram, APP_CONFIG.socials.instagram, APP_CONFIG.google.mapsUrl],
   };
 
   // Схема веб-сайта (централизованная)

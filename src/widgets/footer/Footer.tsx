@@ -264,6 +264,15 @@ export async function Footer() {
                     {link.label}
                   </Link>
                 ))}
+                <a
+                  href={APP_CONFIG.google.reviewUrl}
+                  className={styles.link}
+                  title="Оставить отзыв о Dilavia в Google"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Отзыв в Google
+                </a>
               </div>
             </div>
           </div>
