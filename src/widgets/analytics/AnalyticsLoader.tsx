@@ -43,10 +43,13 @@ export function AnalyticsLoader({ analytics }: { analytics?: AnalyticsComponent 
 
   // Если совсем нет ни одного ID — не рендерим загрузчик.
   const hasAny =
-    gtmId || googleAdsId || ga4Id || yandexMetrikaId || facebookPixelId;
+    gtmId || googleAdsId || ga4Id || yandexMetrikaId || facebookPixelId || clickChatId;
 
   // Собираем тело загрузчика только из заполненных трекеров.
   const blocks: string[] = [];
+  // Тяжёлые и не срочные трекеры (Facebook Pixel, чат) грузим позже основных: по первому
+  // действию человека или через 12 секунд — так они не мешают первой отрисовке.
+  const secondaryBlocks: string[] = [];
 
   if (gtmId) {
     blocks.push(`
@@ -96,7 +99,7 @@ export function AnalyticsLoader({ analytics }: { analytics?: AnalyticsComponent 
   }
 
   if (facebookPixelId) {
-    blocks.push(`
+    secondaryBlocks.push(`
       !function(f,b,e,v,n,t,s)
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
       n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -107,6 +110,15 @@ export function AnalyticsLoader({ analytics }: { analytics?: AnalyticsComponent 
       'https://connect.facebook.net/en_US/fbevents.js');
       fbq('init', ${JSON.stringify(facebookPixelId)});
       fbq('track', 'PageView');
+    `);
+  }
+
+  if (clickChatId) {
+    secondaryBlocks.push(`
+      var chat = document.createElement('script');
+      chat.async = true;
+      chat.src = 'https://script.click-chat.ru/chat.js?wid=' + ${JSON.stringify(clickChatId)};
+      document.body.appendChild(chat);
     `);
   }
 
@@ -138,6 +150,22 @@ export function AnalyticsLoader({ analytics }: { analytics?: AnalyticsComponent 
           window.addEventListener(e, loadScripts, {once: true, passive: true});
         });
         setTimeout(loadScripts, 4000);
+
+        var secondaryLoaded = false;
+        function loadSecondary() {
+          if (secondaryLoaded) return;
+          secondaryLoaded = true;
+          ${dntGuard}
+          ${secondaryBlocks.join("\n")}
+          window.__aqFbReady = true;
+          var fq = window.__aqFb || [];
+          window.__aqFb = [];
+          for (var j = 0; j < fq.length; j++) { try { fq[j](); } catch (e) {} }
+        }
+        events.forEach(function(e) {
+          window.addEventListener(e, loadSecondary, {once: true, passive: true});
+        });
+        setTimeout(loadSecondary, 12000);
       })();
     `
     : null;
@@ -152,12 +180,6 @@ export function AnalyticsLoader({ analytics }: { analytics?: AnalyticsComponent 
         />
       ) : null}
 
-      {clickChatId ? (
-        <Script
-          src={`https://script.click-chat.ru/chat.js?wid=${clickChatId}`}
-          strategy="lazyOnload"
-        />
-      ) : null}
     </>
   );
 }

@@ -58,10 +58,10 @@ function gtagCommand(..._args: unknown[]): void {
 type Hook = () => void;
 const MAX_QUEUE = 50;
 
-function whenReady(fn: Hook): void {
+function whenReady(fn: Hook, key: "aq" | "aqFb" = "aq"): void {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const w = window as any;
-  if (w.__aqReady) {
+  if (w[`__${key}Ready`]) {
     try {
       fn();
     } catch {
@@ -69,7 +69,7 @@ function whenReady(fn: Hook): void {
     }
     return;
   }
-  const q: Hook[] = (w.__aq = w.__aq || []);
+  const q: Hook[] = (w[`__${key}`] = w[`__${key}`] || []);
   if (q.length < MAX_QUEUE) q.push(fn);
 }
 
@@ -114,22 +114,27 @@ function mirrorToPixels(name: string, params: Record<string, unknown>): void {
   const goal = YM_GOALS[name];
   const fbEvent = FB_EVENTS[name];
   if (!goal && !fbEvent) return;
-  whenReady(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const w = window as any;
-    if (goal && typeof w.ym === "function") {
+  if (goal) {
+    whenReady(() => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const w = window as any;
+      if (typeof w.ym !== "function") return;
       const id = w.Ya?.Metrika2?.counters?.()?.[0]?.id;
-      if (id) {
-        // Список товаров в параметры цели не передаём (тяжёлый payload).
-        const goalParams = { ...params };
-        delete goalParams.items;
-        w.ym(id, "reachGoal", goal, goalParams);
-      }
-    }
-    if (fbEvent && typeof w.fbq === "function") {
-      w.fbq("track", fbEvent, fbParams(params));
-    }
-  });
+      if (!id) return;
+      // Список товаров в параметры цели не передаём (тяжёлый payload).
+      const goalParams = { ...params };
+      delete goalParams.items;
+      w.ym(id, "reachGoal", goal, goalParams);
+    });
+  }
+  if (fbEvent) {
+    // Facebook Pixel грузится позже основных трекеров (см. AnalyticsLoader).
+    whenReady(() => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const w = window as any;
+      if (typeof w.fbq === "function") w.fbq("track", fbEvent, fbParams(params));
+    }, "aqFb");
+  }
 }
 
 function pushEvent(name: string, params: Record<string, unknown>): void {
