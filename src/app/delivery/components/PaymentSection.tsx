@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { blocksToPlainText } from "@/services/strapi/blocks";
 import { RiWallet3Line, RiBankCardLine, RiBankLine, RiCalendarCheckLine } from "@remixicon/react";
 
@@ -61,6 +62,14 @@ export function PaymentSection({ block }: { block: PaymentBlock | null }) {
           );
         })}
       </div>
+
+      <p className="text-center text-paragraph-md text-text-sub-600">
+        Условия, банки и пример расчёта — на странице{" "}
+        <Link href="/rassrochka" className="underline">
+          «Рассрочка и кредит»
+        </Link>
+        .
+      </p>
     </div>
   );
 }

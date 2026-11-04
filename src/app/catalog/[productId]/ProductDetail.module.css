@@ -1068,3 +1068,16 @@
 .fabricInfoIcon:hover {
   color: var(--divan-text-primary);
 }
+.installmentLink {
+  display: block;
+  margin: -4px 0 16px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #444;
+  text-decoration: none;
+}
+
+.installmentLink span {
+  color: #222;
+  text-decoration: underline;
+}

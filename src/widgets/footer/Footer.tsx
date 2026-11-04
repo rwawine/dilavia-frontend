@@ -10,6 +10,7 @@ import type { LinkComponent, SocialLinkComponent } from "@/services/strapi/types
 const defaultClientLinks: LinkComponent[] = [
   { label: "О фабрике", url: "/about" },
   { label: "Доставка", url: "/delivery" },
+  { label: "Рассрочка и кредит", url: "/rassrochka" },
   { label: "Контакты", url: "/contacts" },
   { label: "Отзывы", url: "/reviews" },
 ];
@@ -26,6 +27,7 @@ const defaultSiteLinks: LinkComponent[] = [
   { label: "Каталог мебели", url: "/catalog" },
   { label: "Мебель на заказ", url: "/mebel-na-zakaz" },
   { label: "Доставка и оплата", url: "/delivery" },
+  { label: "Рассрочка и кредит", url: "/rassrochka" },
   { label: "Отзывы клиентов", url: "/reviews" },
   { label: "О компании", url: "/about" },
   { label: "Блог о мебели", url: "/blog" },

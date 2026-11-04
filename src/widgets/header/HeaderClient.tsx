@@ -58,6 +58,14 @@ interface HeaderProps {
 
 import { APP_CONFIG } from "@/config/app.config";
 
+// Выпадающие подпункты шапки: ключ — url основного пункта меню.
+const NAV_SUBMENUS: Record<string, { title: string; url: string }[]> = {
+  "/delivery": [
+    { title: "Доставка и оплата", url: "/delivery" },
+    { title: "Рассрочка и кредит", url: "/rassrochka" },
+  ],
+};
+
 const DEFAULT_CATEGORY_CARDS: CategoryCard[] = [
   { title: "Кровати", url: "/catalog/krovati", image: "/images/categories/bed.png?v=2" },
   { title: "Диваны", url: "/catalog/divany", image: "/images/categories/sofa.png?v=2" },
@@ -297,16 +305,45 @@ const Header: React.FC<HeaderProps> = ({
                   </div>
                 )}
               </div>
-              {NAV_LINKS_AFTER_CATALOG.map((link) => (
-                <Link
-                  key={link.url}
-                  className={styles.header__link}
-                  href={link.url}
-                  title={link.navTitle}
-                >
-                  <span>{link.title}</span>
-                </Link>
-              ))}
+              {NAV_LINKS_AFTER_CATALOG.map((link) => {
+                const subLinks = NAV_SUBMENUS[link.url];
+                if (!subLinks) {
+                  return (
+                    <Link
+                      key={link.url}
+                      className={styles.header__link}
+                      href={link.url}
+                      title={link.navTitle}
+                    >
+                      <span>{link.title}</span>
+                    </Link>
+                  );
+                }
+                return (
+                  <div key={link.url} className={styles.header__submenuWrap}>
+                    <Link
+                      className={styles.header__link}
+                      href={link.url}
+                      title={link.navTitle}
+                      aria-haspopup="true"
+                    >
+                      <span>{link.title}</span>
+                      <span className={styles.header__link_arrow} aria-hidden="true">
+                        <ArrowDownIcon className={styles.icon} />
+                      </span>
+                    </Link>
+                    <ul className={styles.header__submenu}>
+                      {subLinks.map((sub) => (
+                        <li key={sub.url}>
+                          <Link href={sub.url} className={styles.header__submenuLink}>
+                            {sub.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
             </nav>
 
             {/* Информация (телефон, избранное, корзина) */}
