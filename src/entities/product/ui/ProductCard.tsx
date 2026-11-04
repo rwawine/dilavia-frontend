@@ -9,6 +9,7 @@ import { useProductGallery } from "./hooks/useProductGallery";
 import { useProductPricing } from "./hooks/useProductPricing";
 import { useProductCart } from "./hooks/useProductCart";
 import { ProductMicrodata } from "@/shared/ui/Microdata";
+import { getProductUrl } from "@/lib/catalog/product-url";
 import { getAbsoluteImageUrl, getMainImage } from "./ProductCard.utils";
 import { ProductCardImage } from "./ProductCardImage";
 import { ProductCardInfo } from "./ProductCardInfo";
@@ -70,7 +71,7 @@ const ProductCardBase = memo(function ProductCard({
         {/* Абсолютная ссылка, которая делает всю карточку кликабельной нативно.
             Она находится в конце DOM-дерева, чтобы перекрывать картинки с z-index: 1 */}
         <Link 
-          href={`/catalog/${product.slug}`} 
+          href={getProductUrl(product)}
           className={styles.cardOverlayLink} 
           aria-label={product.name} 
           scroll={true}

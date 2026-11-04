@@ -347,10 +347,14 @@
 .detailsLink {
     text-align: center;
     font-size: 0.875rem;
-    color: var(--divan-text-secondary);
+    /* #666 на белом даёт контраст 5,7:1 (прежний серый #8A8A8A не проходил проверку) */
+    color: #666;
     text-decoration: underline;
     text-underline-offset: 4px;
     transition: color 0.2s ease;
+    /* Область нажатия не меньше 44px (рекомендация для сенсорных экранов) */
+    display: block;
+    padding: 12px 8px;
 }
 
 .detailsLink:hover {

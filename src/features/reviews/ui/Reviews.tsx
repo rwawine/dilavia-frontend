@@ -94,9 +94,10 @@ export function Reviews({ hideHeader = false }: { hideHeader?: boolean } = {}) {
             <button
               onClick={() => swiperInstance?.slidePrev()}
               disabled={isBeginning}
+              aria-label="Предыдущий отзыв"
               className="border-stroke-soft-200 group disabled:bg-bg-weak-50 absolute top-0 left-0 flex h-10 w-[calc(50%-6px)] cursor-pointer items-center justify-center rounded-full border bg-white transition-all duration-300 disabled:cursor-not-allowed lg:top-1/2 lg:-left-16 lg:w-10 lg:-translate-y-1/2 z-10 hover:bg-bg-weak-50"
             >
-              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="remixicon size-5 transition-all duration-300 text-text-soft-400">
+              <svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="remixicon size-5 transition-all duration-300 text-text-soft-400">
                 <path d="M22.0003 13.0001L22.0004 11.0002L5.82845 11.0002L9.77817 7.05044L8.36396 5.63623L2 12.0002L8.36396 18.3642L9.77817 16.9499L5.8284 13.0002L22.0003 13.0001Z"></path>
               </svg>
             </button>
@@ -162,7 +163,7 @@ export function Reviews({ hideHeader = false }: { hideHeader?: boolean } = {}) {
                           </p>
                         </div>
 
-                        <h5 className="text-title-h6 lg:text-title-h5 text-text-strong-950">
+                        <h3 className="text-title-h6 lg:text-title-h5 text-text-strong-950">
                           {shortComment}
                           {isLong && (
                             <button
@@ -172,7 +173,7 @@ export function Reviews({ hideHeader = false }: { hideHeader?: boolean } = {}) {
                               читать полностью
                             </button>
                           )}
-                        </h5>
+                        </h3>
                       </div>
 
                       <div className="flex flex-col gap-1 mt-auto">
@@ -190,9 +191,10 @@ export function Reviews({ hideHeader = false }: { hideHeader?: boolean } = {}) {
             <button
               onClick={() => swiperInstance?.slideNext()}
               disabled={isEnd}
+              aria-label="Следующий отзыв"
               className="border-stroke-soft-200 group disabled:bg-bg-weak-50 absolute top-0 right-0 flex h-10 w-[calc(50%-6px)] cursor-pointer items-center justify-center rounded-full border bg-white transition-all duration-300 disabled:cursor-not-allowed lg:top-1/2 lg:-right-16 lg:w-10 lg:-translate-y-1/2 z-10 hover:bg-bg-weak-50"
             >
-              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="remixicon size-5 transition-all duration-300 text-text-sub-600 group-hover:text-text-strong-950">
+              <svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="remixicon size-5 transition-all duration-300 text-text-sub-600 group-hover:text-text-strong-950">
                 <path d="M1.99974 13.0001L1.9996 11.0002L18.1715 11.0002L14.2218 7.05044L15.636 5.63623L22 12.0002L15.636 18.3642L14.2218 16.9499L18.1716 13.0002L1.99974 13.0001Z"></path>
               </svg>
             </button>
