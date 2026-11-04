@@ -1,3 +1,4 @@
+import { buildProductDescription, resolveProductSeo } from "@/lib/product-seo";
 import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
@@ -115,9 +116,9 @@ export async function generateMetadata({
   // 3) Иначе — товар.
   const product = await fetchProductBySlug(slug);
   if (product) {
-    return seoFromCms(product.seo ?? null, `/catalog/${category}/${slug}`, {
+    return seoFromCms(resolveProductSeo(product) ?? null, `/catalog/${category}/${slug}`, {
       title: `${product.name} — купить в Минске | Dilavia`,
-      description: `Купить ${product.name.toLowerCase()} в интернет-магазине Dilavia. Цена: ${product.price.current} руб. Доставка по всей Беларуси.`,
+      description: buildProductDescription(product),
       ogImageUrl: product.images?.[0],
       ogType: "website",
     });

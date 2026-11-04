@@ -1,5 +1,6 @@
 "use client";
 
+import { buildProductImageAlt } from "@/lib/product-seo";
 import React from "react";
 import Link from "next/link";
 import { OptimizedImage } from "@/shared/ui";
@@ -35,7 +36,7 @@ export function ProductCardImage() {
                         <OptimizedImage
                             key={imageSrc}
                             src={imageSrc}
-                            alt={`${product.name} - фото ${index + 1}`}
+                            alt={buildProductImageAlt(product.name, product.color, index, hoverImages.length)}
                             width={400}
                             height={300}
                             aspectRatio="4/3"

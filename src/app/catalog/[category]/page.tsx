@@ -1,3 +1,4 @@
+import { buildProductDescription } from "@/lib/product-seo";
 import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
@@ -77,7 +78,7 @@ export async function generateMetadata({
     return generatePageMetadata(
       {
         title: `${product.name} — купить в Минске | Dilavia`,
-        description: `Купить ${product.name.toLowerCase()} в интернет-магазине Dilavia. Цена: ${product.price.current} руб. Доставка по всей Беларуси.`,
+        description: buildProductDescription(product),
         ogImage: product.images?.[0],
       },
       `/catalog/${category}`,

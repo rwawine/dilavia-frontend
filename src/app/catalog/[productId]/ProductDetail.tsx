@@ -129,6 +129,7 @@ export default function ProductDetail({
         <ProductGallery
           images={images}
           productName={product.name}
+          color={product.color}
           isMobile={isMobile}
         />
 

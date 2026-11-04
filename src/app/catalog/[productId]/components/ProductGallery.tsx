@@ -11,11 +11,13 @@ import "swiper/css/pagination";
 import "@fancyapps/ui/dist/fancybox/fancybox.css";
 
 import { OptimizedImage } from "@/shared/ui";
+import { buildProductImageAlt } from "@/lib/product-seo";
 import styles from "../ProductDetail.module.css";
 
 interface ProductGalleryProps {
   images: string[];
   productName: string;
+  color?: string | null;
   isMobile: boolean;
 }
 
@@ -26,6 +28,7 @@ interface ProductGalleryProps {
 export function ProductGallery({
   images,
   productName,
+  color,
   isMobile,
 }: ProductGalleryProps) {
   const [thumbsSwiper, setThumbsSwiper] = useState<SwiperType | null>(null);
@@ -98,7 +101,7 @@ export function ProductGallery({
                 <OptimizedImage
                   src={image}
                   className={styles.mainSwiperSlide}
-                  alt={`${productName} - фото ${index + 1}`}
+                  alt={buildProductImageAlt(productName, color, index, images.length)}
                   priority={index === 0}
                   aspectRatio="4/3"
                   width={800}
@@ -206,7 +209,7 @@ export function ProductGallery({
             <OptimizedImage
               src={image}
               className="object-cover w-full h-full rounded-md"
-              alt={`${productName} - миниатюра ${index + 1}`}
+              alt={`${buildProductImageAlt(productName, color, index, images.length)} (миниатюра)`}
               priority={false}
               aspectRatio="160/85"
               width={160}
