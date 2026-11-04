@@ -249,7 +249,7 @@
 .post__cover img {
     display: block;
     width: 100%;
-    height: 600px;
+    height: auto;
     pointer-events: none;
     user-select: none;
     -webkit-user-drag: none;

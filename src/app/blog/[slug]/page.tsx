@@ -1,4 +1,4 @@
-import { fetchBlogPostBySlug, fetchAllSlugs, StrapiNode, getPostThumbnail } from "@/entities/blog";
+import { fetchBlogPostBySlug, fetchAllSlugs, StrapiNode, getPostCover } from "@/entities/blog";
 import { BlogSchema, generateBlogMetadata } from "@/widgets/blog-list/SEO";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -243,6 +243,8 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
                 width={img?.width || node.width || 1200}
                 height={img?.height || node.height || 800}
                 className={styles.post__image}
+                sizes="(max-width: 768px) 100vw, 800px"
+                quality={85}
                 style={{ width: "100%", height: "auto" }}
               />
             </div>
@@ -260,6 +262,8 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
       }
     });
   };
+
+  const cover = getPostCover(post);
 
   return (
     <article className={styles.post}>
@@ -283,15 +287,17 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
         )}
       </div>
 
-      {getPostThumbnail(post) && (
+      {cover && (
         <div className={styles.post__cover}>
           <Image
-            src={getPostThumbnail(post) as string}
+            src={cover.url}
             alt={post.title}
-            width={1200}
-            height={400}
+            width={cover.width}
+            height={cover.height}
             priority
-            style={{ width: "100%", objectFit: "cover" }}
+            quality={85}
+            sizes="(max-width: 768px) 100vw, 1200px"
+            style={{ width: "100%", height: "auto" }}
           />
         </div>
       )}

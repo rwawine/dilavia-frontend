@@ -46,3 +46,27 @@ export function getPostThumbnail(post: BlogPost): string | null {
 
   return null;
 }
+
+export interface PostCover {
+  url: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * Обложка статьи в максимальном качестве и с реальными пропорциями.
+ * `getPostThumbnail` отдаёт «medium»-формат (≈750 px) — для шапки статьи он слишком мал
+ * и после растягивания на всю ширину мылится, поэтому берём оригинал.
+ */
+export function getPostCover(post: BlogPost): PostCover | null {
+  const image = post.coverImage?.url ? post.coverImage : post.thumbnail?.[0];
+  if (image?.url) {
+    return {
+      url: image.url,
+      width: image.width || 1200,
+      height: image.height || 675,
+    };
+  }
+  const fallback = getPostThumbnail(post);
+  return fallback ? { url: fallback, width: 1200, height: 675 } : null;
+}
