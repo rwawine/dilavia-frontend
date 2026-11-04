@@ -14,7 +14,7 @@ import { JsonLd } from "@/shared/seo/JsonLd";
 // Google склеивал /contacts с главной и не индексировал отдельно.
 export const metadata: Metadata = seoFromCms(null, "/contacts", {
   title: `Контакты — ${APP_CONFIG.name}, мебельная фабрика в Минске`,
-  description: `Адрес, телефоны и режим работы мебельной фабрики ${APP_CONFIG.name} в Минске. Свяжитесь с нами или оставьте заявку на консультацию.`,
+  description: `Адрес, шоурум в Минске (пр-т Независимости 154Д), телефоны и режим работы мебельной фабрики ${APP_CONFIG.name}. Свяжитесь с нами или оставьте заявку на консультацию.`,
 });
 
 export default async function ContactsPage() {
@@ -31,6 +31,7 @@ export default async function ContactsPage() {
   const email = settings.emails?.[0] ?? APP_CONFIG.contacts.email;
   const addressLine =
     settings.addresses?.[0]?.addressLine ?? APP_CONFIG.contacts.address;
+  const showroomAddress = APP_CONFIG.contacts.showroom.address;
   const city = settings.addresses?.[0]?.city ?? "Минск";
   const country = settings.addresses?.[0]?.country ?? "Беларусь";
   const postalCode = settings.addresses?.[0]?.postalCode ?? "220089";
@@ -63,34 +64,48 @@ export default async function ContactsPage() {
     description:
       "Контактная информация мебельной фабрики Dilavia: адрес, телефоны, email, карта проезда.",
     url: "https://dilavia.by/contacts",
-    mainEntity: {
-      "@type": "LocalBusiness",
-      name: "Dilavia",
-      image: "https://dilavia.by/images/logo.svg",
-      priceRange: "$$",
-      telephone: phonePrimary,
-      email: email,
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: addressLine,
-        addressLocality: city,
-        postalCode,
-        addressCountry: country === "Беларусь" ? "BY" : country,
-      },
-      geo: {
-        "@type": "GeoCoordinates",
-        latitude,
-        longitude,
-      },
-      openingHoursSpecification: [
-        {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-          opens: "09:00",
-          closes: "18:00",
+    mainEntity: [
+      {
+        "@type": "LocalBusiness",
+        name: "Dilavia",
+        image: "https://dilavia.by/images/logo.svg",
+        priceRange: "$$",
+        telephone: phonePrimary,
+        email: email,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: addressLine,
+          addressLocality: city,
+          postalCode,
+          addressCountry: country === "Беларусь" ? "BY" : country,
         },
-      ],
-    },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude,
+          longitude,
+        },
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+            opens: "09:00",
+            closes: "18:00",
+          },
+        ],
+      },
+      {
+        "@type": "FurnitureStore",
+        name: "Dilavia — шоурум",
+        parentOrganization: { "@type": "Organization", name: "Dilavia" },
+        telephone: phonePrimary,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: APP_CONFIG.contacts.showroom.streetAddress,
+          addressLocality: "Минск",
+          addressCountry: "BY",
+        },
+      },
+    ],
   };
 
   return (
@@ -126,9 +141,29 @@ export default async function ContactsPage() {
               </div>
               <div className={styles.cardContent}>
                 <div className={styles.cardTitle}>Адрес</div>
-                <div className={styles.cardValue}>
-                  {addressLine}
-                </div>
+                <div className={styles.cardValue}>{addressLine}</div>
+              </div>
+            </div>
+
+            <div className={styles.contactCard}>
+              <div className={styles.iconWrapper}>
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+              </div>
+              <div className={styles.cardContent}>
+                <div className={styles.cardTitle}>Шоурум</div>
+                <div className={styles.cardValue}>{showroomAddress}</div>
               </div>
             </div>
 
