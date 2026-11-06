@@ -24,9 +24,6 @@ export const ProductActions = ({
 }: ProductActionsProps) => {
   return (
     <>
-      <Button.Root variant="neutral" mode="stroke" className="w-full !h-[56px] !min-h-[56px] !max-h-[56px]" onClick={onOpenDrawer}>
-        Характеристики и описание
-      </Button.Root>
       <div suppressHydrationWarning>
         {!inCart ? (
           <Button.Root variant="primary" mode="filled" className={`${productCardStyles.addToCartButton} w-full`} onClick={onAddToCart}>
@@ -65,6 +62,9 @@ export const ProductActions = ({
           </div>
         )}
       </div>
+      <Button.Root variant="neutral" mode="stroke" className="w-full !h-[56px] !min-h-[56px] !max-h-[56px]" onClick={onOpenDrawer}>
+        Характеристики и описание
+      </Button.Root>
     </>
   );
 };

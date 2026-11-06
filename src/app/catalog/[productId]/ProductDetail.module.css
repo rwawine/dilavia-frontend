@@ -1081,3 +1081,46 @@
   color: #222;
   text-decoration: underline;
 }
+
+/* Описание товара: структурированный текст под блоком покупки */
+.descriptionBlock { margin-top: 8px; }
+.descLead { font-size: 1.1rem; font-weight: 600; line-height: 1.5; margin: 0 0 12px; color: #1e1e1e; }
+.descText { font-size: 1rem; line-height: 1.7; margin: 0 0 12px; color: #1e1e1e; }
+.descHeading { font-size: 1rem; font-weight: 600; margin: 18px 0 8px; color: #1e1e1e; }
+.descList { margin: 0 0 12px; padding-left: 20px; line-height: 1.7; color: #1e1e1e; }
+.descList li { margin-bottom: 6px; }
+
+/* Закреплённая панель «цена + В корзину» — только на телефоне */
+.stickyBar { display: none; }
+@media (max-width: 767px) {
+  .stickyBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid #e5e5e5;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+  }
+  .stickyPrice { font-size: 1.15rem; font-weight: 600; color: #222; white-space: nowrap; }
+  .stickyPriceLabel { font-size: 0.85rem; font-weight: 400; color: #666; }
+  .stickyButton {
+    flex: 1;
+    max-width: 220px;
+    height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: #ffd43b;
+    color: #1e1e1e;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .stickyButton:active { transform: scale(0.98); }
+}

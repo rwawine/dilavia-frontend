@@ -83,6 +83,14 @@ export const ProductSchema = z.object({
   categoryPage: CategoryPageRefSchema.nullable().optional(),
   subcategoryPage: CategoryPageRefSchema.nullable().optional(),
   dimension: z.array(DimensionSchema).nullable().optional(),
+  // Компонент sleeping-place (ширина/длина спального места, см) — необязателен.
+  sleepingPlace: z
+    .object({
+      width: z.number().nullable().optional(),
+      length: z.number().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
   material: z.array(ProductMaterialSchema).nullable().optional(),
   popularity: z.number().nullable().optional(),
   style: z.string().nullable().optional(),

@@ -73,6 +73,13 @@ export const productSchema = z.object({
     popularity: z.number().optional(),
     images: z.array(z.string()).optional(),
     dimensions: z.array(dimensionSchema).optional(),
+    sleepingPlace: z
+        .object({
+            width: z.number().nullable().optional(),
+            length: z.number().nullable().optional(),
+        })
+        .nullable()
+        .optional(),
     features: z.array(z.string()).optional(),
     style: z.string().optional(),
     color: z.string().nullable().optional(),

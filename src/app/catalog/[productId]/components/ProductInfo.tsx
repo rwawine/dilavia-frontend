@@ -96,7 +96,6 @@ export const ProductInfo = ({
         В рассрочку до 12 месяцев: от {Math.round((currentPrice * 1.1) / 12)} BYN в месяц, без процентов и первого взноса.
         <span> Цена в рассрочку на 10% выше. Условия</span>
       </Link>
-      <div className={styles.description}>{product.description}</div>
     </>
   );
 };

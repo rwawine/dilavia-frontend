@@ -57,6 +57,15 @@ export function mapProduct(item: ApiProduct): Product {
             additionalOptions: d.additionalOptions as unknown[],
         })) || [];
 
+    // Спальное место (компонент sleeping-place: ширина/длина).
+    const sleepingRaw = item.sleepingPlace as
+        | { width?: number | null; length?: number | null }
+        | null
+        | undefined;
+    const sleepingPlace = sleepingRaw
+        ? { width: sleepingRaw.width ?? null, length: sleepingRaw.length ?? null }
+        : null;
+
     // Map materials
     const materials =
         item.material?.map((m: Record<string, unknown>) => ({
@@ -144,6 +153,7 @@ export function mapProduct(item: ApiProduct): Product {
         category: category,
         subcategory: subcategory,
         dimensions: dimensions,
+        sleepingPlace: sleepingPlace,
         materials: materials,
         seo: seo,
         popularity: item.popularity,
@@ -185,6 +195,7 @@ export async function fetchProductBySlug(
                     images: true,
                     price: true,
                     dimension: true,
+                    sleepingPlace: true,
                     material: true,
                     installmentPlans: { populate: "*" },
                     features: true,

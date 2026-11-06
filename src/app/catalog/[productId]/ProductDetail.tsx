@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useScrollLock } from "@/hooks/useScrollLock";
@@ -24,6 +24,9 @@ import { trackViewItem } from "@/lib/analytics/ecommerce";
 import { ProductInfo } from "./components/ProductInfo";
 import { ProductShortSpecs } from "./components/ProductShortSpecs";
 import { ProductActions } from "./components/ProductActions";
+import { ProductDimensions } from "./components/ProductDimensions";
+import { ProductDescription } from "./components/ProductDescription";
+import { buildDimensionRows } from "@/lib/product-dimensions";
 
 interface ProductDetailProps {
   product: Product;
@@ -61,24 +64,38 @@ export default function ProductDetail({
   const isMobile = useIsMobile(767);
   useScrollLock(isDrawerOpen);
 
+  // Закреплённая панель «цена + В корзину» на телефоне: показываем, пока основной блок кнопок вне экрана.
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+  React.useEffect(() => {
+    const el = actionsRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowStickyBar(!entry.isIntersecting),
+      { threshold: 0 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [product.id]);
+
   const images = product?.images?.length
     ? product.images
     : ["/images/no-image.png"];
 
-  // Компактные характеристики только по реальным полям
+  // Компактные характеристики только по реальным полям. Артикул (внутренний ID),
+  // категория и подкатегория убраны: дублируют хлебные крошки; размеры — в блоке «Размеры».
+  const hasDimensionRows =
+    buildDimensionRows(pricing.selectedDimension, product.sleepingPlace).length > 0;
   const shortSpecs: { label: string; value: string | number }[] = [
-    { label: "Артикул", value: product.id },
-    { label: "Модель", value: product.name },
     { label: "Гарантия", value: product.warranty || "" },
     { label: "Цвет", value: product.color || "" },
     { label: "Страна", value: product.country || "" },
-    { label: "Категория", value: product.category?.name || "" },
-    { label: "Подкатегория", value: product.subcategory?.name || "" },
     {
       label: "Размер",
-      value: pricing.selectedDimension
-        ? `${pricing.selectedDimension.width}x${pricing.selectedDimension.length}`
-        : "",
+      value:
+        !hasDimensionRows && pricing.selectedDimension
+          ? `${pricing.selectedDimension.width}x${pricing.selectedDimension.length}`
+          : "",
     },
     {
       label: "Особенности",
@@ -152,17 +169,26 @@ export default function ProductDetail({
             />
           </div>
 
+          <div ref={actionsRef}>
+            <ProductActions
+              inCart={cart.inCart}
+              cartQuantity={cart.cartQuantity}
+              onAddToCart={cart.handlers.handleAddToCart}
+              onGoToCart={cart.handlers.navigateToCart}
+              onIncrease={cart.handlers.handleIncrease}
+              onDecrease={cart.handlers.handleDecrease}
+              onOpenDrawer={() => setIsDrawerOpen(true)}
+            />
+          </div>
+
+          <ProductDimensions
+            dimension={pricing.selectedDimension}
+            sleepingPlace={product.sleepingPlace}
+          />
+
           <ProductShortSpecs specs={shortSpecs} />
 
-          <ProductActions
-            inCart={cart.inCart}
-            cartQuantity={cart.cartQuantity}
-            onAddToCart={cart.handlers.handleAddToCart}
-            onGoToCart={cart.handlers.navigateToCart}
-            onIncrease={cart.handlers.handleIncrease}
-            onDecrease={cart.handlers.handleDecrease}
-            onOpenDrawer={() => setIsDrawerOpen(true)}
-          />
+          <ProductDescription text={product.description} />
 
         </div>
       </div>
@@ -173,6 +199,22 @@ export default function ProductDetail({
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
       />
+
+      {showStickyBar && (
+        <div className={styles.stickyBar} role="region" aria-label="Покупка">
+          <div className={styles.stickyPrice}>
+            <span className={styles.stickyPriceLabel}>от</span>{" "}
+            {Math.round(pricing.currentPrice).toLocaleString("ru-RU")} BYN
+          </div>
+          <button
+            type="button"
+            className={styles.stickyButton}
+            onClick={cart.inCart ? cart.handlers.navigateToCart : cart.handlers.handleAddToCart}
+          >
+            {cart.inCart ? `В корзине ${cart.cartQuantity} шт.` : "В корзину"}
+          </button>
+        </div>
+      )}
 
       <RelatedProducts products={relatedProducts} />
     </div>
