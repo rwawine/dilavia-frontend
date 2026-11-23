@@ -151,6 +151,23 @@ const NAV_ITEMS = [
     ),
   },
   {
+    title: "Шоурум",
+    url: "/showroom",
+    icon: (
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      >
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+        <circle cx="12" cy="10" r="3" />
+      </svg>
+    ),
+  },
+  {
     title: "Отзывы",
     url: "/reviews",
     icon: (

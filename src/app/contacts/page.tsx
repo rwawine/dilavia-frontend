@@ -163,7 +163,12 @@ export default async function ContactsPage() {
               </div>
               <div className={styles.cardContent}>
                 <div className={styles.cardTitle}>Шоурум</div>
-                <div className={styles.cardValue}>{showroomAddress}</div>
+                <div className={styles.cardValue}>
+                  {showroomAddress}
+                  <div style={{ marginTop: 6 }}>
+                    <a href="/showroom">Как добраться</a>
+                  </div>
+                </div>
               </div>
             </div>
 

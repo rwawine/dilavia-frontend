@@ -65,6 +65,10 @@ const NAV_SUBMENUS: Record<string, { title: string; url: string }[]> = {
     { title: "Рассрочка и кредит", url: "/rassrochka" },
     { title: "Гарантия", url: "/garantiya" },
   ],
+  "/contacts": [
+    { title: "Контакты", url: "/contacts" },
+    { title: "Шоурум", url: "/showroom" },
+  ],
 };
 
 const DEFAULT_CATEGORY_CARDS: CategoryCard[] = [
