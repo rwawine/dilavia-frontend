@@ -134,7 +134,7 @@ const NAV_ITEMS = [
     ),
   },
   {
-    title: "Гарантия и возврат",
+    title: "Гарантия",
     url: "/garantiya",
     icon: (
       <svg

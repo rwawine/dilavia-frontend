@@ -28,7 +28,7 @@ export const footerFallback: FooterData = {
       links: [
         { label: "Доставка и оплата", url: "/delivery" },
         { label: "Рассрочка и кредит", url: "/rassrochka" },
-        { label: "Гарантия и возврат", url: "/garantiya" },
+        { label: "Гарантия", url: "/garantiya" },
         { label: "Контакты", url: "/contacts" },
         { label: "О компании", url: "/about" },
         { label: "Блог", url: "/blog" },

@@ -11,7 +11,7 @@ const defaultClientLinks: LinkComponent[] = [
   { label: "О фабрике", url: "/about" },
   { label: "Доставка", url: "/delivery" },
   { label: "Рассрочка и кредит", url: "/rassrochka" },
-  { label: "Гарантия и возврат", url: "/garantiya" },
+  { label: "Гарантия", url: "/garantiya" },
   { label: "Контакты", url: "/contacts" },
   { label: "Отзывы", url: "/reviews" },
 ];
@@ -29,7 +29,7 @@ const defaultSiteLinks: LinkComponent[] = [
   { label: "Мебель на заказ", url: "/mebel-na-zakaz" },
   { label: "Доставка и оплата", url: "/delivery" },
   { label: "Рассрочка и кредит", url: "/rassrochka" },
-  { label: "Гарантия и возврат", url: "/garantiya" },
+  { label: "Гарантия", url: "/garantiya" },
   { label: "Отзывы клиентов", url: "/reviews" },
   { label: "О компании", url: "/about" },
   { label: "Блог о мебели", url: "/blog" },

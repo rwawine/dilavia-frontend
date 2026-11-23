@@ -63,7 +63,7 @@ const NAV_SUBMENUS: Record<string, { title: string; url: string }[]> = {
   "/delivery": [
     { title: "Доставка и оплата", url: "/delivery" },
     { title: "Рассрочка и кредит", url: "/rassrochka" },
-    { title: "Гарантия и возврат", url: "/garantiya" },
+    { title: "Гарантия", url: "/garantiya" },
   ],
 };
 
