@@ -58,10 +58,9 @@ export function mapProduct(item: ApiProduct): Product {
         })) || [];
 
     // Спальное место (компонент sleeping-place: ширина/длина).
-    const sleepingRaw = item.sleepingPlace as
-        | { width?: number | null; length?: number | null }
-        | null
-        | undefined;
+    const sleepingRaw = (
+        Array.isArray(item.sleepingPlace) ? item.sleepingPlace[0] : item.sleepingPlace
+    ) as { width?: number | null; length?: number | null } | null | undefined;
     const sleepingPlace = sleepingRaw
         ? { width: sleepingRaw.width ?? null, length: sleepingRaw.length ?? null }
         : null;

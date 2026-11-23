@@ -66,6 +66,11 @@ const SeoComponentSchema = z.object({
   shareImage: z.any().optional(),
 });
 
+const SleepingPlaceSchema = z.object({
+  width: z.number().nullable().optional(),
+  length: z.number().nullable().optional(),
+});
+
 export const ProductSchema = z.object({
   id: z.number().optional(),
   documentId: z.string().optional(),
@@ -84,11 +89,9 @@ export const ProductSchema = z.object({
   subcategoryPage: CategoryPageRefSchema.nullable().optional(),
   dimension: z.array(DimensionSchema).nullable().optional(),
   // Компонент sleeping-place (ширина/длина спального места, см) — необязателен.
+  // В Strapi компонент repeatable → приходит МАССИВОМ; на всякий случай допускаем и объект.
   sleepingPlace: z
-    .object({
-      width: z.number().nullable().optional(),
-      length: z.number().nullable().optional(),
-    })
+    .union([SleepingPlaceSchema, z.array(SleepingPlaceSchema)])
     .nullable()
     .optional(),
   material: z.array(ProductMaterialSchema).nullable().optional(),
