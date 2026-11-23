@@ -1,4 +1,5 @@
 import type { Product } from "@/entities/product";
+import { toMm } from "@/lib/product-dimensions";
 
 const MAX_DESCRIPTION = 160;
 
@@ -8,13 +9,16 @@ const CMS_TEMPLATE_RE = /^Купить .* в интернет-магазине D
 const formatPrice = (value: number) =>
   Math.round(value).toLocaleString("ru-RU").replace(/ /g, " ");
 
-/** Габариты в CMS хранятся в миллиметрах; в тексте показываем сантиметры. */
+/**
+ * Габариты в CMS введены вперемешку: где-то в мм (1700), где-то в см (170).
+ * Приводим к мм (toMm) и показываем сантиметры.
+ */
 function sizeInCm(product: Pick<Product, "dimensions">): string | null {
   const dim = product.dimensions?.[0];
-  if (!dim || !dim.width || !dim.length) return null;
-  const a = Math.round(dim.width / 10);
-  const b = Math.round(dim.length / 10);
-  return `${Math.min(a, b)}×${Math.max(a, b)} см`;
+  const a = toMm(dim?.width);
+  const b = toMm(dim?.length);
+  if (!a || !b) return null;
+  return `${Math.round(Math.min(a, b) / 10)}×${Math.round(Math.max(a, b) / 10)} см`;
 }
 
 /**
