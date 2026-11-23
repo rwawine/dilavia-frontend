@@ -14,8 +14,9 @@ const PATH = "/showroom";
 const YANDEX_ORG = "https://yandex.by/maps/org/dilavia/224622524576/";
 const GOOGLE_MAPS =
   "https://www.google.com/maps/search/?api=1&query=Dilavia+%D0%9F%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82+%D0%9D%D0%B5%D0%B7%D0%B0%D0%B2%D0%B8%D1%81%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D0%B8+154%D0%94+%D0%9C%D0%B8%D0%BD%D1%81%D0%BA";
+// Карта привязана к карточке организации Dilavia (пр-т Независимости 154Д) на Яндекс Картах.
 const MAP_EMBED =
-  "https://yandex.ru/map-widget/v1/?um=constructor%3Acb083bc486aed45f850ece7385add2f7e81cb687e9d55eb869b506291fac6df9&source=constructor";
+  "https://yandex.ru/map-widget/v1/?ol=biz&oid=224622524576&z=16";
 
 export const metadata: Metadata = seoFromCms(null, PATH, {
   title: "Шоурум Dilavia в Минске — где купить диван, адрес и как добраться",
