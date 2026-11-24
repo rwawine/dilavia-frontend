@@ -79,76 +79,248 @@ const BedTop = () => (
   </g>
 );
 
-function Icon({ k }: { k: DimensionRow["key"] }) {
-  switch (k) {
-    case "length":
+export type DimensionKind = "sofa" | "bed" | "armchair" | "pouf";
+
+/** Какой набор значков показывать, по коду корневой категории товара. */
+export function dimensionKindFor(categoryCode?: string | null): DimensionKind {
+  const c = (categoryCode ?? "").toLowerCase();
+  if (c.includes("krovat")) return "bed";
+  if (c.includes("kresl")) return "armchair";
+  if (c.includes("puf")) return "pouf";
+  return "sofa";
+}
+
+/** Кровать сбоку: высокое изголовье, матрас с подушкой, рама на ножках, низкое изножье. */
+const BedSide = () => (
+  <g {...stroke}>
+    <rect x="9" y="8" width="12" height="36" rx="5" fill={FILL} />
+    <rect x="12" y="30" width="98" height="10" rx="3" fill={FILL_DARK} />
+    <rect x="21" y="20" width="86" height="12" rx="5" fill={FILL} />
+    <rect x="25" y="14" width="22" height="8" rx="4" fill={FILL_DARK} />
+    <rect x="104" y="24" width="7" height="16" rx="3" fill={FILL} />
+    <line x1="14" y1="40" x2="14" y2="44" strokeLinecap="round" />
+    <line x1="106" y1="40" x2="106" y2="44" strokeLinecap="round" />
+  </g>
+);
+
+/** Кровать спереди: изголовье с простёжкой, под ним матрас и рама. */
+const BedFront = () => (
+  <g {...stroke}>
+    <rect x="24" y="5" width="72" height="26" rx="7" fill={FILL} />
+    <g strokeLinecap="round" strokeDasharray="2 5">
+      <line x1="34" y1="13" x2="86" y2="13" />
+      <line x1="34" y1="21" x2="86" y2="21" />
+    </g>
+    <rect x="18" y="29" width="84" height="12" rx="4" fill={FILL_DARK} />
+    <line x1="24" y1="41" x2="24" y2="45" strokeLinecap="round" />
+    <line x1="96" y1="41" x2="96" y2="45" strokeLinecap="round" />
+  </g>
+);
+
+/** Кресло спереди: высокая спинка, сиденье с подушкой, два подлокотника, ножки. */
+const ArmchairFront = () => (
+  <g {...stroke}>
+    <rect x="34" y="5" width="52" height="26" rx="10" fill={FILL} />
+    <rect x="34" y="27" width="52" height="12" rx="4" fill={FILL_DARK} />
+    <rect x="20" y="15" width="15" height="25" rx="6" fill={FILL} />
+    <rect x="85" y="15" width="15" height="25" rx="6" fill={FILL} />
+    <line x1="27" y1="40" x2="27" y2="44" strokeLinecap="round" />
+    <line x1="93" y1="40" x2="93" y2="44" strokeLinecap="round" />
+  </g>
+);
+
+/** Кресло сбоку: наклонная спинка, сиденье, подлокотник и ножки. */
+const ArmchairSide = () => (
+  <g {...stroke}>
+    <path d="M34 42 L38 8 Q39 5 43 5 H49 Q52 5 52.5 8 L55 26 H80 Q85 26 85 31 V42 Z" fill={FILL} />
+    <rect x="52" y="26" width="33" height="9" rx="3" fill={FILL_DARK} />
+    <line x1="40" y1="42" x2="40" y2="46" strokeLinecap="round" />
+    <line x1="80" y1="42" x2="80" y2="46" strokeLinecap="round" />
+  </g>
+);
+
+/** Пуф спереди: мягкий цилиндр со стёжкой по верху. */
+const PoufFront = () => (
+  <g {...stroke}>
+    <path d="M32 18 V38 Q32 45 60 45 Q88 45 88 38 V18 Z" fill={FILL} />
+    <ellipse cx="60" cy="18" rx="28" ry="8" fill={FILL_DARK} />
+    <circle cx="60" cy="18" r="1.6" fill={LINE} stroke="none" />
+  </g>
+);
+
+/** Пуф сверху: круг с пуговицей по центру. */
+const PoufTop = () => (
+  <g {...stroke}>
+    <circle cx="60" cy="25" r="21" fill={FILL} />
+    <circle cx="60" cy="25" r="12" fill={FILL_DARK} />
+    <circle cx="60" cy="25" r="1.8" fill={LINE} stroke="none" />
+  </g>
+);
+
+function Icon({ k, kind }: { k: DimensionRow["key"]; kind: DimensionKind }) {
+  if (k === "sleepLength") {
+    return (
+      <Frame>
+        <BedTop />
+        <Measure x1={32} y1={54} x2={88} y2={54} />
+      </Frame>
+    );
+  }
+  if (k === "sleepWidth") {
+    return (
+      <Frame>
+        <BedTop />
+        <Measure x1={100} y1={5} x2={100} y2={47} />
+      </Frame>
+    );
+  }
+
+  if (kind === "bed") {
+    if (k === "length") {
       return (
         <Frame>
-          <SofaFront />
-          <Measure x1={9} y1={52} x2={99} y2={52} />
+          <BedSide />
+          <Measure x1={9} y1={52} x2={111} y2={52} />
         </Frame>
       );
-    case "width":
+    }
+    if (k === "width") {
       return (
         <Frame>
-          <SofaSide />
-          <Measure x1={36} y1={52} x2={87.3} y2={52} />
+          <BedFront />
+          <Measure x1={18} y1={52} x2={102} y2={52} />
         </Frame>
       );
-    case "height":
+    }
+    return (
+      <Frame>
+        <BedSide />
+        <Measure x1={4} y1={8} x2={4} y2={44} />
+      </Frame>
+    );
+  }
+
+  if (kind === "armchair") {
+    if (k === "length") {
       return (
         <Frame>
-          <SofaFront />
-          <Measure x1={112} y1={5} x2={112} y2={42} />
+          <ArmchairFront />
+          <Measure x1={20} y1={52} x2={100} y2={52} />
         </Frame>
       );
-    case "sleepLength":
+    }
+    if (k === "width") {
       return (
         <Frame>
-          <BedTop />
+          <ArmchairSide />
+          <Measure x1={34} y1={52} x2={85} y2={52} />
+        </Frame>
+      );
+    }
+    return (
+      <Frame>
+        <ArmchairFront />
+        <Measure x1={110} y1={5} x2={110} y2={44} />
+      </Frame>
+    );
+  }
+
+  if (kind === "pouf") {
+    if (k === "length") {
+      return (
+        <Frame>
+          <PoufFront />
           <Measure x1={32} y1={54} x2={88} y2={54} />
         </Frame>
       );
-    default:
+    }
+    if (k === "width") {
       return (
         <Frame>
-          <BedTop />
-          <Measure x1={100} y1={5} x2={100} y2={47} />
+          <PoufTop />
+          <Measure x1={39} y1={54} x2={81} y2={54} />
         </Frame>
       );
+    }
+    return (
+      <Frame>
+        <PoufFront />
+        <Measure x1={102} y1={10} x2={102} y2={45} />
+      </Frame>
+    );
   }
+
+  // Диван (по умолчанию)
+  if (k === "length") {
+    return (
+      <Frame>
+        <SofaFront />
+        <Measure x1={9} y1={52} x2={99} y2={52} />
+      </Frame>
+    );
+  }
+  if (k === "width") {
+    return (
+      <Frame>
+        <SofaSide />
+        <Measure x1={36} y1={52} x2={87.3} y2={52} />
+      </Frame>
+    );
+  }
+  return (
+    <Frame>
+      <SofaFront />
+      <Measure x1={112} y1={5} x2={112} y2={42} />
+    </Frame>
+  );
 }
 
 interface ProductDimensionsProps {
   dimension: Dimension | null | undefined;
   sleepingPlace?: { width?: number | null; length?: number | null } | null;
+  /** Код категории товара — от него зависят значки (диван, кровать, кресло, пуф). */
+  categoryCode?: string | null;
 }
 
 /** Блок «Размеры»: подпись, иконка со стороной и значение в мм. Показывает только заполненное. */
-export const ProductDimensions = ({ dimension, sleepingPlace }: ProductDimensionsProps) => {
-  const rows = buildDimensionRows(dimension, sleepingPlace);
-  if (rows.length === 0) return null;
+export const ProductDimensions = ({ dimension, sleepingPlace, categoryCode }: ProductDimensionsProps) => {
+  const kind = dimensionKindFor(categoryCode);
+  const allRows = buildDimensionRows(dimension, sleepingPlace);
+  // Высоту не показываем нигде: в CMS по ней нет данных.
+  // Кровати и кресла: только длина и ширина. Диваны: длина, ширина и спальное место.
+  // Пуфы: размеры не показываем, только плашка «Нужен другой размер?».
+  const rows =
+    kind === "pouf"
+      ? []
+      : kind === "bed" || kind === "armchair"
+        ? allRows.filter((r) => r.key === "length" || r.key === "width")
+        : allRows.filter((r) => r.key !== "height");
+  if (rows.length === 0 && kind !== "pouf") return null;
 
   return (
-    <section className={styles.block} aria-label="Размеры">
-      <div className={styles.head}>
-        <h2 className={styles.title}>Размеры</h2>
-        <span className={styles.chip}>Можно под ваш размер</span>
-      </div>
-      <dl className={styles.grid}>
-        {rows.map((row) => (
-          <div key={row.key} className={styles.item}>
-            <dt className={styles.label}>
-              {row.label}
-              {row.hint ? <span className={styles.hint}> ({row.hint})</span> : null}
-            </dt>
-            <dd className={styles.figure}>
-              <Icon k={row.key} />
-              <span className={styles.value}>{row.mm} мм</span>
-            </dd>
+    <section className={styles.block} aria-label={rows.length ? "Размеры" : "Индивидуальный размер"}>
+      {rows.length > 0 ? (
+        <>
+          <div className={styles.head}>
+            <h2 className={styles.title}>Размеры</h2>
+            <span className={styles.chip}>Можно под ваш размер</span>
           </div>
-        ))}
-      </dl>
+          <dl className={styles.grid}>
+            {rows.map((row) => (
+              <div key={row.key} className={styles.item}>
+                <dt className={styles.label}>
+                  {row.label}
+                  {row.hint ? <span className={styles.hint}> ({row.hint})</span> : null}
+                </dt>
+                <dd className={styles.figure}>
+                  <Icon k={row.key} kind={kind} />
+                  <span className={styles.value}>{row.mm} мм</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      ) : null}
       <div className={styles.custom}>
         <div className={styles.customText}>
           <strong>Нужен другой размер?</strong>

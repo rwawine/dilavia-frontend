@@ -184,6 +184,7 @@ export default function ProductDetail({
           <ProductDimensions
             dimension={pricing.selectedDimension}
             sleepingPlace={product.sleepingPlace}
+            categoryCode={product.category?.code}
           />
 
           <ProductShortSpecs specs={shortSpecs} />
