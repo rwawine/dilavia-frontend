@@ -28,6 +28,8 @@ import { blocksToPlainText } from "@/services/strapi/blocks";
 import { RichTextRenderer } from "@/shared/ui/RichTextRenderer";
 import { APP_CONFIG } from "@/config/app.config";
 import { JsonLd } from "@/shared/seo/JsonLd";
+import { CATEGORY_SEO_OVERRIDES, applySeoOverride } from "@/config/category-seo-overrides";
+import { CategoryExtraSections } from "@/widgets/category-extra/CategoryExtraSections";
 import { Container } from "@/shared/ui/Container";
 import { FeaturedProducts } from "@/widgets/featured-products/FeaturedProducts";
 import { TopicChips } from "@/features/catalog-topics/TopicChips";
@@ -63,10 +65,12 @@ export async function generateMetadata({
   const cmsPage = await fetchCategoryPageBySlug(category);
 
   if (cmsPage) {
-    return seoFromCms(cmsPage.seo ?? null, `/catalog/${category}`, {
-      title: cmsPage.seo?.metaTitle ?? `${cmsPage.h1} | Dilavia`,
+    // Правки заголовка/описания из кода перебивают CMS (см. config/category-seo-overrides.ts).
+    const seo = applySeoOverride(category, cmsPage.seo);
+    return seoFromCms(seo, `/catalog/${category}`, {
+      title: seo?.metaTitle ?? `${cmsPage.h1} | Dilavia`,
       description:
-        cmsPage.seo?.metaDescription ??
+        seo?.metaDescription ??
         cmsPage.shortDescription ??
         undefined,
     });
@@ -185,11 +189,14 @@ export default async function CategoryPage({
       : "new";
 
   // FAQ из CMS (FAQ-объекты содержат rich-text answer; конвертируем в plain).
-  const faq =
+  const cmsFaq =
     cmsPage.faq?.map((f) => ({
       question: f.question,
       answer: blocksToPlainText(f.answer),
     })) ?? [];
+  // Если в CMS FAQ пуст — берём вопросы-ответы из кода.
+  const override = CATEGORY_SEO_OVERRIDES[categorySlug];
+  const faq = cmsFaq.length > 0 ? cmsFaq : (override?.faq ?? []);
 
   // Breadcrumbs
   const breadcrumbsItems = [
@@ -261,8 +268,11 @@ export default async function CategoryPage({
         }
         introContent={undefined}
         outroContent={
-          cmsPage.seoText ? (
-            <RichTextRenderer content={cmsPage.seoText} />
+          cmsPage.seoText || override?.extraSections ? (
+            <>
+              {cmsPage.seoText ? <RichTextRenderer content={cmsPage.seoText} /> : null}
+              <CategoryExtraSections sections={override?.extraSections} />
+            </>
           ) : undefined
         }
         faq={faq}

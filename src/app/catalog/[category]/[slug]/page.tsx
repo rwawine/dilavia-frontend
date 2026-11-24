@@ -24,6 +24,8 @@ import {
 import { getProductReviewSummary } from "@/services/reviews";
 import { generatePageMetadata } from "@/lib/metadata";
 import { seoFromCms } from "@/shared/lib/seo/fromCms";
+import { CATEGORY_SEO_OVERRIDES, applySeoOverride } from "@/config/category-seo-overrides";
+import { CategoryExtraSections } from "@/widgets/category-extra/CategoryExtraSections";
 import {
   fetchCategoryPageBySlug,
   fetchCategoryPageByPath,
@@ -90,14 +92,15 @@ export async function generateMetadata({
   // 1) Подкатегория из CMS?
   const subcategoryPage = await fetchCategoryPageByPath([category, slug]);
   if (subcategoryPage) {
+    // Правки заголовка/описания из кода перебивают CMS (см. config/category-seo-overrides.ts).
+    const seo = applySeoOverride(`${category}/${slug}`, subcategoryPage.seo);
     return seoFromCms(
-      subcategoryPage.seo ?? null,
+      seo,
       `/catalog/${category}/${slug}`,
       {
-        title:
-          subcategoryPage.seo?.metaTitle ?? `${subcategoryPage.h1} | Dilavia`,
+        title: seo?.metaTitle ?? `${subcategoryPage.h1} | Dilavia`,
         description:
-          subcategoryPage.seo?.metaDescription ??
+          seo?.metaDescription ??
           subcategoryPage.shortDescription ??
           undefined,
       },
@@ -184,11 +187,13 @@ export default async function SlugPage({
         ? currentFilters.sortBy
         : "new";
 
-    const faq =
+    const cmsFaq =
       subcategoryPage.faq?.map((f) => ({
         question: f.question,
         answer: blocksToPlainText(f.answer),
       })) ?? [];
+    const override = CATEGORY_SEO_OVERRIDES[`${categorySlug}/${slug}`];
+    const faq = cmsFaq.length > 0 ? cmsFaq : (override?.faq ?? []);
 
     const parentTitle = subcategoryPage.parent?.title ?? "Каталог";
 
@@ -305,8 +310,13 @@ export default async function SlugPage({
             )
           }
           outroContent={
-            subcategoryPage.seoText ? (
-              <RichTextRenderer content={subcategoryPage.seoText} />
+            subcategoryPage.seoText || override?.extraSections ? (
+              <>
+                {subcategoryPage.seoText ? (
+                  <RichTextRenderer content={subcategoryPage.seoText} />
+                ) : null}
+                <CategoryExtraSections sections={override?.extraSections} />
+              </>
             ) : undefined
           }
           faq={faq}
