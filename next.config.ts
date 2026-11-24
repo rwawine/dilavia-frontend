@@ -98,6 +98,32 @@ const nextConfig: NextConfig = {
         destination: 'https://dilavia.by/:path*',
         permanent: true,
       },
+      // Старые адреса из Search Console («ложная 404»): ведём на ближайший актуальный раздел.
+      { source: '/catalog/armchairs', destination: '/catalog/kresla', permanent: true },
+      { source: '/catalog/krovati/kids-tables', destination: '/catalog/krovati', permanent: true },
+      { source: '/catalog/armchair', destination: '/catalog/kresla', permanent: true },
+      // Статья про кредит 4% открывалась без /blog/ — ведём на реальный адрес (по ней идёт трафик из Google).
+      {
+        source: '/kredit-4-procenta-na-myagkuyu-mebel',
+        destination: '/blog/kredit-4-procenta-na-myagkuyu-mebel',
+        permanent: true,
+      },
+      // Старые адреса товаров из Search Console (404): ведём на актуальную карточку или раздел.
+      {
+        source: '/catalog/uglovoi-divan-klaus',
+        destination: '/catalog/divany/pryamoi-divan-klaus',
+        permanent: true,
+      },
+      {
+        source: '/product/pryamoi-divan-bosfor',
+        destination: '/catalog/divany/pryamoi-divan-bosfor',
+        permanent: true,
+      },
+      // Снятые с продажи модели: ведём в раздел той же категории.
+      { source: '/catalog/pryamoi-divan-accordion', destination: '/catalog/divany/pryamye', permanent: true },
+      { source: '/catalog/divany/pryamoi-divan-accordion', destination: '/catalog/divany/pryamye', permanent: true },
+      { source: '/catalog/uglovoi-divan-rowan', destination: '/catalog/divany/uglovye', permanent: true },
+      { source: '/catalog/divany/uglovoi-divan-rowan', destination: '/catalog/divany/uglovye', permanent: true },
     ];
   },
 
