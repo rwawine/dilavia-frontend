@@ -266,17 +266,33 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
 
   const cover = getPostCover(post);
 
-  // Блок-призыв в середине статьи: перед первым заголовком после ~45% текста
-  // (чтобы не разрывать абзацы и списки). Короткие статьи — без него.
+  // Блок-призыв в середине статьи: перед первым заголовком после ~45% текста.
+  // Если заголовков во второй половине нет — между абзацами примерно посередине
+  // (границы верхнего уровня, так что абзацы и списки не разрываются, и не сразу после заголовка).
+  // Короткие статьи (меньше 8 блоков) — без него.
   const renderState = { hIdx: 0 };
+  const isHeadingBlock = (b: StrapiNode) =>
+    b.type === "heading" || getNodeText(b).startsWith("#");
   let inlineCtaAt = 0;
   if (processedBlocks.length >= 8) {
     const from = Math.floor(processedBlocks.length * 0.45);
-    const next = processedBlocks.findIndex(
-      (b: StrapiNode, i: number) =>
-        i >= from && (b.type === "heading" || getNodeText(b).startsWith("#")),
+    const nextHeading = processedBlocks.findIndex(
+      (b: StrapiNode, i: number) => i >= from && isHeadingBlock(b),
     );
-    inlineCtaAt = next > 0 ? next : 0;
+    if (nextHeading > 0) {
+      inlineCtaAt = nextHeading;
+    } else {
+      const mid = Math.floor(processedBlocks.length * 0.5);
+      let at = mid;
+      // не ставим сразу после заголовка и перед списком, оставшимся без вводного абзаца
+      while (
+        at < processedBlocks.length - 1 &&
+        (isHeadingBlock(processedBlocks[at - 1]) || processedBlocks[at].type === "list")
+      ) {
+        at++;
+      }
+      inlineCtaAt = at < processedBlocks.length ? at : 0;
+    }
   }
 
   return (
