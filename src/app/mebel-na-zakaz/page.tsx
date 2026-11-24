@@ -62,6 +62,11 @@ const FAQ = [
       "Ткани и цвета подбираем в нашем шоуруме: так можно увидеть материал вживую и сравнить оттенки при дневном свете.",
   },
   {
+    question: "Сколько стоит мягкая мебель на заказ в Минске?",
+    answer:
+      "Цена зависит от модели, размеров, ткани и механизма. Ориентир по базовой модели указан в каталоге. Расскажите менеджеру, что нужно, и он рассчитает стоимость по вашей заявке.",
+  },
+  {
     question: "Есть ли гарантия на мебель на заказ?",
     answer:
       "Да, на всю мебель Dilavia действует гарантия 18 месяцев. Производственные дефекты в этот срок устраняем бесплатно.",
@@ -121,6 +126,19 @@ export default function CustomFurniturePage() {
               </Link>
             ))}
           </div>
+        </section>
+
+        <section className={`${styles.section} ${styles.text}`}>
+          <h2 className={styles.h2}>Диван на заказ по вашим размерам</h2>
+          <p>
+            Самый частый заказ — диван по размерам комнаты. Выберите тип: <Link href="/catalog/divany/uglovye">угловой диван на
+            заказ</Link>, <Link href="/catalog/divany/pryamye">прямой</Link>,{" "}
+            <Link href="/catalog/divany/p-obraznye">П-образный</Link> или{" "}
+            <Link href="/catalog/divany/yashchik">диван с ящиком для белья</Link>. Механизм —{" "}
+            <Link href="/catalog/divany/evroknizhka">еврокнижка</Link> или{" "}
+            <Link href="/catalog/divany/tik-tak">тик-так</Link>, обивку подберём в шоуруме. Кровати, в том числе{" "}
+            <Link href="/catalog/krovati/detskie">детские</Link>, делаем под ваш матрас.
+          </p>
         </section>
 
         <section className={styles.section}>

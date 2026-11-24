@@ -22,6 +22,7 @@ import {
   AboutTeaserSection,
   CtaBlockSection,
   HomeFaqSection,
+  HomePopularLinks,
 } from "@/widgets/home-sections";
 
 // Dynamic Widgets
@@ -235,6 +236,7 @@ export default async function HomePage() {
       <div className={styles.container}>
         <HomeSchema />
         {sections.map((s) => renderSection(s, h1))}
+        <HomePopularLinks />
         <CopirateBlock />
       </div>
     );

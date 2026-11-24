@@ -5,3 +5,4 @@ export { AboutTeaserSection } from "./AboutTeaserSection";
 export { CtaBlockSection } from "./CtaBlockSection";
 export { HomeFaqSection } from "./HomeFaqSection";
 export { HomeCtaLink } from "./HomeCtaLink";
+export { HomePopularLinks } from "./HomePopularLinks";
