@@ -9,6 +9,7 @@ import { BackToBlogButton } from "./BackToBlogButton";
 import { LatestBlogPosts } from "@/widgets/blog-list";
 import { BlogProducts } from "@/widgets/blog-products/BlogProducts";
 import { BlogCta } from "@/widgets/blog-cta/BlogCta";
+import { BlogInlineCta } from "@/widgets/blog-inline-cta/BlogInlineCta";
 
 // ISR: статичная генерация + on-demand revalidation через /api/revalidate.
 // Если приходит slug, не закрытый generateStaticParams, рендерим на лету.
@@ -265,6 +266,19 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
 
   const cover = getPostCover(post);
 
+  // Блок-призыв в середине статьи: перед первым заголовком после ~45% текста
+  // (чтобы не разрывать абзацы и списки). Короткие статьи — без него.
+  const renderState = { hIdx: 0 };
+  let inlineCtaAt = 0;
+  if (processedBlocks.length >= 8) {
+    const from = Math.floor(processedBlocks.length * 0.45);
+    const next = processedBlocks.findIndex(
+      (b: StrapiNode, i: number) =>
+        i >= from && (b.type === "heading" || getNodeText(b).startsWith("#")),
+    );
+    inlineCtaAt = next > 0 ? next : 0;
+  }
+
   return (
     <article className={styles.post}>
       <BlogSchema post={post} />
@@ -315,7 +329,15 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
             </ul>
           </nav>
         )} */}
-        {post.content && renderNodes(processedBlocks)}
+        {post.content && (
+          <>
+            {renderNodes(processedBlocks.slice(0, inlineCtaAt), renderState)}
+            {inlineCtaAt > 0 && inlineCtaAt < processedBlocks.length && (
+              <BlogInlineCta title={post.title} />
+            )}
+            {renderNodes(processedBlocks.slice(inlineCtaAt), renderState)}
+          </>
+        )}
       </div>
 
       <BlogCta title={post.title} slug={post.slug} />

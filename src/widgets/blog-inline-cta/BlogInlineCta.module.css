@@ -1,0 +1,69 @@
+.box {
+  margin: 36px 0;
+  padding: 22px 24px;
+  background: #fff8db;
+  border: 1px solid #ffe28a;
+  border-radius: 16px;
+}
+
+.text {
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #1f2226;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Двойной селектор: перебивает общий стиль ссылок внутри статьи (.post__content a). */
+.box a.primary,
+.box a.secondary {
+  color: #1f2226;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.box a.primary {
+  background: #ffd43b;
+}
+
+.box a.secondary {
+  background: #fff;
+  border: 1px solid #1f2226;
+}
+
+.box a.primary:hover,
+.box a.secondary:hover {
+  color: #1f2226;
+  text-decoration: none;
+  filter: brightness(0.96);
+}
+
+@media (max-width: 600px) {
+  .box {
+    padding: 18px 16px;
+  }
+  .actions {
+    flex-direction: column;
+  }
+  .primary,
+  .secondary {
+    justify-content: center;
+  }
+}
