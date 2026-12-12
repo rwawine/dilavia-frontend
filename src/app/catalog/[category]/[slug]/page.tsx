@@ -372,6 +372,13 @@ export default async function SlugPage({
     notFound();
   }
 
+  // Товар существует только по каноническому пути /catalog/<его категория>/<slug>.
+  // Любая другая комбинация (/catalog/divany/puf-model6 и т.п.) — 308 на каноническую,
+  // иначе одна и та же страница отдаётся с 200 и собственным canonical (дубли в Google).
+  if (product.category?.code && product.category.code !== categorySlug) {
+    permanentRedirect(`/catalog/${product.category.code}/${slug}`);
+  }
+
   // Похожие товары — только из категории текущего товара (серверная фильтрация),
   // без выкачивания всего каталога.
   const sameCategory = product.category?.code
