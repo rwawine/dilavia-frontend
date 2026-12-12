@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Button } from "@/shared/ui/Button";
 import { CartItem } from "@/entities/cart";
+import { getProductUrl } from "@/lib/catalog/product-url";
 import { AdditionalOption } from "@/entities/product";
 import styles from "../page.module.css";
 import NumberFlow from "@number-flow/react";
@@ -35,7 +36,7 @@ export const CartItemRow = ({
     if ((e.target as HTMLElement).closest("button, a, input, select, [role='button'], [role='combobox'], [role='listbox']")) {
       return;
     }
-    router.push(`/catalog/${item.product.slug}`);
+    router.push(getProductUrl(item.product));
   };
 
   return (
@@ -45,7 +46,7 @@ export const CartItemRow = ({
       style={{ cursor: "pointer" }}
     >
       <Link
-        href={`/catalog/${item.product.slug}`}
+        href={getProductUrl(item.product)}
         className={styles.cartProductImage}
       >
         <Image
@@ -61,7 +62,7 @@ export const CartItemRow = ({
       <div className={styles.cartProductInfo}>
         <div className={styles.cartProductHeader}>
           <Link
-            href={`/catalog/${item.product.slug}`}
+            href={getProductUrl(item.product)}
             className={styles.cartProductName}
           >
             {item.product.name}
