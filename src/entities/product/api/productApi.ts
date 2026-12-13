@@ -49,8 +49,8 @@ export function mapProduct(item: ApiProduct): Product {
     const dimensions =
         item.dimension?.map((d: Record<string, unknown>) => ({
             id: (d.id as string | number | undefined)?.toString() || "",
-            width: d.width as number,
-            length: d.length as number,
+            width: (d.width as number | null | undefined) ?? 0,
+            length: (d.length as number | null | undefined) ?? 0,
             height: d.height as number,
             depth: d.depth as number,
             price: d.price as number,
