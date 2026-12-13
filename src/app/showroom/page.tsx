@@ -102,31 +102,33 @@ export default function ShowroomPage() {
           title="Шоурум Dilavia в Минске: где купить"
         />
 
-        <p className={styles.lead}>
-          Приезжайте в наш шоурум на проспекте Независимости: здесь можно увидеть мягкую мебель вживую,
-          обсудить размеры, выбрать модель и оформить заказ, в том числе в рассрочку или в кредит.
-          Шоурум находится в торговом центре «КоронаДом», павильон 130.
-        </p>
-
-        <figure className={styles.hero}>
-          <Image
-            src="/images/showroom/showroom-pavilion-130.jpg"
-            alt="Шоурум Dilavia, павильон 130 в торговом центре «КоронаДом» в Минске: вывеска и витрина с диванами"
-            width={958}
-            height={720}
-            priority
-            sizes="(max-width: 900px) 100vw, 900px"
-            className={styles.heroImg}
-          />
-          <figcaption>Шоурум Dilavia, павильон 130, 1 этаж ТЦ «КоронаДом»</figcaption>
-        </figure>
-
-        <ul className={styles.facts}>
-          <li className={styles.fact}><b>10:00–20:00</b>ежедневно</li>
-          <li className={styles.fact}><b>павильон 130</b>1 этаж, ТЦ «КоронаДом»</li>
-          <li className={styles.fact}><b>440 м</b>до остановки «Магистр»</li>
-          <li className={styles.fact}><b>есть парковка</b>у торгового центра</li>
-        </ul>
+        <div className={styles.top}>
+          <figure className={styles.hero}>
+            <Image
+              src="/images/showroom/showroom-pavilion-130.jpg"
+              alt="Шоурум Dilavia, павильон 130 в торговом центре «КоронаДом» в Минске: вывеска и витрина с диванами"
+              width={958}
+              height={720}
+              priority
+              sizes="(max-width: 900px) 100vw, 640px"
+              className={styles.heroImg}
+            />
+            <figcaption>Шоурум Dilavia, павильон 130, 1 этаж ТЦ «КоронаДом»</figcaption>
+          </figure>
+          <div>
+            <p className={styles.lead}>
+              Приезжайте в наш шоурум на проспекте Независимости: здесь можно увидеть мягкую мебель вживую,
+              обсудить размеры, выбрать модель и оформить заказ, в том числе в рассрочку или в кредит.
+              Шоурум находится в торговом центре «КоронаДом», павильон 130.
+            </p>
+            <ul className={styles.facts}>
+              <li className={styles.fact}><b>10:00–20:00</b>ежедневно</li>
+              <li className={styles.fact}><b>павильон 130</b>1 этаж, ТЦ «КоронаДом»</li>
+              <li className={styles.fact}><b>440 м</b>до остановки «Магистр»</li>
+              <li className={styles.fact}><b>есть парковка</b>у торгового центра</li>
+            </ul>
+          </div>
+        </div>
 
         <section className={styles.section}>
           <h2 className={styles.h2}>Адрес и контакты</h2>
