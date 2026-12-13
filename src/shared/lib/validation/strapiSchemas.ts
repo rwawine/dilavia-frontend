@@ -27,8 +27,9 @@ export const PriceSchema = z.object({
 
 export const DimensionSchema = z.object({
   id: z.number().or(z.string()).optional(),
-  width: z.number(),
-  length: z.number(),
+  // Пустое поле в CMS не должно делать товар недоступным (404): считаем его нулём.
+  width: z.number().nullable().optional().transform((v) => v ?? 0),
+  length: z.number().nullable().optional().transform((v) => v ?? 0),
   height: z.number().nullable().optional(),
   depth: z.number().nullable().optional(),
   price: z.number().nullable().optional(),

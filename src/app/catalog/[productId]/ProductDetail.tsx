@@ -27,6 +27,7 @@ import { ProductActions } from "./components/ProductActions";
 import { ProductDimensions } from "./components/ProductDimensions";
 import { ProductDescription } from "./components/ProductDescription";
 import { buildDimensionRows } from "@/lib/product-dimensions";
+import { sleepingVariantLabel, sleepingWidthMm } from "@/config/sleeping-place-variants";
 
 interface ProductDetailProps {
   product: Product;
@@ -84,8 +85,14 @@ export default function ProductDetail({
 
   // Компактные характеристики только по реальным полям. Артикул (внутренний ID),
   // категория и подкатегория убраны: дублируют хлебные крошки; размеры — в блоке «Размеры».
+  // У некоторых моделей (Soho) спальное место зависит от выбранного размера.
+  const variantSleepWidth = sleepingWidthMm(product.slug, pricing.selectedDimension);
+  const sleepingPlace =
+    variantSleepWidth != null
+      ? { width: variantSleepWidth, length: product.sleepingPlace?.length ?? null }
+      : product.sleepingPlace;
   const hasDimensionRows =
-    buildDimensionRows(pricing.selectedDimension, product.sleepingPlace).length > 0;
+    buildDimensionRows(pricing.selectedDimension, sleepingPlace).length > 0;
   const shortSpecs: { label: string; value: string | number }[] = [
     { label: "Гарантия", value: product.warranty || "" },
     { label: "Цвет", value: product.color || "" },
@@ -166,6 +173,7 @@ export default function ProductDetail({
               selectedDimension={pricing.selectedDimension}
               onAdditionalOptionsChange={pricing.handlers.handleAdditionalOptionsChange}
               selectedAdditionalOptions={pricing.selectedAdditionalOptions}
+              getDimensionLabel={(dim) => sleepingVariantLabel(product.slug, dim)}
             />
           </div>
 
@@ -183,7 +191,7 @@ export default function ProductDetail({
 
           <ProductDimensions
             dimension={pricing.selectedDimension}
-            sleepingPlace={product.sleepingPlace}
+            sleepingPlace={sleepingPlace}
             categoryCode={product.category?.code}
           />
 

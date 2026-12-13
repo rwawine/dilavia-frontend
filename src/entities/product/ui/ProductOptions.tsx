@@ -9,6 +9,8 @@ interface ProductOptionsProps {
   selectedDimension?: Dimension;
   onAdditionalOptionsChange: (options: AdditionalOption[]) => void;
   selectedAdditionalOptions: AdditionalOption[];
+  /** Своя подпись размера в списке (например, со спальным местом). Если вернёт null, подпись обычная. */
+  getDimensionLabel?: (dimension: Dimension) => string | null;
 }
 
 
@@ -18,6 +20,7 @@ export default function ProductOptions({
   selectedDimension,
   onAdditionalOptionsChange,
   selectedAdditionalOptions,
+  getDimensionLabel,
 }: ProductOptionsProps) {
   const handleDimSelect = (dimId: string) => {
     const dim = dimensions.find(d => (d.id ? String(d.id) : `${d.width}x${d.length}`) === dimId);
@@ -34,7 +37,7 @@ export default function ProductOptions({
 
   const dimensionOptions = dimensions.map((dim) => ({
     value: dim.id ? String(dim.id) : `${dim.width}x${dim.length}`,
-    label: `${dim.width}x${dim.length}`
+    label: getDimensionLabel?.(dim) ?? `${dim.width}x${dim.length}`
   }));
 
   // Prepare selected values for MultiSelect
