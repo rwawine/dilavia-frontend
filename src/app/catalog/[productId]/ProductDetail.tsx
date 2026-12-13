@@ -27,7 +27,7 @@ import { ProductActions } from "./components/ProductActions";
 import { ProductDimensions } from "./components/ProductDimensions";
 import { ProductDescription } from "./components/ProductDescription";
 import { buildDimensionRows } from "@/lib/product-dimensions";
-import { sleepingVariantLabel, sleepingWidthMm } from "@/config/sleeping-place-variants";
+import { sleepingLengthMm, sleepingVariantLabel, sleepingWidthMm } from "@/config/sleeping-place-variants";
 
 interface ProductDetailProps {
   product: Product;
@@ -89,7 +89,7 @@ export default function ProductDetail({
   const variantSleepWidth = sleepingWidthMm(product.slug, pricing.selectedDimension);
   const sleepingPlace =
     variantSleepWidth != null
-      ? { width: variantSleepWidth, length: product.sleepingPlace?.length ?? null }
+      ? { width: variantSleepWidth, length: sleepingLengthMm(product.slug) ?? product.sleepingPlace?.length ?? null }
       : product.sleepingPlace;
   const hasDimensionRows =
     buildDimensionRows(pricing.selectedDimension, sleepingPlace).length > 0;

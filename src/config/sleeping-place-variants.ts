@@ -6,8 +6,8 @@ import { toMm } from "@/lib/product-dimensions";
  * В CMS у такой модели несколько размеров (общая ширина × глубина и цена), а спальное место
  * считается как общая ширина минус два подлокотника.
  */
-const VARIANTS: Record<string, { armrestMm: number }> = {
-  "pryamoi-divan-soho": { armrestMm: 150 },
+const VARIANTS: Record<string, { armrestMm: number; sleepLengthMm: number }> = {
+  "pryamoi-divan-soho": { armrestMm: 150, sleepLengthMm: 2000 },
 };
 
 export function hasSleepingVariants(slug?: string | null): boolean {
@@ -30,6 +30,11 @@ export function sleepingWidthMm(
   if (total == null) return null;
   const w = total - VARIANTS[slug].armrestMm * 2;
   return w > 0 ? w : null;
+}
+
+/** Длина спального места, мм: у таких моделей она одинакова для всех размеров. */
+export function sleepingLengthMm(slug: string | null | undefined): number | null {
+  return slug && slug in VARIANTS ? VARIANTS[slug].sleepLengthMm : null;
 }
 
 /** Подпись размера в списке: «Спальное место 160 см · общая ширина 190 см». */
