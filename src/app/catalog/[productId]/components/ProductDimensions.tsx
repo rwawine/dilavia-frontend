@@ -63,18 +63,18 @@ const SofaSide = () => (
 );
 
 /**
- * Спальное место, вид сверху со стороны фронта дивана: две подушки у спинки (сверху),
- * ниже простёжка матраса. Длина показана по горизонтали (слева направо), ширина — по вертикали.
+ * Спальное место, вид сверху: подушки у спинки (сверху), ниже простёжка матраса.
+ * Длина идёт от спинки вниз (вертикально), ширина — поперёк, по подушкам (горизонтально).
  */
 const BedTop = () => (
   <g {...stroke}>
-    <rect x="32" y="5" width="56" height="42" rx="6" fill={FILL} />
-    <rect x="37" y="9" width="23" height="10" rx="3.5" fill={FILL_DARK} />
-    <rect x="60" y="9" width="23" height="10" rx="3.5" fill={FILL_DARK} />
+    <rect x="40" y="4" width="40" height="46" rx="6" fill={FILL} />
+    <rect x="44" y="8" width="16" height="10" rx="3.5" fill={FILL_DARK} />
+    <rect x="60" y="8" width="16" height="10" rx="3.5" fill={FILL_DARK} />
     <g strokeDasharray="2 6" strokeLinecap="round">
-      <line x1="38" y1="27" x2="82" y2="27" />
-      <line x1="38" y1="33" x2="82" y2="33" />
-      <line x1="38" y1="39" x2="82" y2="39" />
+      <line x1="46" y1="27" x2="74" y2="27" />
+      <line x1="46" y1="34" x2="74" y2="34" />
+      <line x1="46" y1="41" x2="74" y2="41" />
     </g>
   </g>
 );
@@ -162,7 +162,7 @@ function Icon({ k, kind }: { k: DimensionRow["key"]; kind: DimensionKind }) {
     return (
       <Frame>
         <BedTop />
-        <Measure x1={32} y1={54} x2={88} y2={54} />
+        <Measure x1={92} y1={4} x2={92} y2={50} />
       </Frame>
     );
   }
@@ -170,7 +170,7 @@ function Icon({ k, kind }: { k: DimensionRow["key"]; kind: DimensionKind }) {
     return (
       <Frame>
         <BedTop />
-        <Measure x1={100} y1={5} x2={100} y2={47} />
+        <Measure x1={40} y1={55} x2={80} y2={55} />
       </Frame>
     );
   }
