@@ -4,6 +4,7 @@ import type { Dimension } from "@/entities/product";
 import { buildDimensionRows, type DimensionRow } from "@/lib/product-dimensions";
 import styles from "./ProductDimensions.module.css";
 
+// Значки размеров: длина спального места идёт по вертикали, ширина по горизонтали.
 const LINE = "#57534e";
 const FILL = "#f6f1e7";
 const FILL_DARK = "#e9dfcb";
