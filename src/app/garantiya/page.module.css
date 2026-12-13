@@ -53,6 +53,9 @@
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
 .col { background: #fff; border: 1px solid #ebebeb; border-radius: 18px; padding: 28px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); }
 .col h3 { margin: 0 0 16px; font-size: 22px; font-weight: 600; color: #171717; }
+.option .banks { display: flex; flex-wrap: wrap; gap: 8px; }
+.option .banks li { padding: 6px 14px; line-height: 1.4; color: #333; }
+.option .banks li::before { display: none; }
 @media (max-width: 768px) {
   .lead { font-size: 16.5px; }
   .facts { grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 40px; }

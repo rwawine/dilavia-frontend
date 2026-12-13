@@ -2,6 +2,7 @@ import React from "react";
 import styles from "./Delivery.module.css";
 import * as Accordion from "@/shared/ui/Accordion";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { Container } from "@/shared/ui/Container";
 import { DeliverySection } from "./components/DeliverySection";
 import { PaymentSection } from "./components/PaymentSection";
 
@@ -29,7 +30,7 @@ const defaultFaqItems = [
   {
     title: "Как осуществляется доставка?",
     content:
-      "Доставка осуществляется по всей Беларуси. В Минске доставка бесплатная. В другие города доставка осуществляется через транспортные компании - бесплатно.",
+      "Доставка осуществляется по всей Беларуси. По Минску она бесплатная: мы привозим мебель до подъезда. В другие города отправляем через транспортные компании, стоимость уточняйте у менеджера.",
   },
   {
     title: "Какие способы оплаты доступны?",
@@ -49,7 +50,7 @@ const defaultFaqItems = [
   {
     title: "Можно ли вернуть или обменять мебель?",
     content:
-      "Да, в течение 14 дней с момента получения вы можете вернуть или обменять мебель, если она осталась в заводской упаковке. Мебель должна быть в идеальном состоянии.",
+      "Готовую модель можно вернуть или обменять, если сохранены упаковка, товарный вид и потребительские свойства. Деньги возвращаем за вычетом стоимости доставки. Мебель, изготовленную на заказ по вашим размерам, вернуть нельзя. Подробнее на странице «Гарантия и возврат».",
   },
 ];
 
@@ -78,45 +79,38 @@ export default async function DeliveryPage() {
   }));
 
   return (
-    <main className={styles.container}>
+    <Container>
       <FAQSchema items={faqSchemaItems} />
-      <PageHeader
-        breadcrumbs={[
-          { label: "Главная", href: "/" },
-          { label: "Покупателю", href: "/delivery" },
-        ]}
-        title={title}
-      />
+      <div className={styles.wrap}>
+        <PageHeader
+          breadcrumbs={[
+            { label: "Главная", href: "/" },
+            { label: "Покупателю", href: "/delivery" },
+          ]}
+          title={title}
+        />
 
-      {deliveryBlock ? <DeliverySection block={deliveryBlock} /> : null}
+        {deliveryBlock ? <DeliverySection block={deliveryBlock} /> : null}
 
-      {paymentBlock ? <PaymentSection block={paymentBlock} /> : null}
+        {paymentBlock ? <PaymentSection block={paymentBlock} /> : null}
 
-      <div className="flex flex-col mt-16 mb-6">
-        <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap px-2 text-label-sm text-text-sub-600 shadow-custom-input-2 bg-bg-white-0 mb-3 h-7 w-fit rounded-[9px] pr-2.5 pl-1.75 capitalize has-[>.dot]:gap-1 lg:mx-auto">
-          <div className="dot flex items-center justify-center before:rounded-full before:bg-current text-primary-base mx-0 size-4 before:size-1.5"></div>
-          FAQ
-        </div>
-        <h2 className="text-paragraph-md text-text-sub-600 lg:text-center max-w-2xl lg:mx-auto">
-          Ответы на самые популярные вопросы <span className="text-label-md text-text-sub-600 lg:flex lg:justify-center">о нашей мебели, оплате и доставке.</span>
-        </h2>
+        <section className={styles.section}>
+          <h2 className={styles.h2}>Частые вопросы</h2>
+          <Accordion.Root type="single" collapsible className="flex flex-col gap-3">
+            {faqItems.map((item, index) => (
+              <Accordion.Item key={index} value={`item-${index}`}>
+                <Accordion.Header>
+                  <Accordion.Trigger>
+                    {item.title}
+                    <Accordion.Arrow />
+                  </Accordion.Trigger>
+                </Accordion.Header>
+                <Accordion.Content>{item.content}</Accordion.Content>
+              </Accordion.Item>
+            ))}
+          </Accordion.Root>
+        </section>
       </div>
-
-      <div className="w-full max-w-4xl mx-auto">
-        <Accordion.Root type="single" collapsible className="flex flex-col gap-3">
-          {faqItems.map((item, index) => (
-            <Accordion.Item key={index} value={`item-${index}`}>
-              <Accordion.Header>
-                <Accordion.Trigger>
-                  {item.title}
-                  <Accordion.Arrow />
-                </Accordion.Trigger>
-              </Accordion.Header>
-              <Accordion.Content>{item.content}</Accordion.Content>
-            </Accordion.Item>
-          ))}
-        </Accordion.Root>
-      </div>
-    </main>
+    </Container>
   );
 }
